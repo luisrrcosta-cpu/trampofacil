@@ -1,0 +1,66 @@
+# API de contratos eletrônicos — homologação
+
+Esta API é formada por RPCs do Supabase/PostgREST. Ela usa o token de acesso Supabase do participante no cabeçalho `Authorization: Bearer <access_token>` e a chave publicável já usada pelo aplicativo em `apikey`. Não aceita chamadas anônimas nem `service_role`. O SQL é candidato isolado de homologação; ainda precisa ser instalado depois das estruturas de versões, minutas e aceites para ficar disponível no endpoint REST. Não foi aplicado a banco hospedado nesta entrega.
+
+Todas as chamadas abaixo usam `POST /rest/v1/rpc/<nome>` com `Content-Type: application/json`. O cliente deve gerar um UUID de operação uma vez e reutilizá-lo em toda repetição da mesma operação.
+
+## Criar uma versão
+
+`POST /rest/v1/rpc/criar_contrato_rascunho`
+
+```json
+{
+  "p_operacao_id": "<uuid único da operação; manter igual nos retries>",
+  "p_snapshot": {
+    "formato": "trampofacil.contrato-rascunho.v1",
+    "solicitacao_id": "<uuid>",
+    "cliente_usuario_id": "<uuid>",
+    "profissional_usuario_id": "<uuid>",
+    "versao_minuta": "ensaio-v1",
+    "escopo": "Descrição do serviço com pelo menos 10 caracteres.",
+    "materiais_descricao": "Descrição dos materiais.",
+    "mao_obra_centavos": 10000,
+    "materiais_centavos": 0,
+    "total_centavos": 10000,
+    "inicio_previsto": "2026-12-01",
+    "fim_previsto": "2026-12-03",
+    "condicoes": "Condições da proposta com pelo menos 10 caracteres."
+  }
+}
+```
+
+O autor e horário, a revisão anterior, o hash e o vínculo/hash da minuta são derivados pelo banco. A minuta precisa existir no catálogo privado. Repetir a mesma chave e conteúdo devolve a versão original (`repetido: true`); reutilizar a chave com outro conteúdo retorna erro. O pedido precisa pertencer ao usuário e manter orçamento compatível.
+
+## Consultar versões e aceites
+
+`POST /rest/v1/rpc/consultar_contratos_rascunho`
+
+```json
+{
+  "p_solicitacao_id": "<uuid do pedido>",
+  "p_versao_id": null,
+  "p_limite": 50,
+  "p_antes_revisao": null
+}
+```
+
+`p_versao_id: null` retorna até 50 revisões, da mais recente para a mais antiga. Para continuar, envie a menor revisão recebida em `p_antes_revisao`; a resposta informa `tem_mais`. `p_limite` aceita de 1 a 50. Informar um UUID em `p_versao_id` retorna só aquela versão. A resposta inclui snapshot, hash da versão, texto e hash da minuta imutável vinculada e aceites daquela versão. Só cliente ou profissional do pedido podem consultar.
+
+## Aceitar uma versão
+
+`POST /rest/v1/rpc/aceitar_contrato_rascunho`
+
+```json
+{
+  "p_operacao_id": "<uuid único da operação; manter igual nos retries>",
+  "p_versao_id": "<uuid retornado na consulta>",
+  "p_hash_exibido": "<hash_sha256 recebido na consulta>",
+  "p_declaracao_confirmada": true
+}
+```
+
+O banco deriva usuário, papel, sessão e data, exige sessão Supabase válida, participação no pedido e o hash exato da versão ainda vigente. Uma revisão nova não transfere aceites anteriores. Retry idêntico retorna o mesmo aceite; alteração do conteúdo com a mesma chave é rejeitada.
+
+## Limites desta etapa
+
+O aceite registra uma confirmação autenticada e imutável do hash exibido. A API não apresenta tela de revisão, não produz PDF nem valida assinatura avançada; ela não declara por si só que os termos jurídicos foram aprovados ou que um contrato está vigente. As minutas atuais são textos de ensaio. Nenhuma cobrança, repasse, pagamento real, alteração de pedido ou instalação em produção é feita por essas RPCs.
