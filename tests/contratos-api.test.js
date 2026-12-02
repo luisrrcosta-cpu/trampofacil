@@ -92,3 +92,14 @@ test('API só executa para conta autenticada, não anônima ou service role',asy
  await assert.rejects(chamar('criar_contrato_rascunho',[id(90),dados()]),/permission denied/);
  await db.exec('reset role');
 });
+
+test('wrappers públicos são invoker e rotinas privilegiadas ficam no schema privado',async t=>{
+ const {db}=await preparar(t);
+ const wrappers=await db.query("select p.proname,p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('criar_contrato_rascunho','consultar_contratos_rascunho','aceitar_contrato_rascunho') order by p.proname");
+ assert.equal(wrappers.rows.length,3);assert.ok(wrappers.rows.every(f=>f.prosecdef===false));
+ const privileged=await db.query("select p.proname,p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname like 'api_%_rascunho' order by p.proname");
+ assert.equal(privileged.rows.length,3);assert.ok(privileged.rows.every(f=>f.prosecdef===true));
+ assert.equal((await db.query("select has_function_privilege('authenticated','public.criar_contrato_rascunho(uuid,jsonb)','execute') permitido")).rows[0].permitido,true);
+ assert.equal((await db.query("select has_function_privilege('anon','public.criar_contrato_rascunho(uuid,jsonb)','execute') permitido")).rows[0].permitido,false);
+ assert.equal((await db.query("select has_function_privilege('service_role','private.api_criar_contrato_rascunho(uuid,jsonb)','execute') permitido")).rows[0].permitido,false);
+});

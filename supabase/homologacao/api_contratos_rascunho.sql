@@ -33,7 +33,7 @@ begin
 end;$$;
 revoke all on function private.validar_participante_contrato_rascunho(uuid) from public,anon,authenticated,service_role;
 
-create function public.criar_contrato_rascunho(p_operacao_id uuid,p_snapshot jsonb)
+create function private.api_criar_contrato_rascunho(p_operacao_id uuid,p_snapshot jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  uid uuid:=auth.uid(); sid uuid; pedido public.solicitacoes%rowtype;
@@ -75,7 +75,7 @@ begin
  return jsonb_build_object('repetido',false,'contrato',to_jsonb(versao));
 end;$$;
 
-create function public.consultar_contratos_rascunho(
+create function private.api_consultar_contratos_rascunho(
  p_solicitacao_id uuid,p_versao_id uuid default null,
  p_limite integer default 50,p_antes_revisao integer default null
 )
@@ -122,7 +122,7 @@ begin
  return jsonb_build_object('solicitacao_id',p_solicitacao_id,'contratos',resultado,'tem_mais',tem_mais);
 end;$$;
 
-create function public.aceitar_contrato_rascunho(
+create function private.api_aceitar_contrato_rascunho(
  p_operacao_id uuid,p_versao_id uuid,p_hash_exibido text,p_declaracao_confirmada boolean
 ) returns jsonb language plpgsql security definer set search_path='' as $$
 declare
@@ -169,6 +169,35 @@ begin
   'papel',aceite.papel,'hash_exibido',aceite.hash_exibido,
   'declaracao_confirmada',aceite.declaracao_confirmada,'criado_em',aceite.criado_em));
 end;$$;
+
+-- Exponha apenas wrappers invoker no Data API; as funções privilegiadas ficam
+-- no schema privado e repetem a autorização usando os claims verificados.
+grant usage on schema private to authenticated;
+revoke all on function private.api_criar_contrato_rascunho(uuid,jsonb),
+ private.api_consultar_contratos_rascunho(uuid,uuid,integer,integer),
+ private.api_aceitar_contrato_rascunho(uuid,uuid,text,boolean)
+ from public,anon,authenticated,service_role;
+grant execute on function private.api_criar_contrato_rascunho(uuid,jsonb),
+ private.api_consultar_contratos_rascunho(uuid,uuid,integer,integer),
+ private.api_aceitar_contrato_rascunho(uuid,uuid,text,boolean) to authenticated;
+
+create function public.criar_contrato_rascunho(p_operacao_id uuid,p_snapshot jsonb)
+returns jsonb language sql security invoker set search_path='' as $$
+ select private.api_criar_contrato_rascunho(p_operacao_id,p_snapshot);
+$$;
+create function public.consultar_contratos_rascunho(
+ p_solicitacao_id uuid,p_versao_id uuid default null,
+ p_limite integer default 50,p_antes_revisao integer default null
+) returns jsonb language sql security invoker set search_path='' as $$
+ select private.api_consultar_contratos_rascunho(
+  p_solicitacao_id,p_versao_id,p_limite,p_antes_revisao);
+$$;
+create function public.aceitar_contrato_rascunho(
+ p_operacao_id uuid,p_versao_id uuid,p_hash_exibido text,p_declaracao_confirmada boolean
+) returns jsonb language sql security invoker set search_path='' as $$
+ select private.api_aceitar_contrato_rascunho(
+  p_operacao_id,p_versao_id,p_hash_exibido,p_declaracao_confirmada);
+$$;
 
 revoke all on function public.criar_contrato_rascunho(uuid,jsonb) from public,anon,service_role;
 revoke all on function public.consultar_contratos_rascunho(uuid,uuid,integer,integer) from public,anon,service_role;

@@ -2,6 +2,8 @@
 
 Esta API é formada por RPCs do Supabase/PostgREST. Ela usa o token de acesso Supabase do participante no cabeçalho `Authorization: Bearer <access_token>` e a chave publicável já usada pelo aplicativo em `apikey`. Não aceita chamadas anônimas nem `service_role`. O SQL é candidato isolado de homologação; ainda precisa ser instalado depois das estruturas de versões, minutas e aceites para ficar disponível no endpoint REST. Não foi aplicado a banco hospedado nesta entrega.
 
+Os RPCs expostos são wrappers `SECURITY INVOKER`; as rotinas privilegiadas ficam no schema privado, verificam os claims e a participação no pedido, e só podem ser executadas por `authenticated`. O schema privado não deve ser adicionado à lista de schemas expostos pelo Data API.
+
 Todas as chamadas abaixo usam `POST /rest/v1/rpc/<nome>` com `Content-Type: application/json`. O cliente deve gerar um UUID de operação uma vez e reutilizá-lo em toda repetição da mesma operação.
 
 ## Criar uma versão
