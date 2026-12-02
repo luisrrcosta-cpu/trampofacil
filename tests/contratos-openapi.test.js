@@ -79,6 +79,7 @@ test('esquemas OpenAPI correspondem às chaves emitidas pelas RPCs SQL',()=>{
     for(const chave of Object.keys(objeto))
       assert.ok(sql.includes("'" + chave + "',"),nome + ': campo ' + chave + ' ausente no SQL');
   };
+  const criar=trecho('create function private.api_criar_contrato_rascunho','create function private.api_consultar_contratos_rascunho');
   const consulta=trecho('create function private.api_consultar_contratos_rascunho','create function private.api_aceitar_contrato_rascunho');
   const aceite=trecho('create function private.api_aceitar_contrato_rascunho','-- Exponha apenas wrappers invoker');
   const lista=trecho('create function private.api_listar_minutas_contrato_rascunho','create function public.listar_minutas_contrato_rascunho',catalogMigration);
@@ -86,6 +87,10 @@ test('esquemas OpenAPI correspondem às chaves emitidas pelas RPCs SQL',()=>{
   const aceitesConsultados=spec.components.schemas.AceiteConsulta.properties;
   const aceitesRegistrados=spec.components.schemas.Aceite.properties;
   const minutas=spec.components.schemas.Minuta.properties;
+  chaves(spec.components.schemas.CriarContratoResult.properties,criar,'resposta de criação');
+  chaves(spec.components.schemas.ConsultarContratosResult.properties,consulta,'resposta de consulta');
+  chaves(spec.components.schemas.AceitarContratoResult.properties,aceite,'resposta de aceite');
+  chaves(spec.components.schemas.MinutasResult.properties,lista,'resposta de catálogo');
   chaves(versoes,consulta,'consulta');
   chaves(aceitesConsultados,consulta,'aceites no histórico');
   chaves(aceitesRegistrados,aceite,'registro de aceite');
