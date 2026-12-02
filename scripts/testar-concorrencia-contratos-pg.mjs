@@ -142,8 +142,8 @@ try {
  assert.equal(await contarOperacao(op),1);
  console.log('PASS retry concorrente de aceite reutiliza a evidência');
 
- // Chave de aceite concorrente com hash diferente é recusada após a primeira operação.
- op=randomUUID();await a`begin`;
+ // Reutilizar a mesma chave de aceite com hash diferente é recusado após a primeira operação.
+ await a`begin`;
  await aceitarViaApi(a,op,criada.id,criada.hash_sha256);
  pendente=resultado(aceitarViaApi(b,op,criada.id,'0'.repeat(64)));
  await esperarLock();await a`commit`;
