@@ -2,7 +2,7 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit registrado: `dd5e4ccc`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `c9ed386b`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
 - No commit de código `ac105e09), 311/311 testes gerais e de interface passaram, incluindo retry do aceite após recarga; os workflows financeiro e de concorrência passaram. O commit de documentação `dd5e4cc` também teve os workflows geral, financeiro e de concorrência aprovados.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
@@ -807,3 +807,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Removida a dependência de mapa em memória para tentativas de aceite. Nenhum conteúdo contratual ou chave é salvo no navegador.
 - Testes locais: 14/14 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` passaram. A CI inicial identificou que o mock visual não servia `contratos-core.js` na tentativa de aceite; corrigi o fixture. A cobertura visual agora perde a resposta, recarrega a página, restaura a mesma conta autenticada e repete o aceite, verificando a mesma chave. No commit `ac105e09`, a suíte geral/interface passou 311/311 (workflow 46883378053); financeira (46883378020), concorrência contratual (46883378300) e concorrência PostgreSQL (46883378004) também passaram.
 - Nenhum dado foi escrito no Supabase. Produção permanece intocada e pagamentos reais bloqueados.
+
+
+## 02/12/2026 — retry de criação após recarga
+
+- O teste de navegador da criação agora provoca resposta incerta, recarrega a página, restaura a mesma conta autenticada, reabre o formulário e reinsere os dados idênticos. A segunda chamada reutiliza a primeira chave e consulta uma única versão/revisão.
+- CI do commit `c9ed386b`: 311/311 testes gerais e de interface passaram (workflow 46885601968); financeira (46885601868), concorrência contratual (46885601922) e concorrência PostgreSQL (46885601851) também passaram. Nenhum dado hospedado foi alterado.
