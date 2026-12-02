@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `7ececa2c`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `d5bc56aa`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `7ececa2c` passou com 319/319 testes gerais e de interface (workflow 46912950010), incluindo rejeição de aceite com token expirado, sessão vinculada a outro usuário ou sessão revogada. Financeira (46912949698), concorrência contratual (46912949899) e concorrência PostgreSQL (46912949938) também passaram.
+- CI do commit `d5bc56aa` passou com 320/320 testes gerais e de interface (workflow 46915480628), incluindo respostas indistinguíveis para pedidos existentes e inexistentes quando o participante não é autorizado. Financeira (46915480944), concorrência contratual (46915480666) e concorrência PostgreSQL (46915480812) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -875,3 +875,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Acrescentei teste de integração para rejeitar token JWT expirado, sessão pertencente a outra conta e sessão revogada, mantendo sucesso com sessão válida. As tentativas inválidas não deixam aceites nem chaves idempotentes persistidos.
 - A primeira CI encontrou colisão no ID de sessão fictício usado pelo teste; substituí-o por um ID livre. CI final do commit `7ececa2c`: 319/319 testes passaram (workflow 46912950010); financeira (46912949698), concorrência contratual (46912949899) e concorrência PostgreSQL (46912949938) passaram.
 - Testes em banco descartável, sem escrita no Supabase, alteração de produção ou pagamentos reais.
+
+## 02/12/2026 — não enumeração de pedidos pela API contratual
+
+- Acrescentei teste para conferir que uma conta alheia recebe a mesma resposta `Contrato indisponível` para pedido real ou inexistente nos RPCs de consulta, catálogo, criação e aceite.
+- O cenário também confirma que chamadas não autorizadas não acrescentam versões, aceites ou chaves de operação no banco de teste.
+- CI do commit `d5bc56aa`: 320/320 testes gerais/interface passaram (workflow 46915480628); financeira (46915480944), concorrência contratual (46915480666) e concorrência PostgreSQL (46915480812) passaram.
+- Somente banco descartável. Nenhum dado Supabase ou produção foi alterado.
