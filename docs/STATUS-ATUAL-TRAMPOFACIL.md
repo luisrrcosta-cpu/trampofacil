@@ -791,5 +791,5 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - A chave de aceite agora é UUIDv8 determinístico, calculado com SHA-256 sobre a conta autenticada, a versão imutável, o hash exibido e a declaração expressa. Uma repetição após resposta incerta ou recarga usa o mesmo identificador e retorna o registro original do banco; mudança de conta, versão ou hash gera outra chave.
 - Removida a dependência de mapa em memória para tentativas de aceite. Nenhum conteúdo contratual ou chave é salvo no navegador.
-- Teste local cobre estabilidade, separação por conta/versão/hash, formato UUIDv8 e rejeição de hash ou declaração inválidos. CI pendente.
+- Testes locais: 14/14 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` passaram. A primeira CI detectou que o mock visual não servia `contratos-core.js` no cenário de aceite; corrigi a resposta GET do fixture. Após a correção, a suíte geral/interface passou 311/311 (workflow 46880851973), inclusive o retry de aceite; também passaram financeira (46880851866), concorrência contratual (46880851948) e concorrência PostgreSQL (46880851835).
 - Nenhum dado foi escrito no Supabase. Produção permanece intocada e pagamentos reais bloqueados.
