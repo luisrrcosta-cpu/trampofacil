@@ -19,8 +19,10 @@ try {
  create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
- create table public.solicitacoes(id uuid primary key,cliente_usuario_id uuid,profissional_usuario_id uuid,status text,valor_centavos integer,atualizado_em timestamptz);`);
+ create table public.solicitacoes(id uuid primary key,cliente_usuario_id uuid,profissional_usuario_id uuid,status text,valor_centavos integer,atualizado_em timestamptz,criado_em timestamptz not null default clock_timestamp());
+ grant update(status) on public.solicitacoes to authenticated;`);
  await admin.unsafe(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
+ await admin.unsafe(await readFile(new URL('../supabase/homologacao/inicio_servico_contrato.sql',import.meta.url),'utf8'));
  const cliente=randomUUID(),profissional=randomUUID(),sessao=randomUUID();
  await admin`insert into auth.users values(${cliente}),(${profissional})`;
  await admin`insert into auth.sessions values(${sessao},${cliente},null)`;
@@ -151,6 +153,46 @@ try {
  assert.equal((await admin`select count(*)::int n from private.aceites_rascunho_contrato where versao_id=${criada.id}`)[0].n,1);
  assert.equal(await contarOperacao(op),1);
  console.log('PASS hash divergente com retry concorrente é recusado');
+
+ // O aceite profissional vence a disputa: o início espera pelo mesmo lock e só então valida ambos.
+ const sessaoProfissional=randomUUID();
+ await admin`insert into auth.sessions values(${sessaoProfissional},${profissional},null)`;
+ const claimsProfissional=JSON.stringify({sub:profissional,role:'authenticated',is_anonymous:false,session_id:sessaoProfissional,exp:Math.floor(Date.now()/1000)+3600});
+ const pedidoAceito=async()=>{
+  const pedido=randomUUID(),em='2026-12-01T12:00:00Z';
+  await admin`insert into solicitacoes(id,cliente_usuario_id,profissional_usuario_id,status,valor_centavos,atualizado_em)
+   values(${pedido},${cliente},${profissional},'aceita',10000,${em})`;
+  const criada=(await criarViaApi(a,randomUUID(),pedido))[0].resultado.contrato;
+  await aceitarViaApi(a,randomUUID(),criada.id,criada.hash_sha256);
+  return {pedido,criada};
+ };
+ let iniciado=await pedidoAceito();
+ await a`select set_config('request.jwt.claims',${claimsProfissional},false)`;
+ await b`select set_config('request.jwt.claims',${claimsProfissional},false)`;
+ await a`begin`;await aceitarViaApi(a,randomUUID(),iniciado.criada.id,iniciado.criada.hash_sha256);
+ pendente=resultado(b`update public.solicitacoes set status='em_andamento' where id=${iniciado.pedido}`);
+ await esperarLock();await a`commit`;
+ assert.equal((await pendente).error,undefined);
+ assert.equal((await admin`select status from solicitacoes where id=${iniciado.pedido}`)[0].status,'em_andamento');
+ console.log('PASS início aguarda aceite concorrente e só prossegue após ambos');
+
+ // O início chega primeiro com um aceite; o profissional concorrente não consegue autorizar retroativamente essa tentativa.
+ await a`select set_config('request.jwt.claims',${claims},false)`;
+ iniciado=await pedidoAceito();
+ await a`select set_config('request.jwt.claims',${claimsProfissional},false)`;
+ await b`select set_config('request.jwt.claims',${claimsProfissional},false)`;
+ await a`begin`;await a`select id from solicitacoes where id=${iniciado.pedido} for update`;
+ const aceiteProfissional=resultado(aceitarViaApi(b,randomUUID(),iniciado.criada.id,iniciado.criada.hash_sha256));
+ await esperarLock();
+ await assert.rejects(a`update public.solicitacoes set status='em_andamento' where id=${iniciado.pedido}`,/duas partes precisam aceitar/);
+ await a`rollback`;
+ assert.equal((await aceiteProfissional).error,undefined);
+ assert.equal((await admin`select status from solicitacoes where id=${iniciado.pedido}`)[0].status,'aceita');
+ await admin`select set_config('request.jwt.claims',${claimsProfissional},false)`;
+ await admin`update public.solicitacoes set status='em_andamento' where id=${iniciado.pedido}`;
+ assert.equal((await admin`select status from solicitacoes where id=${iniciado.pedido}`)[0].status,'em_andamento');
+ await b`select set_config('request.jwt.claims',${claims},false)`;
+ console.log('PASS início prematuro não ganha corrida com o segundo aceite');
 }finally{
  await Promise.allSettled([a.unsafe('rollback'),b.unsafe('rollback')]);
  await Promise.all([admin.end(),a.end(),b.end()]);
