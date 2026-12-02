@@ -183,3 +183,41 @@ test('funções da API contratual preservam search_path vazio e privilégios por
   assert.equal(tabela.service_select,false,tabela.relname+' não tem SELECT direto service_role');
  }
 });
+
+test('chaves idempotentes são isoladas entre cliente e profissional',async t=>{
+ const {db,id,claims,dados,chamar}=await preparar(t);
+ const chaveCriacao=id(90),snapshot=dados();
+ await claims(2);await db.exec('set role authenticated');
+ const cliente=(await chamar('criar_contrato_rascunho',[chaveCriacao,snapshot])).rows[0].resultado;
+ assert.equal(cliente.repetido,false);
+ await claims(3);
+ const profissional=(await chamar('criar_contrato_rascunho',[chaveCriacao,snapshot])).rows[0].resultado;
+ assert.equal(profissional.repetido,false);
+ assert.notEqual(profissional.contrato.id,cliente.contrato.id);
+ const repeticaoProfissional=(await chamar('criar_contrato_rascunho',[chaveCriacao,snapshot])).rows[0].resultado;
+ assert.equal(repeticaoProfissional.repetido,true);
+ assert.equal(repeticaoProfissional.contrato.id,profissional.contrato.id);
+ assert.notEqual(repeticaoProfissional.contrato.id,cliente.contrato.id);
+
+ const chaveAceite=id(92),versaoId=profissional.contrato.id,hash=profissional.contrato.hash_sha256;
+ await claims(2);
+ const aceiteCliente=(await chamar('aceitar_contrato_rascunho',[chaveAceite,versaoId,hash,true])).rows[0].resultado;
+ assert.equal(aceiteCliente.repetido,false);
+ assert.equal(aceiteCliente.aceite.usuario_id,id(2));
+ await claims(3);
+ const aceiteProfissional=(await chamar('aceitar_contrato_rascunho',[chaveAceite,versaoId,hash,true])).rows[0].resultado;
+ assert.equal(aceiteProfissional.repetido,false);
+ assert.equal(aceiteProfissional.aceite.usuario_id,id(3));
+ assert.equal(aceiteProfissional.aceite.papel,'profissional');
+ assert.notEqual(aceiteProfissional.aceite.id,aceiteCliente.aceite.id);
+ const retryProfissional=(await chamar('aceitar_contrato_rascunho',[chaveAceite,versaoId,hash,true])).rows[0].resultado;
+ assert.equal(retryProfissional.repetido,true);
+ assert.equal(retryProfissional.aceite.id,aceiteProfissional.aceite.id);
+ await claims(2);
+ const retryCliente=(await chamar('aceitar_contrato_rascunho',[chaveAceite,versaoId,hash,true])).rows[0].resultado;
+ assert.equal(retryCliente.repetido,true);
+ assert.equal(retryCliente.aceite.id,aceiteCliente.aceite.id);
+ const consulta=(await chamar('consultar_contratos_rascunho',[id(1),versaoId])).rows[0].resultado;
+ assert.deepEqual(consulta.contratos[0].aceites.map(a=>a.usuario_id).sort(),[id(2),id(3)].sort());
+ await db.exec('reset role');
+});
