@@ -25,6 +25,10 @@ test('OpenAPI references all components and describes the confirmed acceptance a
   for(const [,section,name] of refs)assert.ok(spec.components[section][name],`referência ausente: ${section}/${name}`);
   const accept=spec.components.requestBodies.AceitarContratoRequest.content['application/json'].schema;
   assert.deepEqual(accept.required,['p_operacao_id','p_versao_id','p_hash_exibido','p_declaracao_confirmada']);
+  const query=spec.components.requestBodies.ConsultarContratosRequest.content['application/json'].schema;
+  assert.deepEqual(query.required,['p_solicitacao_id'],'os demais argumentos possuem defaults SQL');
+  assert.equal(query.properties.p_limite.default,50);
+
   assert.equal(accept.properties.p_declaracao_confirmada.const,true);
   assert.equal(spec.components.schemas.CriarContratoResult.properties.repetido.type,'boolean');
   assert.equal(spec.components.schemas.AceitarContratoResult.properties.repetido.type,'boolean');

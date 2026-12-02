@@ -183,10 +183,7 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "p_solicitacao_id",
-                "p_versao_id",
-                "p_limite",
-                "p_antes_revisao"
+                "p_solicitacao_id"
               ],
               "properties": {
                 "p_solicitacao_id": {
