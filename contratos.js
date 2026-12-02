@@ -190,6 +190,9 @@ async function respostaContratosValida(dados, pedido) {
         versao.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
         !Number.isSafeInteger(versao.revisao) || versao.revisao < 1 ||
         versao.revisao >= revisaoAnterior || ids.has(versao.id.toLowerCase()) ||
+        (versao.revisao === 1
+          ? versao.anterior_id !== null || versao.revisao_anterior !== null
+          : !uuidContrato(versao.anterior_id) || versao.revisao_anterior !== versao.revisao - 1) ||
         typeof versao.autor_usuario_id !== 'string' ||
         ![pedido.cliente_usuario_id, pedido.profissional_usuario_id].some(usuario =>
           usuario.toLowerCase() === versao.autor_usuario_id.toLowerCase()) ||
@@ -234,6 +237,15 @@ async function respostaContratosValida(dados, pedido) {
           Date.parse(aceite.criado_em) < Date.parse(versao.criado_em)) return false;
       papeis.add(aceite.papel);
     }
+  }
+  for (let indice = 0; indice + 1 < dados.contratos.length; indice++) {
+    const maisNova = dados.contratos[indice], anterior = dados.contratos[indice + 1];
+    if (maisNova.anterior_id.toLowerCase() !== anterior.id.toLowerCase() ||
+        maisNova.revisao_anterior !== anterior.revisao) return false;
+  }
+  if (!dados.tem_mais && dados.contratos.length) {
+    const maisAntiga = dados.contratos[dados.contratos.length - 1];
+    if (maisAntiga.revisao !== 1 || maisAntiga.anterior_id !== null || maisAntiga.revisao_anterior !== null) return false;
   }
   return true;
 }
@@ -466,6 +478,12 @@ async function consultarVersoesContrato({pedido,papel,sessao,painel,estado,lista
     if (!atual()) return;
     if (!await respostaContratosValida(dados,pedido)) throw new Error('Resposta inválida');
     if (antes !== null) {
+      const versaoMaisNova = estado.versoes.find(item => item.revisao === antes);
+      const primeiraMaisAntiga = dados.contratos[0];
+      if (!versaoMaisNova || !primeiraMaisAntiga ||
+          versaoMaisNova.anterior_id?.toLowerCase() !== primeiraMaisAntiga.id.toLowerCase() ||
+          versaoMaisNova.revisao_anterior !== primeiraMaisAntiga.revisao)
+        throw new Error('Encadeamento de versões divergente');
       const ids = new Set(estado.versoes.map(item => item.id.toLowerCase()));
       if (dados.contratos.some(item => ids.has(item.id.toLowerCase()) || item.revisao >= antes))
         throw new Error('Página repetida ou fora do cursor');

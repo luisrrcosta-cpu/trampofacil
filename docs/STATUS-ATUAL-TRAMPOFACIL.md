@@ -772,3 +772,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - A interface exige revisões em ordem decrescente, sem números repetidos, rejeita `tem_mais` acompanhado de página vazia e só concatena páginas cujas revisões sejam estritamente anteriores ao cursor enviado.
 - Testes locais: 12/12 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` aprovados. A suíte geral/interface passou na CI (46874552402), assim como financeira (46874552324), concorrência PostgreSQL (46874552275), concorrência de contratos (46874552480) e prévia isolada (46874552286). O navegador confirmou paginação normal e rejeição de revisão repetida ou fora do cursor. Sem alterações no banco, nos snapshots, na produção ou nos pagamentos.
+
+
+## 02/12/2026 — encadeamento imutável do histórico contratual
+
+- A consulta verifica `anterior_id` e `revisao_anterior`: revisão 1 não tem predecessor, as demais apontam para exatamente a revisão anterior, páginas ligam-se ao último item já visto e a última página termina na revisão 1.
+- Teste de navegador cobre encadeamento entre páginas, página vazia com `tem_mais`, término inconsistente e ordem crescente. Sintaxe e 12/12 testes não visuais passaram localmente; CI pendente após o commit. Sem alteração no banco, produção ou pagamentos.
