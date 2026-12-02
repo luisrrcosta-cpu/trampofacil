@@ -11,7 +11,7 @@ formulario.addEventListener('submit',async evento=>{
     const dados=JSON.parse(await arquivo.text());
     const verificacao=await verificarArquivoContrato(dados);
     if(verificacao.valido){
-      resultado.textContent='Integridade interna conferida. '+verificacao.falhas.join(' ');
+      resultado.textContent='Integridade dos hashes de snapshot/minuta conferida. Aceites do arquivo não são comprovados criptograficamente. '+verificacao.falhas.join(' ');
       resultado.setAttribute('data-resultado','valido');
     }else{
       resultado.textContent='Verificação falhou: '+verificacao.falhas.join(' ');
