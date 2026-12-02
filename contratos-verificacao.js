@@ -57,7 +57,7 @@
         papeis.add(a.papel);
       }
     }
-    return {valido:falhas.length===0, falhas:falhas.length?falhas:['Hashes e vínculos internos conferem. A verificação não comprova origem, autenticidade ou validade jurídica.']};
+    return {valido:falhas.length===0, falhas:falhas.length?falhas:['Hashes do snapshot e da minuta conferem. Os dados de aceite não têm prova criptográfica independente neste arquivo; a verificação não comprova origem, autenticidade ou validade jurídica.']};
   }
   scope.verificarArquivoContrato=verificarArquivoContrato;
 })(globalThis);
