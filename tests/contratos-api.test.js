@@ -272,3 +272,29 @@ test('aceite exige sessão atual, não expirada e vinculada ao usuário',async t
  assert.equal((await db.query('select count(*)::integer total from private.aceites_rascunho_contrato')).rows[0].total,1);
  assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
 });
+
+test('não participante não distingue pedido inexistente de pedido de outra conta',async t=>{
+ const {db,id,claims,dados,chamar}=await preparar(t);
+ await claims(2);await db.exec('set role authenticated');
+ const versao=(await chamar('criar_contrato_rascunho',[id(90),dados()])).rows[0].resultado.contrato;
+ await claims(4);
+ const rejeicao=async promise=>{
+  try{await promise;}catch(e){return e.message;}
+  assert.fail('A operação deveria ter sido recusada.');
+ };
+ const erros=[
+  await rejeicao(chamar('consultar_contratos_rascunho',[id(1),null])),
+  await rejeicao(chamar('consultar_contratos_rascunho',[id(99),null])),
+  await rejeicao(chamar('listar_minutas_contrato_rascunho',[id(1)])),
+  await rejeicao(chamar('listar_minutas_contrato_rascunho',[id(99)])),
+  await rejeicao(chamar('criar_contrato_rascunho',[id(91),dados()])),
+  await rejeicao(chamar('criar_contrato_rascunho',[id(92),{...dados(),solicitacao_id:id(99)}])),
+  await rejeicao(chamar('aceitar_contrato_rascunho',[id(93),versao.id,versao.hash_sha256,true])),
+  await rejeicao(chamar('aceitar_contrato_rascunho',[id(94),id(99),versao.hash_sha256,true]))
+ ];
+ assert.deepEqual(erros,Array(8).fill('Contrato indisponível'));
+ await db.exec('reset role');
+ assert.equal((await db.query('select count(*)::integer total from private.versoes_rascunho_contrato')).rows[0].total,1);
+ assert.equal((await db.query('select count(*)::integer total from private.aceites_rascunho_contrato')).rows[0].total,0);
+ assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,1);
+});
