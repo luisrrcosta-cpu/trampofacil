@@ -19,6 +19,7 @@ async function preparar(t){
  const horario='2026-11-27T15:00:00Z';
  await db.query("insert into solicitacoes values($1,$2,$3,'proposta',10000,$4)",[id(1),id(2),id(3),horario]);
  await db.exec(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261202001012_catalogo_minutas_contrato_homologacao.sql',import.meta.url),'utf8'));
  const minuta='Minuta integral de ensaio. Não representa contrato vigente.';
  await db.query('insert into private.minutas_rascunho_contrato(versao,texto_integral) values($1,$2)',['ensaio-v1',minuta]);
  const claims=(n,extra={})=>db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id(n),role:'authenticated',is_anonymous:false,session_id:id(n+20),exp:Math.floor(Date.now()/1000)+3600,...extra})]);
@@ -62,6 +63,20 @@ test('API consulta só participantes e retorna histórico, minuta integral e ace
  await db.exec('reset role');
 });
 
+test('catálogo de minutas é autenticado, restrito às partes e não publica minuta por si só',async t=>{
+ const {db,id,claims,chamar,minuta}=await preparar(t);
+ await claims(2);await db.exec('set role authenticated');
+ const lista=(await chamar('listar_minutas_contrato_rascunho',[id(1)])).rows[0].resultado;
+ await db.exec('reset role');
+ const hash=(await db.query("select hash_sha256 from private.minutas_rascunho_contrato where versao='ensaio-v1'")).rows[0].hash_sha256;
+ assert.deepEqual(lista.minutas,[{versao:'ensaio-v1',texto_integral:minuta,hash_sha256:hash}]);
+ assert.equal((await chamar('listar_minutas_contrato_rascunho',[id(1)])).rows[0].resultado.minutas.length,1);
+ await claims(4);await assert.rejects(chamar('listar_minutas_contrato_rascunho',[id(1)]),/indisponível/);
+ await db.exec('reset role');await db.exec('set role anon');
+ await assert.rejects(chamar('listar_minutas_contrato_rascunho',[id(1)]),/permission denied/);
+ await db.exec('reset role');
+});
+
 test('API de aceite confirma hash, sessão e declaração; retry retorna o mesmo aceite',async t=>{
  const {db,id,claims,dados,chamar}=await preparar(t);await claims(2);await db.exec('set role authenticated');
  const versao=(await chamar('criar_contrato_rascunho',[id(90),dados()])).rows[0].resultado.contrato;
@@ -93,11 +108,14 @@ test('API só executa para conta autenticada, não anônima ou service role',asy
 
 test('wrappers públicos são invoker e rotinas privilegiadas ficam no schema privado',async t=>{
  const {db}=await preparar(t);
- const wrappers=await db.query("select p.proname,p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('criar_contrato_rascunho','consultar_contratos_rascunho','aceitar_contrato_rascunho') order by p.proname");
- assert.equal(wrappers.rows.length,3);assert.ok(wrappers.rows.every(f=>f.prosecdef===false));
- const privileged=await db.query("select p.proname,p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname like 'api_%_rascunho' order by p.proname");
- assert.equal(privileged.rows.length,3);assert.ok(privileged.rows.every(f=>f.prosecdef===true));
+ const wrappers=await db.query("select p.proname,p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('criar_contrato_rascunho','consultar_contratos_rascunho','aceitar_contrato_rascunho','listar_minutas_contrato_rascunho') order by p.proname");
+ assert.equal(wrappers.rows.length,4);assert.ok(wrappers.rows.every(f=>f.prosecdef===false));
+ const privileged=await db.query("select p.proname,p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('api_criar_contrato_rascunho','api_consultar_contratos_rascunho','api_aceitar_contrato_rascunho','api_listar_minutas_contrato_rascunho') order by p.proname");
+ assert.equal(privileged.rows.length,4);assert.ok(privileged.rows.every(f=>f.prosecdef===true));
  assert.equal((await db.query("select has_function_privilege('authenticated','public.criar_contrato_rascunho(uuid,jsonb)','execute') permitido")).rows[0].permitido,true);
  assert.equal((await db.query("select has_function_privilege('anon','public.criar_contrato_rascunho(uuid,jsonb)','execute') permitido")).rows[0].permitido,false);
  assert.equal((await db.query("select has_function_privilege('service_role','private.api_criar_contrato_rascunho(uuid,jsonb)','execute') permitido")).rows[0].permitido,false);
+ assert.equal((await db.query("select has_function_privilege('authenticated','public.listar_minutas_contrato_rascunho(uuid)','execute') permitido")).rows[0].permitido,true);
+ assert.equal((await db.query("select has_function_privilege('anon','public.listar_minutas_contrato_rascunho(uuid)','execute') permitido")).rows[0].permitido,false);
+ assert.equal((await db.query("select has_function_privilege('service_role','private.api_listar_minutas_contrato_rascunho(uuid)','execute') permitido")).rows[0].permitido,false);
 });

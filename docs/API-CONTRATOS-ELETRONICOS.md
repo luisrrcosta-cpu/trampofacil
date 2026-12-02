@@ -6,6 +6,16 @@ Os RPCs expostos são wrappers `SECURITY INVOKER`; as rotinas privilegiadas fica
 
 Todas as chamadas abaixo usam `POST /rest/v1/rpc/<nome>` com `Content-Type: application/json`. O cliente deve gerar um UUID de operação uma vez e reutilizá-lo em toda repetição da mesma operação.
 
+## Consultar minutas habilitadas
+
+`POST /rest/v1/rpc/listar_minutas_contrato_rascunho`
+
+```json
+{"p_solicitacao_id":"<uuid do pedido>"}
+```
+
+Só as partes autenticadas podem consultar o catálogo, e apenas enquanto o pedido estiver em proposta ou aceito com orçamento válido. A resposta contém versão, texto integral imutável e hash SHA-256 de cada minuta confiável. Catálogo vazio resulta em `{"minutas":[]}`; não há texto padrão ou minuta inserida automaticamente.
+
 ## Criar uma versão
 
 `POST /rest/v1/rpc/criar_contrato_rascunho`
@@ -65,4 +75,4 @@ O banco deriva usuário, papel, sessão e data, exige sessão Supabase válida, 
 
 ## Limites desta etapa
 
-O aceite registra uma confirmação autenticada e imutável do hash exibido. A API não apresenta tela de revisão, não produz PDF nem valida assinatura avançada; ela não declara por si só que os termos jurídicos foram aprovados ou que um contrato está vigente. As minutas atuais são textos de ensaio. Nenhuma cobrança, repasse, pagamento real, alteração de pedido ou instalação em produção é feita por essas RPCs.
+O aceite registra uma confirmação autenticada e imutável do hash exibido. A interface permite preparar uma versão somente depois de carregar e verificar uma minuta do catálogo; a ausência de minuta impede o envio. A revisão e o aceite são ações separadas. A cópia de impressão/PDF serve para consulta e não valida assinatura avançada, vigência ou validade jurídica. Não foi aprovada nem carregada minuta jurídica nesta etapa. Nenhuma cobrança, repasse, pagamento real, alteração de pedido ou instalação em produção é feita por essas RPCs.

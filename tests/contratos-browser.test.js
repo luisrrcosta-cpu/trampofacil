@@ -12,13 +12,18 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  const snapshot={formato:'trampofacil.contrato-rascunho.v1',solicitacao_id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,versao_minuta:'ensaio-v1',escopo:'Pintura de ambiente interno conforme orçamento.',materiais_descricao:'Materiais fornecidos pelo cliente.',mao_obra_centavos:10000,materiais_centavos:2500,total_centavos:12500,inicio_previsto:'2026-12-03',fim_previsto:'2026-12-05',condicoes:'Condições técnicas de ensaio, ainda sem aprovação jurídica.'};
  const conteudo=JSON.stringify(snapshot),hash=createHash('sha256').update(conteudo).digest('hex'),minutaHash=createHash('sha256').update(minuta).digest('hex');
  const contrato={id:versaoId,solicitacao_id:pedidoId,revisao:1,anterior_id:null,revisao_anterior:null,orcamento_em:'2026-12-01T12:00:00Z',snapshot,conteudo_serializado:conteudo,hash_sha256:hash,minuta_versao:'ensaio-v1',minuta_hash_sha256:minutaHash,minuta_texto_integral:minuta,autor_usuario_id:cliente,criado_em:'2026-12-02T12:00:00Z',aceites:[]};
- let respostas=0,aceites=0,operacaoOriginal;
+ let respostas=0,aceites=0,criacoes=0,operacaoOriginal;
  await page.route('https://teste.invalid/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   if(req.method()==='GET')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
   assert.equal(req.headers().authorization,'Bearer token-cliente-ficticio');
   assert.equal(req.headers().apikey,'chave-publicavel-ficticia');
   const dados=req.postDataJSON();
+  if(path.endsWith('/listar_minutas_contrato_rascunho')){
+   assert.deepEqual(dados,{p_solicitacao_id:pedidoId});
+   return route.fulfill({json:{minutas:[]}});
+  }
+  if(path.endsWith('/criar_contrato_rascunho')){criacoes++;return route.fulfill({status:500});}
   if(path.endsWith('/consultar_contratos_rascunho')){
    assert.deepEqual(dados,{p_solicitacao_id:pedidoId,p_versao_id:null,p_limite:50,p_antes_revisao:null});
    respostas++;return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[contrato],tem_mais:false}});
@@ -41,7 +46,7 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
   window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
   window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicavel-ficticia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
   window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
-  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita'};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita',valor_centavos:12500,titulo:'Pintura',descricao:'Pintura de ambiente interno'};
   controleSessao.alterar(window.sessaoServicos);
  },{cliente,prof,pedidoId});
  await page.evaluate(()=>{
@@ -50,6 +55,10 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  });
  await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
  await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByText('Preparar rascunho de contrato',{exact:true}).click();
+ await page.getByRole('button',{name:'Verificar minutas confiáveis',exact:true}).click();
+ await page.getByText('Nenhuma minuta confiável está habilitada. Nenhuma versão de contrato foi criada.',{exact:true}).waitFor();
+ assert.equal(criacoes,0,'sem minuta confiável não existe chamada para criar versão');
  await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
  await page.getByText('O registro técnico não confirma, por si só, vigência jurídica.',{exact:false}).waitFor();
  await page.getByText('Serviço: '+snapshot.escopo,{exact:true}).waitFor();

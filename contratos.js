@@ -1,11 +1,144 @@
 'use strict';
 
 let operacoesAceiteContrato = new Map();
+let operacoesCriacaoContrato = new Map();
 let versaoSessaoContratos = 0;
 
 function limparContratosSessao() {
   versaoSessaoContratos++;
   operacoesAceiteContrato.clear();
+  operacoesCriacaoContrato.clear();
+}
+
+function validarCatalogoMinutas(dados) {
+  if (!dados || !Array.isArray(dados.minutas) || dados.minutas.length > 100) return false;
+  return dados.minutas.every(minuta => minuta &&
+    typeof minuta.versao === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(minuta.versao) &&
+    typeof minuta.texto_integral === 'string' && minuta.texto_integral.trim().length >= 10 &&
+    minuta.texto_integral.length <= 65536 && typeof minuta.hash_sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(minuta.hash_sha256));
+}
+
+function formularioCriarContrato({pedido,papel,sessao,painel,estado,lista}) {
+  if (!['proposta','aceita'].includes(pedido.status) || !Number.isSafeInteger(pedido.valor_centavos) ||
+      pedido.valor_centavos < 100 || pedido.valor_centavos > 100000000) return;
+  const detalhes = document.createElement('details');
+  detalhes.append(texto('summary','Preparar rascunho de contrato'));
+  const carregar = botaoAcao('Verificar minutas confiáveis', async () => {
+    carregar.disabled = true;
+    estado.status.textContent = 'Consultando o catálogo privado de minutas…';
+    const sessaoAtual = versaoSessaoContratos;
+    try {
+      const resposta = await controleSessao.requisitar(token => enviar('/rest/v1/rpc/listar_minutas_contrato_rascunho', {
+        p_solicitacao_id: pedido.id,
+      }, token));
+      if (sessaoServicos !== sessao || sessaoAtual !== versaoSessaoContratos || !painel.isConnected) return;
+      if (resposta.status === 401) {exigirNovoLogin('solicitacoes');return;}
+      if (!resposta.ok) throw new Error('Catálogo indisponível');
+      const dados = await resposta.json();
+      if (!validarCatalogoMinutas(dados)) throw new Error('Catálogo inválido');
+      if (!dados.minutas.length) {
+        estado.status.textContent = 'Nenhuma minuta confiável está habilitada. Nenhuma versão de contrato foi criada.';
+        return;
+      }
+      const formulario = document.createElement('form');
+      const seletor = document.createElement('select');
+      seletor.required = true;
+      seletor.setAttribute('aria-label','Minuta confiável');
+      seletor.append(new Option('Escolha uma minuta cadastrada',''));
+      for (const minuta of dados.minutas) seletor.append(new Option('Versão '+minuta.versao,minuta.versao));
+      const textoMinuta = document.createElement('pre');
+      textoMinuta.setAttribute('aria-label','Texto integral da minuta selecionada');
+      seletor.addEventListener('change', async () => {
+        const minuta = dados.minutas.find(item => item.versao === seletor.value);
+        textoMinuta.textContent = minuta?.texto_integral ?? '';
+        if (minuta && await sha256TextoContrato(minuta.texto_integral) !== minuta.hash_sha256) {
+          textoMinuta.textContent = 'Falha na verificação da minuta. Não prossiga.';
+          enviarContrato.disabled = true;
+        } else enviarContrato.disabled = !minuta;
+      });
+      const campo = (rotulo,tipo,valor='') => {
+        const label = texto('label',rotulo);
+        const input = document.createElement(tipo === 'textarea' ? 'textarea' : 'input');
+        if (tipo !== 'textarea') input.type = tipo;
+        input.required = true; input.value = valor; label.append(input);
+        return {label,input};
+      };
+      const escopo = campo('Serviço e escopo','textarea',`${pedido.titulo}\n\n${pedido.descricao}`);
+      const materiaisDescricao = campo('Materiais e responsabilidade pelo fornecimento','textarea','Não se aplica.');
+      const maoObra = campo('Mão de obra (centavos)','number',String(pedido.valor_centavos));
+      maoObra.input.min='0';maoObra.input.max=String(pedido.valor_centavos);maoObra.input.step='1';
+      const materiais = campo('Materiais (centavos)','number','0');
+      materiais.input.min='0';materiais.input.max=String(pedido.valor_centavos);materiais.input.step='1';
+      const inicio = campo('Início previsto','date');
+      const fim = campo('Fim previsto','date');
+      const condicoes = campo('Condições adicionais','textarea','Condições específicas a serem revisadas pelas partes antes do aceite.');
+      const total = texto('p','Total do orçamento: '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(pedido.valor_centavos/100));
+      const confirmacao = document.createElement('input');confirmacao.type='checkbox';
+      const ler = texto('label','Li a minuta integral e desejo criar somente um rascunho para revisão.');
+      ler.className='contrato-confirmacao';ler.prepend(confirmacao);
+      const erro = texto('p','');erro.setAttribute('role','alert');
+      const enviarContrato = texto('button','Criar rascunho');enviarContrato.type='submit';enviarContrato.disabled=true;
+      formulario.append(seletor,textoMinuta,escopo.label,materiaisDescricao.label,maoObra.label,materiais.label,inicio.label,fim.label,condicoes.label,total,ler,erro,enviarContrato);
+      formulario.addEventListener('submit',evento=>{
+        evento.preventDefault();erro.textContent='';
+        if (!confirmacao.checked) {erro.textContent='Leia a minuta e marque a confirmação para continuar.';return;}
+        criarVersaoContrato({pedido,papel,sessao,painel,estado,lista,dados,seletor,escopo:escopo.input,
+          materiaisDescricao:materiaisDescricao.input,maoObra:maoObra.input,materiais:materiais.input,
+          inicio:inicio.input,fim:fim.input,condicoes:condicoes.input,botao:enviarContrato,erro});
+      });
+      detalhes.append(formulario);
+      estado.status.textContent='Minuta verificada. Revise os dados e o texto integral; criar o rascunho não registra aceite.';
+    } catch {
+      if (painel.isConnected && sessaoServicos === sessao && sessaoAtual === versaoSessaoContratos)
+        estado.status.textContent='Não foi possível consultar uma minuta confiável. Nenhuma versão foi criada.';
+    } finally {carregar.disabled=false;}
+  });
+  detalhes.append(carregar);
+  lista.before(detalhes);
+}
+
+async function criarVersaoContrato({pedido,papel,sessao,painel,estado,lista,dados,seletor,escopo,materiaisDescricao,maoObra,materiais,inicio,fim,condicoes,botao,erro}) {
+  if (ocupado || estado.carregando || !sessaoServicos || sessaoServicos !== sessao ||
+      papelNaContratacao(pedido,sessaoServicos.usuario) !== papel || !['proposta','aceita'].includes(pedido.status)) return;
+  estado.carregando=true;botao.disabled=true;estado.status.textContent='Validando e criando rascunho…';
+  const sessaoAtual=versaoSessaoContratos;
+  try {
+    const minuta=dados.minutas.find(item=>item.versao===seletor.value);
+    if(!minuta || await sha256TextoContrato(minuta.texto_integral)!==minuta.hash_sha256) throw new Error('Minuta inválida.');
+    const {prepararRascunhoContrato,serializarRascunhoContrato}=await import('./contratos-core.js');
+    const entrada={
+      solicitacao_id:pedido.id,cliente_usuario_id:pedido.cliente_usuario_id,
+      profissional_usuario_id:pedido.profissional_usuario_id,versao_minuta:minuta.versao,
+      escopo:escopo.value,materiais_descricao:materiaisDescricao.value,
+      mao_obra_centavos:Number(maoObra.value),materiais_centavos:Number(materiais.value),
+      total_centavos:pedido.valor_centavos,inicio_previsto:inicio.value,fim_previsto:fim.value,condicoes:condicoes.value,
+    };
+    const snapshot=prepararRascunhoContrato(entrada);
+    serializarRascunhoContrato(entrada);
+    const chave=sessao.usuario.toLowerCase()+':'+serializado;
+    let operacaoId=operacoesCriacaoContrato.get(chave);
+    if(!operacaoId){operacaoId=crypto.randomUUID();operacoesCriacaoContrato.set(chave,operacaoId);}
+    const resposta=await controleSessao.requisitar(token=>enviar('/rest/v1/rpc/criar_contrato_rascunho',{
+      p_operacao_id:operacaoId,p_snapshot:snapshot,
+    },token));
+    if(sessaoServicos!==sessao||sessaoAtual!==versaoSessaoContratos||!painel.isConnected)return;
+    if(resposta.status===401){exigirNovoLogin('solicitacoes');return;}
+    if(resposta.status===409)throw new Error('A solicitação mudou. Atualize a lista e tente novamente.');
+    if(!resposta.ok)throw new Error('O servidor recusou o rascunho. Atualize a solicitação e tente novamente.');
+    const resultado=await resposta.json(),versao=resultado?.contrato;
+    if(typeof resultado?.repetido!=='boolean'||!versao||versao.solicitacao_id?.toLowerCase()!==pedido.id.toLowerCase()||
+      versao.snapshot?.versao_minuta!==minuta.versao||versao.minuta_hash_sha256!==minuta.hash_sha256||
+      !uuidContrato(versao.id)) throw new Error('Resposta do servidor inválida.');
+    operacoesCriacaoContrato.delete(chave);
+    estado.carregando=false;
+    await consultarVersoesContrato({pedido,papel,sessao,painel,estado,lista,botaoConsulta:estado.botaoConsulta});
+  } catch(falha) {
+    if(painel.isConnected&&sessaoServicos===sessao&&sessaoAtual===versaoSessaoContratos){
+      erro.textContent=falha.message||'Não foi possível confirmar o resultado. Repita a mesma operação sem alterar os dados.';
+      estado.status.textContent='O rascunho pode ter sido registrado; uma repetição com os mesmos dados reutiliza a chave idempotente.';
+    }
+  } finally {if(sessaoServicos===sessao&&sessaoAtual===versaoSessaoContratos){estado.carregando=false;if(botao.isConnected)botao.disabled=false;}}
 }
 
 function uuidContrato(valor) {
@@ -386,4 +519,5 @@ function adicionarContratosPedido(card,pedido) {
   estado.botaoConsulta = botaoConsulta;
   painel.append(botaoConsulta,status,lista);
   card.append(painel);
+  formularioCriarContrato({pedido,papel,sessao:sessaoServicos,painel,estado,lista});
 }
