@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `577038e8`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `28014a98`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `577038e8` passou com 317/317 testes gerais e de interface (workflow 46903737901), incluindo teste de isolamento de chaves idempotentes entre cliente e profissional para criação e aceite. Financeira (46903739451), concorrência contratual (46903737594) e concorrência PostgreSQL (46903737676) também passaram.
+- CI do commit `28014a98` passou com 318/318 testes gerais e de interface (workflow 46910688076), incluindo rejeição do reuso de uma mesma chave entre criação e aceite, sem recurso extra. Financeira (46910688056), concorrência contratual (46910688366) e concorrência PostgreSQL (46910688361) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -862,3 +862,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Acrescentei uma regressão na qual cliente e profissional usam a mesma chave de criação e, depois, a mesma chave de aceite. Cada conta obtém seu próprio recurso, retries repetidos retornam o recurso daquela conta e o histórico contém os dois aceites corretos.
 - CI do commit `577038e8`: 317/317 testes gerais/interface passaram (workflow 46903737901); financeira (46903739451), concorrência contratual (46903737594) e concorrência PostgreSQL (46903737676) passaram.
 - Execução somente em banco efêmero. Sem alteração no Supabase, em produção ou nos pagamentos reais.
+
+## 02/12/2026 — colisão entre tipos de operação idempotente
+
+- Adicionei teste para usar a mesma chave da conta primeiro em criação e depois em aceite, e também no sentido inverso. Ambas as colisões são recusadas; a versão/aceite original permanece único.
+- A primeira execução revelou que o teste consultava a tabela de operações sob o papel `authenticated`. Ajustei a leitura de verificação para depois de `reset role`, sem ampliar permissões do produto.
+- CI final do commit `28014a98`: 318/318 testes passaram (workflow 46910688076); financeira (46910688056), concorrência contratual (46910688366) e concorrência PostgreSQL (46910688361) passaram.
+- Testes em banco efêmero; nenhum dado hospedado, produção ou pagamento real foi alterado.
