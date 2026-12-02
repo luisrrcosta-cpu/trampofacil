@@ -20,6 +20,7 @@ try {
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
  create table public.solicitacoes(id uuid primary key,cliente_usuario_id uuid,profissional_usuario_id uuid,status text,valor_centavos integer,atualizado_em timestamptz,criado_em timestamptz not null default clock_timestamp());
+ grant select on public.solicitacoes to authenticated;
  grant update(status) on public.solicitacoes to authenticated;`);
  await admin.unsafe(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
  await admin.unsafe(await readFile(new URL('../supabase/homologacao/inicio_servico_contrato.sql',import.meta.url),'utf8'));
