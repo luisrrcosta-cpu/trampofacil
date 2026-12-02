@@ -77,7 +77,7 @@ test('esquemas OpenAPI correspondem às chaves emitidas pelas RPCs SQL',()=>{
   };
   const chaves=(objeto,sql,nome)=>{
     for(const chave of Object.keys(objeto))
-      assert.match(sql,new RegExp("'"+chave+"\\\\s*,'"),`${nome}: coluna ${chave} ausente no SQL`);
+      assert.ok(sql.includes("'" + chave + "',"),nome + ': campo ' + chave + ' ausente no SQL');
   };
   const consulta=trecho('create function private.api_consultar_contratos_rascunho','create function private.api_aceitar_contrato_rascunho');
   const aceite=trecho('create function private.api_aceitar_contrato_rascunho','-- Exponha apenas wrappers invoker');
