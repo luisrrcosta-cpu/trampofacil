@@ -119,3 +119,17 @@ test('wrappers públicos são invoker e rotinas privilegiadas ficam no schema pr
  assert.equal((await db.query("select has_function_privilege('anon','public.listar_minutas_contrato_rascunho(uuid)','execute') permitido")).rows[0].permitido,false);
  assert.equal((await db.query("select has_function_privilege('service_role','private.api_listar_minutas_contrato_rascunho(uuid)','execute') permitido")).rows[0].permitido,false);
 });
+
+test('API contratual não altera preparações financeiras existentes',async t=>{
+ const {db,id,claims,dados,chamar}=await preparar(t);
+ await db.exec(`create table private.preparacoes_pagamento(id integer primary key, observacao text not null);
+ insert into private.preparacoes_pagamento values(1,'registro de teste preservado');`);
+ const antes=(await db.query('select * from private.preparacoes_pagamento order by id')).rows;
+ await claims(2);await db.exec('set role authenticated');
+ const versao=(await chamar('criar_contrato_rascunho',[id(90),dados()])).rows[0].resultado.contrato;
+ await chamar('consultar_contratos_rascunho',[id(1),versao.id]);
+ await chamar('aceitar_contrato_rascunho',[id(92),versao.id,versao.hash_sha256,true]);
+ await db.exec('reset role');
+ const depois=(await db.query('select * from private.preparacoes_pagamento order by id')).rows;
+ assert.deepEqual(depois,antes,'criar, consultar ou aceitar contrato não prepara pagamento');
+});
