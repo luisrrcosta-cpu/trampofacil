@@ -245,6 +245,6 @@ test('uma chave idempotente não pode alternar entre criação e aceite',async t
  assert.equal(consulta.contratos.length,1);
  assert.equal(consulta.contratos[0].aceites.length,1);
  assert.equal(consulta.contratos[0].aceites[0].usuario_id,id(2));
- assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
  await db.exec('reset role');
+ assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
 });
