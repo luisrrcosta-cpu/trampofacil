@@ -1,5 +1,19 @@
 # Estado atual recuperável — TrampoFácil
 
+## Situação atual — 02/12/2026
+
+- Branch `codex/v16-seguranca-integracoes`, último commit registrado: `dd5e4ccc`.
+- API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
+- No commit de código `ac105e09), 311/311 testes gerais e de interface passaram, incluindo retry do aceite após recarga; os workflows financeiro e de concorrência passaram. O commit de documentação `dd5e4cc` também teve os workflows geral, financeiro e de concorrência aprovados.
+- O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
+- Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
+- Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
+- Banco autorizado para trabalho: `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). Não alterar `main` nem produção.
+
+## Contexto histórico — estado recuperado em 27/11/2026
+
+Os itens a seguir registram o marco histórico de 27/11. As entradas cronológicas posteriores no fim deste documento registram as mudanças subsequentes e prevalecem onde houver diferença.
+
 Atualização: 27/11/2026, após persistência de aceites contratuais de ensaio e concorrência testada. As entradas históricas posteriores podem descrever versões já superadas.
 
 - Última fonte contratual 358f29fa0d14b9c1e83d661499456110a0ac12a6: versões e aceites privados candidatos, ainda não aplicados ou ligados à interface. CI 46028997667: 296/296 e regressões aprovadas; cinco disputas PostgreSQL 46028997862 aprovadas. Registro privado de minutas implementado em candidato isolado nesta etapa. Próximo: API autenticada/idempotente e leitura pelas partes; depois telas de aceite.
