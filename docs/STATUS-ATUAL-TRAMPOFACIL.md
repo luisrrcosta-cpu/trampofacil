@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de teste: `9835bdee`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de teste: `21bc25f4`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit de teste `9835bdee` passou com 314/314 testes gerais e de interface (workflow 46894884138), incluindo a paridade dos envelopes e campos OpenAPI com as saídas SQL. Financeira (46894884459), concorrência contratual (46894884131) e concorrência PostgreSQL (46894884533) também passaram.
+- CI do commit de teste `21bc25f4` passou com 314/314 testes gerais e de interface (workflow 46895901818), incluindo paridade do snapshot e das colunas de versão com o SQL. Financeira (46895901963), concorrência contratual (46895901925) e concorrência PostgreSQL (46895901819) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -838,3 +838,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - A suíte compara os campos declarados para cada resposta com as chaves `jsonb_build_object` correspondentes nas funções SQL: catálogo, criação, consulta, aceite e aceites do histórico.
 - CI do commit `9835bdee`: 314/314 testes gerais/interface passaram; os workflows financeiro e de concorrência também passaram. Nenhuma alteração de banco ou dados hospedados.
+
+
+## 02/12/2026 — paridade do snapshot e da versão criada
+
+- O teste de conformidade compara os 13 campos obrigatórios do snapshot da especificação com a lista do gatilho SQL e confere que as propriedades da resposta de criação existem na tabela de versões e alterações de minuta.
+- CI do commit `21bc25f4`: 314/314 testes gerais/interface passaram; financeiro e concorrências também passaram. Sem alteração no banco ou dados hospedados.
