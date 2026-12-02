@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `80251957`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `00f4629e`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `80251957` passou com 315/315 testes gerais e de interface (workflow 46898192963), incluindo uma regressão que comprova que criar, consultar e aceitar contrato não altera preparações financeiras existentes. Financeira (46898192739), concorrência contratual (46898192790) e concorrência PostgreSQL (46898192688) também passaram.
+- CI do commit `00f4629e` passou com 316/316 testes gerais e de interface (workflow 46899417789), incluindo regressão que confere `search_path` vazio, `SECURITY INVOKER` nos wrappers, grants por papel e RLS sem SELECT direto nas quatro tabelas privadas. Financeira (46899417747), concorrência contratual (46899417781) e concorrência PostgreSQL (46899417654) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -850,3 +850,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Acrescentei um teste de integração PostgreSQL/PGlite que cria um registro de preparação financeira preexistente no banco descartável, executa criação, consulta e aceite autenticados e compara o registro antes/depois. O cenário falha se a API passar a alterar aquela preparação.
 - CI do commit `80251957`: 315/315 testes gerais e de interface passaram (workflow 46898192963); financeira (46898192739), concorrência contratual (46898192790) e concorrência PostgreSQL (46898192688) passaram.
 - O teste usa somente banco efêmero e dados fictícios. Nenhum dado foi escrito no Supabase; pagamentos reais seguem bloqueados e produção permanece intocada.
+
+## 02/12/2026 — auditoria automatizada de privilégios da API contratual
+
+- Os testes agora conferem nas funções do banco que os quatro wrappers públicos são `SECURITY INVOKER`, os helpers privados mantêm `search_path` vazio e os privilégios de execução seguem os papéis esperados. Também validam RLS habilitado e ausência de `SELECT` direto por `anon`, `authenticated` e `service_role` nas tabelas privadas de versões, aceites, idempotência e minutas.
+- CI do commit `00f4629e`: 316/316 testes gerais/interface passaram (workflow 46899417789); financeira (46899417747), concorrência contratual (46899417781) e concorrência PostgreSQL (46899417654) também passaram.
+- Verificação realizada em banco de teste efêmero. Nenhuma alteração no Supabase, em produção ou nos pagamentos reais.
