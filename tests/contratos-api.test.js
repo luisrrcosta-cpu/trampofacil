@@ -259,11 +259,11 @@ test('aceite exige sessão atual, não expirada e vinculada ao usuário',async t
  await assert.rejects(chamar('aceitar_contrato_rascunho',[id(96),versao.id,versao.hash_sha256,true]),/Sessão revogada ou expirada/);
  await db.exec('reset role');
  await db.query("update auth.sessions set not_after=clock_timestamp()-interval '1 second' where id=$1",[id(22)]);
- await db.query('insert into auth.sessions values($1,$2,null)',[id(24),id(2)]);
+ await db.query('insert into auth.sessions values($1,$2,null)',[id(25),id(2)]);
  await db.exec('set role authenticated');
  await claims(2,{session_id:id(22)});
  await assert.rejects(chamar('aceitar_contrato_rascunho',[id(97),versao.id,versao.hash_sha256,true]),/Sessão revogada ou expirada/);
- await claims(2,{session_id:id(24)});
+ await claims(2,{session_id:id(25)});
  const aceite=(await chamar('aceitar_contrato_rascunho',[id(98),versao.id,versao.hash_sha256,true])).rows[0].resultado;
  assert.equal(aceite.repetido,false);
  assert.equal(aceite.aceite.usuario_id,id(2));
