@@ -760,3 +760,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - A consulta valida agora timestamps de autoria e aceite como data/hora com segundos e fuso, além de conferir os dias civis do calendário. Rejeita valores apenas parseáveis mas fora do formato, datas inexistentes, autores terceiros e aceites malformados antes de exibir a versão.
 - Testes locais: 12/12 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` aprovados. A suíte geral/interface passou na CI (46835798106), junto com financeira (46835798181), concorrência de contratos (46835798260), concorrência PostgreSQL (46835798403) e prévia isolada (46835798277). Os testes de navegador confirmaram datas válidas e rejeitaram autor terceiro, data impossível e timestamp de aceite incompleto. Não altera dados, snapshot, hash, permissões, produção ou pagamentos reais.
+
+
+## 02/12/2026 — ordem temporal de versão e aceite
+
+- A validação da consulta também exige que cada aceite tenha instante igual ou posterior ao registro da versão aceita. A comparação considera o instante absoluto, então offsets de fuso diferentes são aceitos quando representam horário igual ou posterior.
+- O teste de navegador cobre aceite anterior recusado e timestamps equivalentes em UTC e fuso de Brasília aceitos. CI pendente após o commit; sem escrita no banco ou mudança financeira.

@@ -56,7 +56,7 @@ O autor e horário, a revisão anterior, o hash e o vínculo/hash da minuta são
 }
 ```
 
-`p_versao_id: null` retorna até 50 revisões, da mais recente para a mais antiga. Para continuar, envie a menor revisão recebida em `p_antes_revisao`; a resposta informa `tem_mais`. `p_limite` aceita de 1 a 50. Informar um UUID em `p_versao_id` retorna só aquela versão. A resposta inclui snapshot, hash da versão, texto e hash da minuta imutável vinculada, ID do autor autenticado, data/hora de registro pelo servidor e aceites daquela versão. A interface valida que o autor seja uma das partes do pedido e valida os timestamps em formato estrito de data/hora com fuso, rejeitando datas civis impossíveis. Mostra o papel e o ID, sem tratá-los como nome ou identidade civil. Só cliente ou profissional do pedido podem consultar.
+`p_versao_id: null` retorna até 50 revisões, da mais recente para a mais antiga. Para continuar, envie a menor revisão recebida em `p_antes_revisao`; a resposta informa `tem_mais`. `p_limite` aceita de 1 a 50. Informar um UUID em `p_versao_id` retorna só aquela versão. A resposta inclui snapshot, hash da versão, texto e hash da minuta imutável vinculada, ID do autor autenticado, data/hora de registro pelo servidor e aceites daquela versão. A interface valida que o autor seja uma das partes do pedido e valida os timestamps em formato estrito de data/hora com fuso, rejeitando datas civis impossíveis e aceites anteriores à criação da versão. Compara os instantes em UTC, aceitando offsets equivalentes. Mostra o papel e o ID, sem tratá-los como nome ou identidade civil. Só cliente ou profissional do pedido podem consultar.
 
 ## Aceitar uma versão
 

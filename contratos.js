@@ -226,7 +226,8 @@ async function respostaContratosValida(dados, pedido) {
           aceite.usuario_id.toLowerCase() !== (aceite.papel === 'cliente'
             ? pedido.cliente_usuario_id : pedido.profissional_usuario_id).toLowerCase() ||
           aceite.hash_exibido !== versao.hash_sha256 || aceite.declaracao_confirmada !== true ||
-          !instanteContratoValido(aceite.criado_em)) return false;
+          !instanteContratoValido(aceite.criado_em) ||
+          Date.parse(aceite.criado_em) < Date.parse(versao.criado_em)) return false;
       papeis.add(aceite.papel);
     }
   }

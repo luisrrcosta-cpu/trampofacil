@@ -104,6 +104,16 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  await page.getByText('Não foi possível consultar as versões e os aceites. Tente novamente.',{exact:true}).waitFor();
  assert.equal(await page.getByText('Versão 1 · mais recente',{exact:true}).count(),0,
   'a interface rejeita timestamp de aceite sem hora e fuso');
+ contrato.aceites[0].criado_em='2026-12-02T11:59:59Z';
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('Não foi possível consultar as versões e os aceites. Tente novamente.',{exact:true}).waitFor();
+ assert.equal(await page.getByText('Versão 1 · mais recente',{exact:true}).count(),0,
+  'a interface rejeita aceite registrado antes da criação da versão');
+ contrato.aceites[0].criado_em='2026-12-02T09:00:00-03:00';
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('Versão 1 · mais recente',{exact:true}).waitFor();
+ assert.equal(await page.getByText('Aceite do cliente registrado em',{exact:false}).count(),1,
+  'timestamps em fuso equivalente são aceitos quando cronologicamente válidos');
 });
 
 test('consulta pendente não exibe contrato depois da troca de conta e terceiro não recebe ação',async t=>{
