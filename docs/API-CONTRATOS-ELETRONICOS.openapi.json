@@ -1,0 +1,678 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TrampoFácil — API de contratos eletrônicos",
+    "version": "1.0.0",
+    "description": "RPCs Supabase/PostgREST para rascunhos contratuais. Este documento descreve transporte e formatos; não declara assinatura eletrônica avançada, vigência jurídica ou aprovação da minuta."
+  },
+  "servers": [
+    {
+      "url": "https://asdszqtpydiowgerxwee.supabase.co",
+      "description": "Projeto TrampoFacil-Homologacao"
+    }
+  ],
+  "security": [
+    {
+      "SupabaseApiKey": [],
+      "SupabaseUserToken": []
+    }
+  ],
+  "paths": {
+    "/rest/v1/rpc/listar_minutas_contrato_rascunho": {
+      "post": {
+        "operationId": "listarMinutasContratoRascunho",
+        "summary": "Listar minutas habilitadas para um pedido",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ListarMinutasRequest"
+        },
+        "responses": {
+          "200": {
+            "description": "Catálogo; pode estar vazio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinutasResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/PostgrestError"
+          }
+        }
+      }
+    },
+    "/rest/v1/rpc/criar_contrato_rascunho": {
+      "post": {
+        "operationId": "criarContratoRascunho",
+        "summary": "Criar versão contratual em rascunho",
+        "description": "Repetir a mesma chave com o mesmo snapshot retorna o recurso original. UUID idempotente não é assinatura nem credencial: autorização continua dependendo do token e das validações no servidor.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CriarContratoRequest"
+        },
+        "responses": {
+          "200": {
+            "description": "Versão criada ou resultado repetido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriarContratoResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/PostgrestError"
+          }
+        }
+      }
+    },
+    "/rest/v1/rpc/consultar_contratos_rascunho": {
+      "post": {
+        "operationId": "consultarContratosRascunho",
+        "summary": "Consultar histórico e aceites",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ConsultarContratosRequest"
+        },
+        "responses": {
+          "200": {
+            "description": "Página do histórico contratual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultarContratosResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/PostgrestError"
+          }
+        }
+      }
+    },
+    "/rest/v1/rpc/aceitar_contrato_rascunho": {
+      "post": {
+        "operationId": "aceitarContratoRascunho",
+        "summary": "Registrar aceite explícito da versão",
+        "description": "A chave UUID idempotente é derivada da conta, versão, hash exibido e declaração. Ela não substitui autenticação, leitura da minuta ou confirmação expressa.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/AceitarContratoRequest"
+        },
+        "responses": {
+          "200": {
+            "description": "Aceite criado ou resultado repetido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceitarContratoResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/PostgrestError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SupabaseApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "apikey",
+        "description": "Chave publicável do projeto Supabase."
+      },
+      "SupabaseUserToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token do participante autenticado. Tokens anônimos e service_role não são aceitos."
+      }
+    },
+    "requestBodies": {
+      "ListarMinutasRequest": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "p_solicitacao_id"
+              ],
+              "properties": {
+                "p_solicitacao_id": {
+                  "$ref": "#/components/schemas/Uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CriarContratoRequest": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "p_operacao_id",
+                "p_snapshot"
+              ],
+              "properties": {
+                "p_operacao_id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "p_snapshot": {
+                  "$ref": "#/components/schemas/RascunhoSnapshot"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConsultarContratosRequest": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "p_solicitacao_id",
+                "p_versao_id",
+                "p_limite",
+                "p_antes_revisao"
+              ],
+              "properties": {
+                "p_solicitacao_id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "p_versao_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "p_limite": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50,
+                  "default": 50
+                },
+                "p_antes_revisao": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "AceitarContratoRequest": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "p_operacao_id",
+                "p_versao_id",
+                "p_hash_exibido",
+                "p_declaracao_confirmada"
+              ],
+              "properties": {
+                "p_operacao_id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "p_versao_id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "p_hash_exibido": {
+                  "$ref": "#/components/schemas/Sha256"
+                },
+                "p_declaracao_confirmada": {
+                  "type": "boolean",
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "PostgrestError": {
+        "description": "Erro PostgREST/Supabase; HTTP e SQLSTATE variam conforme autenticação, validação, conflito e autorização.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PostgrestError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "Sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "RascunhoSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "formato",
+          "solicitacao_id",
+          "cliente_usuario_id",
+          "profissional_usuario_id",
+          "versao_minuta",
+          "escopo",
+          "materiais_descricao",
+          "mao_obra_centavos",
+          "materiais_centavos",
+          "total_centavos",
+          "inicio_previsto",
+          "fim_previsto",
+          "condicoes"
+        ],
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "trampofacil.contrato-rascunho.v1"
+          },
+          "solicitacao_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "cliente_usuario_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "profissional_usuario_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "versao_minuta": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "escopo": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 3000
+          },
+          "materiais_descricao": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2000
+          },
+          "mao_obra_centavos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "materiais_centavos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "total_centavos": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 100000000
+          },
+          "inicio_previsto": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim_previsto": {
+            "type": "string",
+            "format": "date"
+          },
+          "condicoes": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 3000
+          }
+        }
+      },
+      "Minuta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "versao",
+          "texto_integral",
+          "hash_sha256"
+        ],
+        "properties": {
+          "versao": {
+            "type": "string"
+          },
+          "texto_integral": {
+            "type": "string"
+          },
+          "hash_sha256": {
+            "$ref": "#/components/schemas/Sha256"
+          }
+        }
+      },
+      "MinutasResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minutas"
+        ],
+        "properties": {
+          "minutas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Minuta"
+            }
+          }
+        }
+      },
+      "Aceite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "versao_id",
+          "usuario_id",
+          "papel",
+          "hash_exibido",
+          "declaracao_confirmada",
+          "criado_em"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "versao_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "usuario_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "cliente",
+              "profissional"
+            ]
+          },
+          "hash_exibido": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "declaracao_confirmada": {
+            "type": "boolean",
+            "const": true
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VersaoCriada": {
+        "type": "object",
+        "required": [
+          "id",
+          "solicitacao_id",
+          "revisao",
+          "snapshot",
+          "conteudo_serializado",
+          "hash_sha256",
+          "minuta_versao",
+          "minuta_hash_sha256",
+          "autor_usuario_id",
+          "criado_em"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "solicitacao_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "revisao": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "anterior_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisao_anterior": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orcamento_em": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/RascunhoSnapshot"
+          },
+          "conteudo_serializado": {
+            "type": "string"
+          },
+          "hash_sha256": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "minuta_versao": {
+            "type": "string"
+          },
+          "minuta_hash_sha256": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "autor_usuario_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CriarContratoResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repetido",
+          "contrato"
+        ],
+        "properties": {
+          "repetido": {
+            "type": "boolean"
+          },
+          "contrato": {
+            "$ref": "#/components/schemas/VersaoCriada"
+          }
+        }
+      },
+      "AceitarContratoResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repetido",
+          "aceite"
+        ],
+        "properties": {
+          "repetido": {
+            "type": "boolean"
+          },
+          "aceite": {
+            "$ref": "#/components/schemas/Aceite"
+          }
+        }
+      },
+      "VersaoConsultada": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "solicitacao_id",
+          "revisao",
+          "anterior_id",
+          "revisao_anterior",
+          "orcamento_em",
+          "snapshot",
+          "conteudo_serializado",
+          "hash_sha256",
+          "minuta_versao",
+          "minuta_hash_sha256",
+          "minuta_texto_integral",
+          "autor_usuario_id",
+          "criado_em",
+          "aceites"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "solicitacao_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "revisao": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "anterior_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisao_anterior": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orcamento_em": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/RascunhoSnapshot"
+          },
+          "conteudo_serializado": {
+            "type": "string"
+          },
+          "hash_sha256": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "minuta_versao": {
+            "type": "string"
+          },
+          "minuta_hash_sha256": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "minuta_texto_integral": {
+            "type": "string"
+          },
+          "autor_usuario_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aceites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Aceite"
+            }
+          }
+        }
+      },
+      "ConsultarContratosResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "solicitacao_id",
+          "contratos",
+          "tem_mais"
+        ],
+        "properties": {
+          "solicitacao_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "contratos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersaoConsultada"
+            }
+          },
+          "tem_mais": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PostgrestError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

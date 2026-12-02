@@ -813,3 +813,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - O teste de navegador da criação agora provoca resposta incerta, recarrega a página, restaura a mesma conta autenticada, reabre o formulário e reinsere os dados idênticos. A segunda chamada reutiliza a primeira chave e consulta uma única versão/revisão.
 - CI do commit `c9ed386b`: 311/311 testes gerais e de interface passaram (workflow 46885601968); financeira (46885601868), concorrência contratual (46885601922) e concorrência PostgreSQL (46885601851) também passaram. Nenhum dado hospedado foi alterado.
+
+
+## 02/12/2026 — especificação OpenAPI da API contratual
+
+- Adicionei uma especificação OpenAPI 3.1 com autenticação Supabase, parâmetros e formatos de resposta dos quatro RPCs, paginação, retries e envelope genérico de erro PostgREST.
+- A especificação esclarece que UUID idempotente não é assinatura, autenticação ou prova jurídica. Teste automatizado valida parse JSON, quatro endpoints, referências resolvidas, autenticação global e declaração expressa de aceite.
+- Nenhum RPC, schema, dado de homologação ou configuração foi alterado nesta etapa.
