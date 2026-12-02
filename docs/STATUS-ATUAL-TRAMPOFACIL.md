@@ -754,3 +754,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - A consulta já devolvia `autor_usuario_id` e `criado_em`, derivados pelo banco, mas a interface não os exibia nem validava sua coerência. Agora rejeita versões cujo autor não seja o cliente ou o profissional do pedido e exige data/hora parseável.
 - A interface e a cópia para impressão mostram o instante registrado pelo servidor, o papel e o ID autenticado do autor. O texto explicita que isso identifica a conta/papel no sistema, não o nome ou identidade civil. Snapshot e hash existentes não foram alterados.
 - O teste de navegador cobre apresentação na cópia e rejeição de autor terceiro; passou na suíte geral da CI (46834531295). Os 12 testes contratuais não visuais passaram localmente. A suíte completa local encontrou bloqueios apenas nos testes de navegador: o wrapper Chromium aponta para `/usr/lib/chromium/chromium`, ausente neste executor. Concorrência de contratos, concorrência PostgreSQL, financeiro e prévia isolada passaram na CI (46834531304, 46834532090, 46834532719 e 46834531523). Produção, dados hospedados e pagamentos reais intocados/bloqueados.
+
+
+## 02/12/2026 — validação estrita dos horários da trilha contratual
+
+- A consulta valida agora timestamps de autoria e aceite como data/hora com segundos e fuso, além de conferir os dias civis do calendário. Rejeita valores apenas parseáveis mas fora do formato, datas inexistentes, autores terceiros e aceites malformados antes de exibir a versão.
+- Teste de navegador cobre autoria válida, conta autora não participante, data civil impossível e aceite sem horário/fuso. CI pendente após o commit. Não altera dados, snapshot, hash, permissões, produção ou pagamentos reais.

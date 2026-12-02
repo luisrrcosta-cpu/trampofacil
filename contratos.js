@@ -164,6 +164,16 @@ function dataContratoValida(valor) {
   return Number.isFinite(data.getTime()) && data.toISOString().slice(0,10) === valor;
 }
 
+function instanteContratoValido(valor) {
+  if (typeof valor !== 'string' || valor.length > 40) return false;
+  const partes = /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(valor);
+  if (!partes) return false;
+  const ano = Number(partes[1]), mes = Number(partes[2]), dia = Number(partes[3]);
+  const diasNoMes = mes === 2 ? ((ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0 ? 29 : 28)
+    : [4, 6, 9, 11].includes(mes) ? 30 : 31;
+  return mes >= 1 && mes <= 12 && dia >= 1 && dia <= diasNoMes && Number.isFinite(Date.parse(valor));
+}
+
 function textoContratoValido(valor, minimo = 0) {
   return typeof valor === 'string' && valor.trim().length >= minimo && valor.length <= 20000;
 }
@@ -180,7 +190,7 @@ async function respostaContratosValida(dados, pedido) {
         typeof versao.autor_usuario_id !== 'string' ||
         ![pedido.cliente_usuario_id, pedido.profissional_usuario_id].some(usuario =>
           usuario.toLowerCase() === versao.autor_usuario_id.toLowerCase()) ||
-        typeof versao.criado_em !== 'string' || !Number.isFinite(Date.parse(versao.criado_em)) ||
+        !instanteContratoValido(versao.criado_em) ||
         typeof versao.hash_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(versao.hash_sha256) ||
         typeof versao.minuta_hash_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(versao.minuta_hash_sha256) ||
         typeof versao.minuta_versao !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(versao.minuta_versao) ||
@@ -216,7 +226,7 @@ async function respostaContratosValida(dados, pedido) {
           aceite.usuario_id.toLowerCase() !== (aceite.papel === 'cliente'
             ? pedido.cliente_usuario_id : pedido.profissional_usuario_id).toLowerCase() ||
           aceite.hash_exibido !== versao.hash_sha256 || aceite.declaracao_confirmada !== true ||
-          typeof aceite.criado_em !== 'string' || !Number.isFinite(Date.parse(aceite.criado_em))) return false;
+          !instanteContratoValido(aceite.criado_em)) return false;
       papeis.add(aceite.papel);
     }
   }
