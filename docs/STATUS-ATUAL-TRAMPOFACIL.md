@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `28014a98`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `7ececa2c`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `28014a98` passou com 318/318 testes gerais e de interface (workflow 46910688076), incluindo rejeição do reuso de uma mesma chave entre criação e aceite, sem recurso extra. Financeira (46910688056), concorrência contratual (46910688366) e concorrência PostgreSQL (46910688361) também passaram.
+- CI do commit `7ececa2c` passou com 319/319 testes gerais e de interface (workflow 46912950010), incluindo rejeição de aceite com token expirado, sessão vinculada a outro usuário ou sessão revogada. Financeira (46912949698), concorrência contratual (46912949899) e concorrência PostgreSQL (46912949938) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -869,3 +869,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - A primeira execução revelou que o teste consultava a tabela de operações sob o papel `authenticated`. Ajustei a leitura de verificação para depois de `reset role`, sem ampliar permissões do produto.
 - CI final do commit `28014a98`: 318/318 testes passaram (workflow 46910688076); financeira (46910688056), concorrência contratual (46910688366) e concorrência PostgreSQL (46910688361) passaram.
 - Testes em banco efêmero; nenhum dado hospedado, produção ou pagamento real foi alterado.
+
+## 02/12/2026 — aceite limitado a sessão Supabase atual
+
+- Acrescentei teste de integração para rejeitar token JWT expirado, sessão pertencente a outra conta e sessão revogada, mantendo sucesso com sessão válida. As tentativas inválidas não deixam aceites nem chaves idempotentes persistidos.
+- A primeira CI encontrou colisão no ID de sessão fictício usado pelo teste; substituí-o por um ID livre. CI final do commit `7ececa2c`: 319/319 testes passaram (workflow 46912950010); financeira (46912949698), concorrência contratual (46912949899) e concorrência PostgreSQL (46912949938) passaram.
+- Testes em banco descartável, sem escrita no Supabase, alteração de produção ou pagamentos reais.
