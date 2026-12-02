@@ -26,7 +26,8 @@ function arquivo(){
 test('verificador offline aceita conteúdo consistente e declara limite de origem',async()=>{
  const r=await context.verificarArquivoContrato(arquivo());
  assert.equal(r.valido,true);
- assert.match(r.falhas[0],/aceite não têm prova criptográfica independente/);\n assert.match(r.falhas[0],/não comprova origem/);
+ assert.match(r.falhas[0],/aceite não têm prova criptográfica independente/);
+ assert.match(r.falhas[0],/não comprova origem/);
 });
 test('verificador rejeita snapshot ou minuta alterados sem atualizar seus hashes',async()=>{
  const a=arquivo();a.contrato.conteudo_serializado+=' ';
