@@ -1,0 +1,267 @@
+'use strict';
+
+let operacoesAceiteContrato = new Map();
+let versaoSessaoContratos = 0;
+
+function limparContratosSessao() {
+  versaoSessaoContratos++;
+  operacoesAceiteContrato.clear();
+}
+
+function uuidContrato(valor) {
+  return typeof valor === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
+}
+
+function sha256TextoContrato(valor) {
+  if (!globalThis.crypto?.subtle || typeof TextEncoder !== 'function') return Promise.resolve(null);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(valor)).then(bytes =>
+    Array.from(new Uint8Array(bytes), parte => parte.toString(16).padStart(2,'0')).join(''));
+}
+
+function normalizarJsonContrato(valor) {
+  if (Array.isArray(valor)) return valor.map(normalizarJsonContrato);
+  if (valor && typeof valor === 'object') return Object.fromEntries(
+    Object.keys(valor).sort().map(chave => [chave,normalizarJsonContrato(valor[chave])]));
+  return valor;
+}
+
+function dataContratoValida(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const data = new Date(valor + 'T00:00:00.000Z');
+  return Number.isFinite(data.getTime()) && data.toISOString().slice(0,10) === valor;
+}
+
+function textoContratoValido(valor, minimo = 0) {
+  return typeof valor === 'string' && valor.trim().length >= minimo && valor.length <= 20000;
+}
+
+async function respostaContratosValida(dados, pedido) {
+  if (!dados || typeof dados !== 'object' || typeof dados.solicitacao_id !== 'string' ||
+      dados.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
+      !Array.isArray(dados.contratos) || dados.contratos.length > 50 || typeof dados.tem_mais !== 'boolean') return false;
+  const ids = new Set();
+  for (const versao of dados.contratos) {
+    if (!versao || !uuidContrato(versao.id) || typeof versao.solicitacao_id !== 'string' ||
+        versao.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
+        !Number.isSafeInteger(versao.revisao) || versao.revisao < 1 || ids.has(versao.id.toLowerCase()) ||
+        typeof versao.hash_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(versao.hash_sha256) ||
+        typeof versao.minuta_hash_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(versao.minuta_hash_sha256) ||
+        typeof versao.minuta_versao !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(versao.minuta_versao) ||
+        !textoContratoValido(versao.conteudo_serializado, 2) ||
+        !textoContratoValido(versao.minuta_texto_integral, 10) ||
+        !versao.snapshot || typeof versao.snapshot !== 'object' || Array.isArray(versao.snapshot) ||
+        versao.snapshot.formato !== 'trampofacil.contrato-rascunho.v1' ||
+        typeof versao.snapshot.solicitacao_id !== 'string' ||
+        versao.snapshot.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
+        versao.snapshot.cliente_usuario_id?.toLowerCase() !== pedido.cliente_usuario_id.toLowerCase() ||
+        versao.snapshot.profissional_usuario_id?.toLowerCase() !== pedido.profissional_usuario_id.toLowerCase() ||
+        !textoContratoValido(versao.snapshot.escopo,10) ||
+        !textoContratoValido(versao.snapshot.materiais_descricao,1) ||
+        !textoContratoValido(versao.snapshot.condicoes,10) ||
+        versao.snapshot.versao_minuta !== versao.minuta_versao ||
+        !Number.isSafeInteger(versao.snapshot.mao_obra_centavos) || versao.snapshot.mao_obra_centavos < 0 ||
+        !Number.isSafeInteger(versao.snapshot.materiais_centavos) || versao.snapshot.materiais_centavos < 0 ||
+        !Number.isSafeInteger(versao.snapshot.total_centavos) || versao.snapshot.total_centavos < 0 ||
+        versao.snapshot.mao_obra_centavos + versao.snapshot.materiais_centavos !== versao.snapshot.total_centavos ||
+        !dataContratoValida(versao.snapshot.inicio_previsto) || !dataContratoValida(versao.snapshot.fim_previsto) ||
+        versao.snapshot.fim_previsto < versao.snapshot.inicio_previsto ||
+        !Array.isArray(versao.aceites) || versao.aceites.length > 2) return false;
+    let serializado;
+    try {serializado = JSON.parse(versao.conteudo_serializado);} catch {return false;}
+    if (JSON.stringify(normalizarJsonContrato(serializado)) !== JSON.stringify(normalizarJsonContrato(versao.snapshot)) ||
+        await sha256TextoContrato(versao.conteudo_serializado) !== versao.hash_sha256 ||
+        await sha256TextoContrato(versao.minuta_texto_integral) !== versao.minuta_hash_sha256) return false;
+    ids.add(versao.id.toLowerCase());
+    const papeis = new Set();
+    for (const aceite of versao.aceites) {
+      if (!aceite || !['cliente', 'profissional'].includes(aceite.papel) || papeis.has(aceite.papel) ||
+          typeof aceite.usuario_id !== 'string' ||
+          aceite.usuario_id.toLowerCase() !== (aceite.papel === 'cliente'
+            ? pedido.cliente_usuario_id : pedido.profissional_usuario_id).toLowerCase() ||
+          aceite.hash_exibido !== versao.hash_sha256 || aceite.declaracao_confirmada !== true ||
+          typeof aceite.criado_em !== 'string' || !Number.isFinite(Date.parse(aceite.criado_em))) return false;
+      papeis.add(aceite.papel);
+    }
+  }
+  return true;
+}
+
+function dataAceiteContrato(valor) {
+  const data = new Date(valor);
+  return Number.isFinite(data.getTime())
+    ? new Intl.DateTimeFormat('pt-BR', {dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(data)
+    : 'data indisponível';
+}
+
+function renderizarVersoesContrato(lista, dados, pedido, papel, sessao, painel, estado) {
+  lista.replaceChildren();
+  if (!dados.contratos.length) {
+    lista.append(texto('p', 'Nenhuma versão de contrato foi registrada para esta solicitação. Nenhum aceite foi feito.'));
+    return;
+  }
+  const moedaContrato = new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'});
+  const maisAntigas = botaoAcao('Ver versões anteriores', () => consultarVersoesContrato({
+    pedido,papel,sessao,painel,estado,lista,botaoConsulta:estado.botaoConsulta,maisAntigas:true,
+  }));
+  maisAntigas.hidden = !dados.tem_mais;
+  dados.contratos.forEach((versao, indice) => {
+    const snapshot = versao.snapshot;
+    const detalhe = document.createElement('details');
+    detalhe.append(texto('summary', 'Versão ' + versao.revisao + (indice === 0 ? ' · mais recente' : '')));
+    detalhe.append(
+      texto('p', 'Serviço: ' + snapshot.escopo),
+      texto('p', 'Materiais: ' + snapshot.materiais_descricao),
+      texto('p', 'Mão de obra: ' + moedaContrato.format(snapshot.mao_obra_centavos / 100)),
+      texto('p', 'Materiais: ' + moedaContrato.format(snapshot.materiais_centavos / 100)),
+      texto('p', 'Total: ' + moedaContrato.format(snapshot.total_centavos / 100)),
+      texto('p', 'Período previsto: ' + snapshot.inicio_previsto + ' a ' + snapshot.fim_previsto),
+      texto('p', 'Condições: ' + snapshot.condicoes),
+    );
+    const minuta = document.createElement('details');
+    minuta.append(texto('summary', 'Ler texto integral da minuta'));
+    const textoMinuta = document.createElement('pre');
+    textoMinuta.textContent = versao.minuta_texto_integral;
+    minuta.append(textoMinuta);
+    detalhe.append(minuta);
+    const rotuloHash = texto('p', 'SHA-256 da versão:');
+    const hash = texto('code', versao.hash_sha256);
+    detalhe.append(rotuloHash, hash);
+    detalhe.append(texto('p', 'Minuta: versão ' + versao.minuta_versao +
+      ' · SHA-256 ' + versao.minuta_hash_sha256));
+    for (const [nome, rotulo] of [['cliente','Cliente'],['profissional','Profissional']]) {
+      const aceite = versao.aceites.find(item => item.papel === nome);
+      detalhe.append(texto('p', aceite
+        ? 'Aceite do ' + rotulo.toLowerCase() + ' registrado em ' + dataAceiteContrato(aceite.criado_em) + '.'
+        : 'Aceite do ' + rotulo.toLowerCase() + ' ainda não registrado.'));
+    }
+    if (indice === 0 && ['proposta','aceita'].includes(pedido.status) &&
+        !versao.aceites.some(item => item.papel === papel)) {
+      const grupo = document.createElement('div');
+      const confirmacao = document.createElement('input');
+      confirmacao.type = 'checkbox';
+      const label = texto('label', 'Li o texto integral e os dados desta versão. Quero registrar meu aceite deste conteúdo.');
+      label.className = 'contrato-confirmacao';
+      label.prepend(confirmacao);
+      const botao = botaoAcao('Confirmar meu aceite', () => aceitarVersaoContrato({
+        botao,confirmacao,pedido,papel,sessao,painel,estado,versao,
+        atualizar: () => consultarVersoesContrato({
+          pedido,papel,sessao,painel,estado,lista,botaoConsulta:estado.botaoConsulta,
+        }),
+      }));
+      grupo.append(label, botao);
+      detalhe.append(grupo);
+    }
+    if (indice === 0) detalhe.open = true;
+    lista.append(detalhe);
+  });
+  lista.append(maisAntigas);
+}
+
+async function consultarVersoesContrato({pedido,papel,sessao,painel,estado,lista,botaoConsulta,maisAntigas=false}) {
+  if (ocupado || !sessaoServicos || sessaoServicos !== sessao ||
+      papelNaContratacao(pedido,sessaoServicos.usuario) !== papel || estado.carregando) return;
+  const versaoPedido = ++estado.versao;
+  const sessaoAtual = versaoSessaoContratos;
+  if (!maisAntigas) {
+    estado.versoes = [];
+    lista.replaceChildren();
+  }
+  const antes = maisAntigas && estado.versoes.length
+    ? Math.min(...estado.versoes.map(item => item.revisao)) : null;
+  estado.carregando = true;
+  if (botaoConsulta) botaoConsulta.disabled = true;
+  estado.status.textContent = 'Consultando versões e aceites…';
+  const atual = () => painel.isConnected && sessaoServicos === sessao &&
+    versaoSessaoContratos === sessaoAtual && estado.versao === versaoPedido;
+  try {
+    const resposta = await controleSessao.requisitar(token => enviar('/rest/v1/rpc/consultar_contratos_rascunho', {
+      p_solicitacao_id: pedido.id, p_versao_id: null, p_limite: 50, p_antes_revisao: antes,
+    }, token));
+    if (!atual()) return;
+    if (resposta.status === 401) {exigirNovoLogin('solicitacoes');return;}
+    if (!resposta.ok) throw new Error('Consulta indisponível');
+    const dados = await resposta.json();
+    if (!atual()) return;
+    if (!await respostaContratosValida(dados,pedido)) throw new Error('Resposta inválida');
+    if (antes !== null) {
+      const ids = new Set(estado.versoes.map(item => item.id.toLowerCase()));
+      if (dados.contratos.some(item => ids.has(item.id.toLowerCase()))) throw new Error('Página repetida');
+      estado.versoes = [...estado.versoes,...dados.contratos];
+    } else estado.versoes = dados.contratos;
+    renderizarVersoesContrato(lista,{...dados,contratos:estado.versoes},pedido,papel,sessao,painel,estado);
+    estado.status.textContent = estado.versoes.length
+      ? 'Versões e registros de aceite consultados. O registro técnico não confirma, por si só, vigência jurídica.'
+      : 'Não há versão contratual registrada para esta solicitação.';
+  } catch {
+    if (atual()) estado.status.textContent = 'Não foi possível consultar as versões e os aceites. Tente novamente.';
+  } finally {
+    if (atual()) {
+      estado.carregando = false;
+      if (botaoConsulta) botaoConsulta.disabled = false;
+    }
+  }
+}
+
+async function aceitarVersaoContrato({botao,confirmacao,pedido,papel,sessao,painel,estado,versao,atualizar}) {
+  if (ocupado || estado.carregando || !confirmacao.checked || !sessaoServicos || sessaoServicos !== sessao ||
+      papelNaContratacao(pedido,sessaoServicos.usuario) !== papel ||
+      !['proposta','aceita'].includes(pedido.status)) return;
+  const chave = sessao.usuario.toLowerCase() + ':' + versao.id.toLowerCase();
+  let operacaoId = operacoesAceiteContrato.get(chave);
+  if (!operacaoId) {operacaoId = crypto.randomUUID();operacoesAceiteContrato.set(chave,operacaoId);}
+  const sessaoAtual = versaoSessaoContratos;
+  estado.carregando = true;
+  botao.disabled = true;
+  estado.status.textContent = 'Registrando seu aceite…';
+  const atual = () => painel.isConnected && sessaoServicos === sessao && versaoSessaoContratos === sessaoAtual;
+  try {
+    const resposta = await controleSessao.requisitar(token => enviar('/rest/v1/rpc/aceitar_contrato_rascunho', {
+      p_operacao_id: operacaoId, p_versao_id: versao.id,
+      p_hash_exibido: versao.hash_sha256, p_declaracao_confirmada: true,
+    }, token));
+    if (!atual()) return;
+    if (resposta.status === 401) {exigirNovoLogin('solicitacoes');return;}
+    if (resposta.status === 409) {
+      estado.status.textContent = 'Esta versão mudou. Consulte novamente antes de aceitar.';
+      return;
+    }
+    if (!resposta.ok) throw new Error('Aceite indisponível');
+    const dados = await resposta.json();
+    const aceite = dados?.aceite;
+    if (typeof dados?.repetido !== 'boolean' || !aceite ||
+        typeof aceite.versao_id !== 'string' || aceite.versao_id.toLowerCase() !== versao.id.toLowerCase() ||
+        typeof aceite.usuario_id !== 'string' || aceite.usuario_id.toLowerCase() !== sessao.usuario.toLowerCase() ||
+        aceite.papel !== papel || aceite.hash_exibido !== versao.hash_sha256 ||
+        aceite.declaracao_confirmada !== true || typeof aceite.criado_em !== 'string') throw new Error('Resposta de aceite inválida');
+    operacoesAceiteContrato.delete(chave);
+    confirmacao.checked = false;
+    estado.carregando = false;
+    await atualizar();
+  } catch {
+    if (atual()) estado.status.textContent = 'Não foi possível confirmar o resultado. Consulte novamente; uma repetição usará a mesma chave desta operação.';
+  } finally {
+    if (atual()) {
+      estado.carregando = false;
+      if (botao.isConnected) botao.disabled = false;
+    }
+  }
+}
+
+function adicionarContratosPedido(card,pedido) {
+  if (!card || !pedido || pedido.status === 'solicitada' || !sessaoServicos ||
+      !papelNaContratacao(pedido,sessaoServicos.usuario)) return;
+  const papel = papelNaContratacao(pedido,sessaoServicos.usuario);
+  const painel = document.createElement('section');
+  painel.setAttribute('aria-label','Contrato eletrônico');
+  const status = texto('p','');
+  status.setAttribute('role','status');
+  status.setAttribute('aria-live','polite');
+  const lista = document.createElement('div');
+  const estado = {status,lista,versao:0,carregando:false};
+  const botaoConsulta = botaoAcao('Ver contrato e aceites', () => consultarVersoesContrato({
+    pedido,papel,sessao:sessaoServicos,painel,estado,lista,botaoConsulta,
+  }));
+  estado.botaoConsulta = botaoConsulta;
+  painel.append(botaoConsulta,status,lista);
+  card.append(painel);
+}

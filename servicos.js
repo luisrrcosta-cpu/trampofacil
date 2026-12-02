@@ -142,6 +142,7 @@ function iniciarSessao(sessao) {
   if (sessao && profissionalEscolhido) titularPedido = sessao.usuario;
   if (typeof limparAvisosAtendimento === 'function') limparAvisosAtendimento();
   if (typeof limparReclamacoesAdmin === 'function') limparReclamacoesAdmin();
+  if (typeof limparContratosSessao === 'function' && sessaoServicos?.usuario !== sessao?.usuario) limparContratosSessao();
   limparRevisao();
   limparPreparacao();
   limparPerfil();
@@ -836,6 +837,7 @@ function mostrarPedido(pedido) {
   adicionarPedidoNotaFiscal(card, pedido, cliente);
   adicionarAvaliacaoServico(card, pedido, cliente);
   if (typeof adicionarReclamacaoServico === 'function') adicionarReclamacaoServico(card, pedido, cliente);
+  if (typeof adicionarContratosPedido === 'function') adicionarContratosPedido(card, pedido);
   card.dataset.direcao = cliente ? 'enviada' : 'recebida';
   card.dataset.busca = normalizarBuscaPedido(pedido.titulo + ' ' + pedido.descricao);
   card.append(botaoAcao('Ver histórico e mensagens', () => abrirConversa(pedido.id)));

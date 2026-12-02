@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+
+test('contrato mostra snapshot e minuta verificados e repete aceite incerto com a mesma chave',async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage();page.setDefaultTimeout(5000);
+ const cliente='11111111-1111-4111-8111-111111111111',prof='22222222-2222-4222-8222-222222222222',pedidoId='33333333-3333-4333-8333-333333333333',versaoId='44444444-4444-4444-8444-444444444444';
+ const minuta='<img src=x onerror=alert(1)> Minuta integral de ensaio técnico, sem vigência jurídica.';
+ const snapshot={formato:'trampofacil.contrato-rascunho.v1',solicitacao_id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,versao_minuta:'ensaio-v1',escopo:'Pintura de ambiente interno conforme orçamento.',materiais_descricao:'Materiais fornecidos pelo cliente.',mao_obra_centavos:10000,materiais_centavos:2500,total_centavos:12500,inicio_previsto:'2026-12-03',fim_previsto:'2026-12-05',condicoes:'Condições técnicas de ensaio, ainda sem aprovação jurídica.'};
+ const conteudo=JSON.stringify(snapshot),hash=createHash('sha256').update(conteudo).digest('hex'),minutaHash=createHash('sha256').update(minuta).digest('hex');
+ const contrato={id:versaoId,solicitacao_id:pedidoId,revisao:1,anterior_id:null,revisao_anterior:null,orcamento_em:'2026-12-01T12:00:00Z',snapshot,conteudo_serializado:conteudo,hash_sha256:hash,minuta_versao:'ensaio-v1',minuta_hash_sha256:minutaHash,minuta_texto_integral:minuta,autor_usuario_id:cliente,criado_em:'2026-12-02T12:00:00Z',aceites:[]};
+ let respostas=0,aceites=0,operacaoOriginal;
+ await page.route('https://teste.invalid/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  if(req.method()==='GET')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
+  assert.equal(req.headers().authorization,'Bearer token-cliente-ficticio');
+  assert.equal(req.headers().apikey,'chave-publicavel-ficticia');
+  const dados=req.postDataJSON();
+  if(path.endsWith('/consultar_contratos_rascunho')){
+   assert.deepEqual(dados,{p_solicitacao_id:pedidoId,p_versao_id:null,p_limite:50,p_antes_revisao:null});
+   respostas++;return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[contrato],tem_mais:false}});
+  }
+  assert.equal(path,'/rest/v1/rpc/aceitar_contrato_rascunho');
+  assert.equal(dados.p_versao_id,versaoId);assert.equal(dados.p_hash_exibido,hash);assert.equal(dados.p_declaracao_confirmada,true);
+  aceites++;
+  if(aceites===1){operacaoOriginal=dados.p_operacao_id;return route.abort('failed');}
+  assert.equal(dados.p_operacao_id,operacaoOriginal,'retry da resposta incerta conserva a chave original');
+  contrato.aceites=[{usuario_id:cliente,papel:'cliente',hash_exibido:hash,declaracao_confirmada:true,criado_em:'2026-12-02T12:30:00Z'}];
+  return route.fulfill({json:{repetido:false,aceite:{id:'55555555-5555-4555-8555-555555555555',versao_id:versaoId,usuario_id:cliente,papel:'cliente',hash_exibido:hash,declaracao_confirmada:true,criado_em:'2026-12-02T12:30:00Z'}}});
+ });
+ await page.goto('https://teste.invalid/fixture');
+ await page.addScriptTag({content:await readFile(new URL('../sessao.js',import.meta.url),'utf8')});
+ await page.evaluate(({cliente,prof,pedidoId})=>{
+  window.sessaoServicos={usuario:cliente,token:'token-cliente-ficticio'};window.ocupado=false;
+  window.elemento=id=>document.getElementById(id);
+  window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
+  window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
+  window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicavel-ficticia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita'};
+  controleSessao.alterar(window.sessaoServicos);
+ },{cliente,prof,pedidoId});
+ await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
+ await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('O registro técnico não confirma, por si só, vigência jurídica.',{exact:false}).waitFor();
+ await page.getByText(snapshot.escopo,{exact:true}).waitFor();await page.getByText(minuta,{exact:true}).waitFor();
+ assert.equal(await page.locator('img,svg').count(),0);
+ const botao=page.getByRole('button',{name:'Confirmar meu aceite',exact:true});
+ await botao.click();assert.equal(aceites,0,'sem declaração expressa não envia');
+ await page.getByLabel(/Li o texto integral/).check();
+ await botao.click();await page.getByText('Não foi possível confirmar o resultado.',{exact:false}).waitFor();assert.equal(aceites,1);
+ await botao.click();await page.getByText('Aceite do cliente registrado em',{exact:false}).waitFor();
+ assert.equal(aceites,2);assert.equal(respostas,2);
+ assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),0);
+});
+
+test('consulta pendente não exibe contrato depois da troca de conta e terceiro não recebe ação',async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage();page.setDefaultTimeout(5000);
+ const cliente='11111111-1111-4111-8111-111111111111',prof='22222222-2222-4222-8222-222222222222',terceiro='66666666-6666-4666-8666-666666666666',pedidoId='33333333-3333-4333-8333-333333333333';
+ let iniciou,liberar;const consultando=new Promise(resolve=>iniciou=resolve);let requests=0;
+ await page.route('https://teste.invalid/**',async route=>{
+  if(route.request().method()==='GET')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
+  requests++;iniciou();await new Promise(resolve=>liberar=resolve);
+  return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[],tem_mais:false}});
+ });
+ await page.goto('https://teste.invalid/fixture');
+ await page.addScriptTag({content:await readFile(new URL('../sessao.js',import.meta.url),'utf8')});
+ await page.evaluate(({cliente,prof,pedidoId})=>{
+  window.sessaoServicos={usuario:cliente,token:'token-cliente'};window.ocupado=false;
+  window.elemento=id=>document.getElementById(id);
+  window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
+  window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
+  window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(body)});
+  window.exigirNovoLogin=()=>{};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita'};
+  controleSessao.alterar(window.sessaoServicos);
+ },{cliente,prof,pedidoId});
+ await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
+ await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();await consultando;
+ await page.evaluate(terceiro=>{
+  window.sessaoServicos={usuario:terceiro,token:'token-terceiro'};controleSessao.alterar(window.sessaoServicos);
+  limparContratosSessao();elemento('card').replaceChildren();adicionarContratosPedido(elemento('card'),pedido);
+ },terceiro);
+ liberar();await page.waitForLoadState('networkidle');
+ assert.equal(requests,1);assert.equal(await page.getByText('Nenhuma versão de contrato foi registrada para esta solicitação.',{exact:true}).count(),0);
+ assert.equal(await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).count(),0);
+});
