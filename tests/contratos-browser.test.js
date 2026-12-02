@@ -68,9 +68,11 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  const impressao=await popupPronto;
  await impressao.getByRole('heading',{name:'TrampoFácil — cópia para impressão / PDF'}).waitFor();
  assert.equal(await impressao.locator('pre').first().textContent(),conteudo,'o snapshot canônico íntegro acompanha a cópia');
- assert.ok((await impressao.locator('body').innerText()).includes(hash));
- assert.ok((await impressao.locator('body').innerText()).includes(minuta));
- assert.ok((await impressao.locator('body').innerText()).includes('Aceite do cliente'));
+ const textoImpressao=await impressao.locator('body').innerText();
+ assert.ok(textoImpressao.includes(hash));
+ assert.ok(textoImpressao.includes(minuta));
+ assert.ok(textoImpressao.includes('Registros de aceite') && textoImpressao.includes('Cliente'));
+ assert.ok(textoImpressao.includes(cliente) && textoImpressao.includes('Confirmada'));
  assert.equal(await impressao.locator('img,script,iframe').count(),0,'a cópia usa somente conteúdo textual confiável');
  assert.equal(await impressao.evaluate(()=>window.__printChamado),true,'a ação abre o fluxo de impressão para salvar em PDF');
 });
