@@ -1,6 +1,6 @@
 # API de contratos eletrônicos — homologação
 
-Esta API é formada por RPCs do Supabase/PostgREST. Ela usa o token de acesso Supabase do participante no cabeçalho `Authorization: Bearer <access_token>` e a chave publicável já usada pelo aplicativo em `apikey`. Não aceita chamadas anônimas nem `service_role`. O SQL é candidato isolado de homologação; ainda precisa ser instalado depois das estruturas de versões, minutas e aceites para ficar disponível no endpoint REST. Não foi aplicado a banco hospedado nesta entrega.
+Esta API está instalada no projeto Supabase `TrampoFacil-Homologacao` e é formada por RPCs do Supabase/PostgREST. Ela usa o token de acesso Supabase do participante no cabeçalho `Authorization: Bearer <access_token>` e a chave publicável já usada pelo aplicativo em `apikey`. Não aceita chamadas anônimas nem `service_role`. A migração `20261202000911` criou as estruturas e funções sem sementes: a minuta e os dados de ensaio continuam vazios. Para criar uma versão é necessário registrar primeiro uma minuta confiável no catálogo privado.
 
 Os RPCs expostos são wrappers `SECURITY INVOKER`; as rotinas privilegiadas ficam no schema privado, verificam os claims e a participação no pedido, e só podem ser executadas por `authenticated`. O schema privado não deve ser adicionado à lista de schemas expostos pelo Data API.
 

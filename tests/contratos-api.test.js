@@ -18,9 +18,7 @@ async function preparar(t){
  for(let n=1;n<=4;n++)await db.query('insert into auth.users values($1)',[id(n)]);
  const horario='2026-11-27T15:00:00Z';
  await db.query("insert into solicitacoes values($1,$2,$3,'proposta',10000,$4)",[id(1),id(2),id(3),horario]);
- for(const file of ['versoes_rascunho_contrato.sql','minutas_rascunho_contrato.sql','aceites_rascunho_contrato.sql','api_contratos_rascunho.sql']){
-  await db.exec(await readFile(new URL('../supabase/homologacao/'+file,import.meta.url),'utf8'));
- }
+ await db.exec(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
  const minuta='Minuta integral de ensaio. Não representa contrato vigente.';
  await db.query('insert into private.minutas_rascunho_contrato(versao,texto_integral) values($1,$2)',['ensaio-v1',minuta]);
  const claims=(n,extra={})=>db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id(n),role:'authenticated',is_anonymous:false,session_id:id(n+20),exp:Math.floor(Date.now()/1000)+3600,...extra})]);
