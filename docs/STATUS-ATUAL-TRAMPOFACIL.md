@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `00f4629e`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `577038e8`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `00f4629e` passou com 316/316 testes gerais e de interface (workflow 46899417789), incluindo regressão que confere `search_path` vazio, `SECURITY INVOKER` nos wrappers, grants por papel e RLS sem SELECT direto nas quatro tabelas privadas. Financeira (46899417747), concorrência contratual (46899417781) e concorrência PostgreSQL (46899417654) também passaram.
+- CI do commit `577038e8` passou com 317/317 testes gerais e de interface (workflow 46903737901), incluindo teste de isolamento de chaves idempotentes entre cliente e profissional para criação e aceite. Financeira (46903739451), concorrência contratual (46903737594) e concorrência PostgreSQL (46903737676) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -856,3 +856,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Os testes agora conferem nas funções do banco que os quatro wrappers públicos são `SECURITY INVOKER`, os helpers privados mantêm `search_path` vazio e os privilégios de execução seguem os papéis esperados. Também validam RLS habilitado e ausência de `SELECT` direto por `anon`, `authenticated` e `service_role` nas tabelas privadas de versões, aceites, idempotência e minutas.
 - CI do commit `00f4629e`: 316/316 testes gerais/interface passaram (workflow 46899417789); financeira (46899417747), concorrência contratual (46899417781) e concorrência PostgreSQL (46899417654) também passaram.
 - Verificação realizada em banco de teste efêmero. Nenhuma alteração no Supabase, em produção ou nos pagamentos reais.
+
+## 02/12/2026 — idempotência contratual isolada por usuário
+
+- Acrescentei uma regressão na qual cliente e profissional usam a mesma chave de criação e, depois, a mesma chave de aceite. Cada conta obtém seu próprio recurso, retries repetidos retornam o recurso daquela conta e o histórico contém os dois aceites corretos.
+- CI do commit `577038e8`: 317/317 testes gerais/interface passaram (workflow 46903737901); financeira (46903739451), concorrência contratual (46903737594) e concorrência PostgreSQL (46903737676) passaram.
+- Execução somente em banco efêmero. Sem alteração no Supabase, em produção ou nos pagamentos reais.
