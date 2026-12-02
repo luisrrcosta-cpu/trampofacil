@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `c9ed386b`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de documentação/teste: `e6efdbaa`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit de código/teste `c9ed386b` passou com 311/311 testes gerais e de interface (workflow 46885601968), incluindo retries de criação e aceite após recarga. Também passaram financeira (46885601868), concorrência contratual (46885601922) e concorrência PostgreSQL (46885601851).
+- CI do commit `e6efdbaa` passou com 313/313 testes gerais e de interface (workflow 46890612868), incluindo os dois testes da especificação OpenAPI. Financeira (46890612819), concorrência contratual (46890612971) e concorrência PostgreSQL (46890612881) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -818,5 +818,5 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 ## 02/12/2026 — especificação OpenAPI da API contratual
 
 - Adicionei uma especificação OpenAPI 3.1 com autenticação Supabase, parâmetros e formatos de resposta dos quatro RPCs, paginação, retries e envelope genérico de erro PostgREST.
-- A especificação esclarece que UUID idempotente não é assinatura, autenticação ou prova jurídica. Teste automatizado valida parse JSON, quatro endpoints, referências resolvidas, autenticação global e declaração expressa de aceite.
+- A especificação esclarece que UUID idempotente não é assinatura, autenticação ou prova jurídica. Testes automatizados validam o parse JSON, os quatro endpoints, referências resolvidas, autenticação global, defaults SQL e declaração expressa de aceite; passaram na suíte 313/313 do workflow 46890612868.
 - Nenhum RPC, schema, dado de homologação ou configuração foi alterado nesta etapa.
