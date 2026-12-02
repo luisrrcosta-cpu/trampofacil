@@ -765,4 +765,4 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 ## 02/12/2026 — ordem temporal de versão e aceite
 
 - A validação da consulta também exige que cada aceite tenha instante igual ou posterior ao registro da versão aceita. A comparação considera o instante absoluto, então offsets de fuso diferentes são aceitos quando representam horário igual ou posterior.
-- O teste de navegador cobre aceite anterior recusado e timestamps equivalentes em UTC e fuso de Brasília aceitos. CI pendente após o commit; sem escrita no banco ou mudança financeira.
+- Testes locais: 12/12 casos de API, núcleo e início passaram; sintaxe e `git diff --check` aprovados. A suíte geral/interface passou na CI (46870608891), assim como financeira (46870608657), concorrência de contratos (46870608548), concorrência PostgreSQL (46870608649) e prévia isolada (46870608512). Os testes de navegador confirmaram rejeição de aceite anterior e aceitação de timestamps equivalentes em UTC e fuso de Brasília. Sem escrita no banco ou mudança financeira.
