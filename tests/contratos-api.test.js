@@ -221,3 +221,30 @@ test('chaves idempotentes são isoladas entre cliente e profissional',async t=>{
  assert.deepEqual(consulta.contratos[0].aceites.map(a=>a.usuario_id).sort(),[id(2),id(3)].sort());
  await db.exec('reset role');
 });
+
+test('uma chave idempotente não pode alternar entre criação e aceite',async t=>{
+ const {db,id,claims,dados,chamar}=await preparar(t);
+ await claims(2);await db.exec('set role authenticated');
+ const chaveCriacao=id(90),chaveAceite=id(92),snapshot=dados();
+ const criada=(await chamar('criar_contrato_rascunho',[chaveCriacao,snapshot])).rows[0].resultado.contrato;
+ await assert.rejects(
+  chamar('aceitar_contrato_rascunho',[chaveCriacao,criada.id,criada.hash_sha256,true]),
+  /Chave idempotente reutilizada/
+ );
+ let consulta=(await chamar('consultar_contratos_rascunho',[id(1),criada.id])).rows[0].resultado;
+ assert.equal(consulta.contratos.length,1);
+ assert.deepEqual(consulta.contratos[0].aceites,[]);
+
+ const aceite=(await chamar('aceitar_contrato_rascunho',[chaveAceite,criada.id,criada.hash_sha256,true])).rows[0].resultado;
+ assert.equal(aceite.repetido,false);
+ await assert.rejects(
+  chamar('criar_contrato_rascunho',[chaveAceite,{...snapshot,condicoes:'Outro conteúdo de rascunho.'}]),
+  /Chave idempotente reutilizada/
+ );
+ consulta=(await chamar('consultar_contratos_rascunho',[id(1),criada.id])).rows[0].resultado;
+ assert.equal(consulta.contratos.length,1);
+ assert.equal(consulta.contratos[0].aceites.length,1);
+ assert.equal(consulta.contratos[0].aceites[0].usuario_id,id(2));
+ assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
+ await db.exec('reset role');
+});
