@@ -27,4 +27,10 @@ Não prometer custódia, seguro, reembolso automático ou prazo de repasse ainda
 - CDC arts. 14, 20, 25, 26, 46, 49, 51: https://planalto.gov.br/ccivil_03/leis/l8078compilado.htm
 - Código Civil arts. 615–619 (empreitada): https://planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm
 - MP 2.200-2 art. 10 §2 (autoria e integridade): https://www.planalto.gov.br/ccivil_03/mpv/antigas_2001/2200-2.htm
-Nenhuma cláusula elimina responsabilidade legal ou impede processo. Próximos documentos: termos de uso, privacidade e política de garantia/cancelamento, além de revisão de jurisprudência específica de plataformas.
+Nenhuma cláusula elimina responsabilidade legal ou impede processo. Esta revisão jurisprudencial foi atualizada abaixo; permanecem pendentes termos de uso, privacidade e política de garantia/cancelamento.
+
+## Atualização de pesquisa — 02/12/2026
+
+O complemento de jurisprudência em [REVISAO-JURIDICA-CONTRATOS-2026-12-02.md](REVISAO-JURIDICA-CONTRATOS-2026-12-02.md) considera os REsps 1.978.268/SP (11/05/2026) e 2.260.367/SP (01/09/2026). A leitura conjunta é dependente dos fatos: a atividade intermediadora e promessas de proteção podem aproximar a plataforma da cadeia e vincular a oferta; a responsabilidade por evento exclusivo do profissional não é automática se não houver defeito ou nexo imputável ao serviço da plataforma. O REsp 1.978.268/SP devolveu o mérito para exame na origem; não foi tratado como condenação final.
+
+Essa atualização é pesquisa de produto, não aprovação do texto. Permanecem pendentes a revisão de advogado brasileiro, a identificação da operadora e a definição de dados identificadores mínimos. A minuta não deve ser publicada ou cadastrada como texto confiável.
