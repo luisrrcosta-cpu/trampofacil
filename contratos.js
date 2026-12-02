@@ -93,6 +93,127 @@ function dataAceiteContrato(valor) {
     : 'data indisponível';
 }
 
+function adicionarCampoImpressao(doc, destino, rotulo, valor) {
+  const paragrafo = doc.createElement('p');
+  const destaque = doc.createElement('strong');
+  destaque.textContent = rotulo + ': ';
+  paragrafo.append(destaque, doc.createTextNode(String(valor ?? '')));
+  destino.append(paragrafo);
+}
+
+function gerarCopiaPdfContrato(versao, pedido, status) {
+  const janela = window.open('about:blank', '_blank');
+  if (!janela) {
+    status.textContent = 'A janela de impressão foi bloqueada. Permita a abertura desta janela e tente novamente.';
+    return;
+  }
+  janela.opener = null;
+  const doc = janela.document;
+  doc.open();
+  doc.write('<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"></head><body></body></html>');
+  doc.close();
+  const titulo = doc.createElement('title');
+  titulo.textContent = `Contrato TrampoFácil - ${pedido.id} - v${versao.revisao}`;
+  doc.head.append(titulo);
+  const politica = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  if (politica) doc.head.prepend(doc.importNode(politica, true));
+  const estilos = document.querySelector('style');
+  if (estilos) doc.head.append(doc.importNode(estilos, true));
+
+  const principal = doc.createElement('main');
+  const h1 = doc.createElement('h1');
+  h1.textContent = 'TrampoFácil — cópia para impressão / PDF';
+  principal.append(h1);
+  const aviso = doc.createElement('p');
+  aviso.textContent = 'Cópia de consulta dos registros exibidos no aplicativo. Não é assinatura eletrônica avançada e não certifica vigência ou validade jurídica.';
+  principal.append(aviso);
+  const criado = new Date();
+  adicionarCampoImpressao(doc, principal, 'Cópia gerada em', dataAceiteContrato(criado.toISOString()) + ' (horário de Brasília)');
+  adicionarCampoImpressao(doc, principal, 'Solicitação', pedido.id);
+  adicionarCampoImpressao(doc, principal, 'Versão contratual', String(versao.revisao));
+  adicionarCampoImpressao(doc, principal, 'Identificador da versão', versao.id);
+
+  const dados = versao.snapshot;
+  const resumo = doc.createElement('section');
+  const tituloResumo = doc.createElement('h2');
+  tituloResumo.textContent = 'Snapshot da contratação';
+  resumo.append(tituloResumo);
+  adicionarCampoImpressao(doc, resumo, 'Cliente (ID autenticado)', dados.cliente_usuario_id);
+  adicionarCampoImpressao(doc, resumo, 'Profissional (ID autenticado)', dados.profissional_usuario_id);
+  adicionarCampoImpressao(doc, resumo, 'Serviço', dados.escopo);
+  adicionarCampoImpressao(doc, resumo, 'Materiais', dados.materiais_descricao);
+  const moedaContrato = new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'});
+  adicionarCampoImpressao(doc, resumo, 'Mão de obra', moedaContrato.format(dados.mao_obra_centavos / 100));
+  adicionarCampoImpressao(doc, resumo, 'Materiais (valor)', moedaContrato.format(dados.materiais_centavos / 100));
+  adicionarCampoImpressao(doc, resumo, 'Total', moedaContrato.format(dados.total_centavos / 100));
+  adicionarCampoImpressao(doc, resumo, 'Período previsto', dados.inicio_previsto + ' a ' + dados.fim_previsto);
+  adicionarCampoImpressao(doc, resumo, 'Condições', dados.condicoes);
+  principal.append(resumo);
+
+  const hashes = doc.createElement('section');
+  const tituloHashes = doc.createElement('h2');
+  tituloHashes.textContent = 'Integridade dos conteúdos';
+  hashes.append(tituloHashes);
+  adicionarCampoImpressao(doc, hashes, 'Formato do snapshot', dados.formato);
+  adicionarCampoImpressao(doc, hashes, 'Versão da minuta', versao.minuta_versao);
+  const hashVersao = doc.createElement('p');
+  const rotuloHash = doc.createElement('strong');
+  rotuloHash.textContent = 'SHA-256 do snapshot: ';
+  const codigoHash = doc.createElement('code');
+  codigoHash.className = 'contrato-impressao-hash';
+  codigoHash.textContent = versao.hash_sha256;
+  hashVersao.append(rotuloHash, codigoHash);
+  hashes.append(hashVersao);
+  const hashMinuta = doc.createElement('p');
+  const rotuloMinuta = doc.createElement('strong');
+  rotuloMinuta.textContent = 'SHA-256 da minuta: ';
+  const codigoMinuta = doc.createElement('code');
+  codigoMinuta.className = 'contrato-impressao-hash';
+  codigoMinuta.textContent = versao.minuta_hash_sha256;
+  hashMinuta.append(rotuloMinuta, codigoMinuta);
+  hashes.append(hashMinuta);
+  const serializado = doc.createElement('pre');
+  serializado.className = 'contrato-impressao-json';
+  serializado.textContent = versao.conteudo_serializado;
+  hashes.append(serializado);
+  principal.append(hashes);
+
+  const secaoMinuta = doc.createElement('section');
+  secaoMinuta.className = 'contrato-impressao-minuta';
+  const tituloMinuta = doc.createElement('h2');
+  tituloMinuta.textContent = 'Texto integral da minuta';
+  secaoMinuta.append(tituloMinuta);
+  const textoMinuta = doc.createElement('pre');
+  textoMinuta.textContent = versao.minuta_texto_integral;
+  secaoMinuta.append(textoMinuta);
+  principal.append(secaoMinuta);
+
+  const aceites = doc.createElement('section');
+  aceites.className = 'contrato-impressao-aceites';
+  const tituloAceites = doc.createElement('h2');
+  tituloAceites.textContent = 'Registros de aceite';
+  aceites.append(tituloAceites);
+  for (const [papel, rotulo] of [['cliente','Cliente'],['profissional','Profissional']]) {
+    const aceite = versao.aceites.find(item => item.papel === papel);
+    const grupo = doc.createElement('section');
+    const h3 = doc.createElement('h3');
+    h3.textContent = rotulo;
+    grupo.append(h3);
+    if (aceite) {
+      adicionarCampoImpressao(doc, grupo, 'Usuário autenticado', aceite.usuario_id);
+      adicionarCampoImpressao(doc, grupo, 'Data/hora registrada pelo servidor', dataAceiteContrato(aceite.criado_em));
+      adicionarCampoImpressao(doc, grupo, 'Hash exibido e confirmado', aceite.hash_exibido);
+      adicionarCampoImpressao(doc, grupo, 'Declaração expressa', aceite.declaracao_confirmada ? 'Confirmada' : 'Não confirmada');
+    } else adicionarCampoImpressao(doc, grupo, 'Estado', 'Nenhum aceite registrado para esta versão');
+    aceites.append(grupo);
+  }
+  principal.append(aceites);
+  doc.body.replaceChildren(principal);
+  janela.focus();
+  janela.print();
+  status.textContent = 'Janela de impressão aberta. Escolha “Salvar como PDF” para guardar a cópia; ela inclui hashes, minuta e registros de aceite.';
+}
+
 function renderizarVersoesContrato(lista, dados, pedido, papel, sessao, painel, estado) {
   lista.replaceChildren();
   if (!dados.contratos.length) {
@@ -128,6 +249,7 @@ function renderizarVersoesContrato(lista, dados, pedido, papel, sessao, painel, 
     detalhe.append(rotuloHash, hash);
     detalhe.append(texto('p', 'Minuta: versão ' + versao.minuta_versao +
       ' · SHA-256 ' + versao.minuta_hash_sha256));
+    detalhe.append(botaoAcao('Imprimir / salvar em PDF', () => gerarCopiaPdfContrato(versao,pedido,estado.status)));
     for (const [nome, rotulo] of [['cliente','Cliente'],['profissional','Profissional']]) {
       const aceite = versao.aceites.find(item => item.papel === nome);
       detalhe.append(texto('p', aceite

@@ -44,6 +44,10 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
   window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita'};
   controleSessao.alterar(window.sessaoServicos);
  },{cliente,prof,pedidoId});
+ await page.evaluate(()=>{
+  const abrir=window.open.bind(window);
+  window.open=(...args)=>{const popup=abrir(...args);if(popup)popup.print=()=>{popup.__printChamado=true;};return popup;};
+ });
  await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
  await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
  await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
@@ -59,6 +63,16 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  await botao.click();await page.getByText('Aceite do cliente registrado em',{exact:false}).waitFor();
  assert.equal(aceites,2);assert.equal(respostas,2);
  assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),0);
+ const popupPronto=page.waitForEvent('popup');
+ await page.getByRole('button',{name:'Imprimir / salvar em PDF',exact:true}).click();
+ const impressao=await popupPronto;
+ await impressao.getByRole('heading',{name:'TrampoFácil — cópia para impressão / PDF'}).waitFor();
+ assert.equal(await impressao.locator('pre').first().textContent(),conteudo,'o snapshot canônico íntegro acompanha a cópia');
+ assert.ok((await impressao.locator('body').innerText()).includes(hash));
+ assert.ok((await impressao.locator('body').innerText()).includes(minuta));
+ assert.ok((await impressao.locator('body').innerText()).includes('Aceite do cliente'));
+ assert.equal(await impressao.locator('img,script,iframe').count(),0,'a cópia usa somente conteúdo textual confiável');
+ assert.equal(await impressao.evaluate(()=>window.__printChamado),true,'a ação abre o fluxo de impressão para salvar em PDF');
 });
 
 test('consulta pendente não exibe contrato depois da troca de conta e terceiro não recebe ação',async t=>{
