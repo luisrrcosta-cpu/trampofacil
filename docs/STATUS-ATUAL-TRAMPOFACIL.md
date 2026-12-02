@@ -4,7 +4,7 @@
 
 - Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `c9ed386b`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- No commit de código `ac105e09), 311/311 testes gerais e de interface passaram, incluindo retry do aceite após recarga; os workflows financeiro e de concorrência passaram. O commit de documentação `dd5e4cc` também teve os workflows geral, financeiro e de concorrência aprovados.
+- CI do commit de código/teste `c9ed386b` passou com 311/311 testes gerais e de interface (workflow 46885601968), incluindo retries de criação e aceite após recarga. Também passaram financeira (46885601868), concorrência contratual (46885601922) e concorrência PostgreSQL (46885601851).
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
