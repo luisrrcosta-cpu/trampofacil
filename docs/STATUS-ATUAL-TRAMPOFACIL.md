@@ -747,3 +747,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Registrei os achados e requisitos em `docs/REVISAO-JURIDICA-CONTRATOS-2026-12-02.md` e atualizei a minuta existente. O documento é pesquisa de produto para revisão por advogado brasileiro, não parecer nem minuta aprovada.
 - Lacuna técnica anotada: os snapshots e a cópia de impressão exibem IDs de conta, mas não identificação legível das partes nem da operadora; também não há dados estruturados para pagamentos/arrependimento integrados ao contrato. Não acrescentei CPF/endereço nem ampliei coleta de dados sem definir necessidade, base legal, acesso e retenção.
 - Próxima etapa depende de validação do texto e dos dados necessários com advogado e da confirmação da identidade da operadora. Não cadastrar a minuta, ativar a guarda de início ou alterar os contratos existentes até esses critérios serem cumpridos. Catálogo de homologação continua vazio; produção, dados e pagamentos reais permanecem intocados/bloqueados.
+
+
+## 02/12/2026 — trilha de autoria da versão contratual
+
+- A consulta já devolvia `autor_usuario_id` e `criado_em`, derivados pelo banco, mas a interface não os exibia nem validava sua coerência. Agora rejeita versões cujo autor não seja o cliente ou o profissional do pedido e exige data/hora parseável.
+- A interface e a cópia para impressão mostram o instante registrado pelo servidor, o papel e o ID autenticado do autor. O texto explicita que isso identifica a conta/papel no sistema, não o nome ou identidade civil. Snapshot e hash existentes não foram alterados.
+- Teste de navegador cobre a apresentação na cópia e a rejeição de autor terceiro. CI pendente após o commit; produção, dados hospedados e pagamentos reais intocados/bloqueados.

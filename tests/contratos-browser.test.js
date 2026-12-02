@@ -80,10 +80,18 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  const textoImpressao=await impressao.locator('body').innerText();
  assert.ok(textoImpressao.includes(hash));
  assert.ok(textoImpressao.includes(minuta));
+ assert.ok(textoImpressao.includes('Versão registrada em'));
+ assert.ok(textoImpressao.includes('Autor autenticado da versão'));
+ assert.ok(textoImpressao.includes(cliente));
  assert.ok(textoImpressao.includes('Registros de aceite') && textoImpressao.includes('Cliente'));
  assert.ok(textoImpressao.includes(cliente) && textoImpressao.includes('Confirmada'));
  assert.equal(await impressao.locator('img,script,iframe').count(),0,'a cópia usa somente conteúdo textual confiável');
  assert.equal(await impressao.evaluate(()=>window.__printChamado),true,'a ação abre o fluxo de impressão para salvar em PDF');
+ contrato.autor_usuario_id='66666666-6666-4666-8666-666666666666';
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('Não foi possível consultar as versões e os aceites. Tente novamente.',{exact:true}).waitFor();
+ assert.equal(await page.getByText('Versão 1 · mais recente',{exact:true}).count(),0,
+  'a interface rejeita a versão atribuída a uma conta que não é parte do pedido');
 });
 
 test('consulta pendente não exibe contrato depois da troca de conta e terceiro não recebe ação',async t=>{

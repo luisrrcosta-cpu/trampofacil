@@ -177,6 +177,10 @@ async function respostaContratosValida(dados, pedido) {
     if (!versao || !uuidContrato(versao.id) || typeof versao.solicitacao_id !== 'string' ||
         versao.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
         !Number.isSafeInteger(versao.revisao) || versao.revisao < 1 || ids.has(versao.id.toLowerCase()) ||
+        typeof versao.autor_usuario_id !== 'string' ||
+        ![pedido.cliente_usuario_id, pedido.profissional_usuario_id].some(usuario =>
+          usuario.toLowerCase() === versao.autor_usuario_id.toLowerCase()) ||
+        typeof versao.criado_em !== 'string' || !Number.isFinite(Date.parse(versao.criado_em)) ||
         typeof versao.hash_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(versao.hash_sha256) ||
         typeof versao.minuta_hash_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(versao.minuta_hash_sha256) ||
         typeof versao.minuta_versao !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(versao.minuta_versao) ||
@@ -265,6 +269,10 @@ function gerarCopiaPdfContrato(versao, pedido, status) {
   adicionarCampoImpressao(doc, principal, 'Solicitação', pedido.id);
   adicionarCampoImpressao(doc, principal, 'Versão contratual', String(versao.revisao));
   adicionarCampoImpressao(doc, principal, 'Identificador da versão', versao.id);
+  const papelAutor = versao.autor_usuario_id.toLowerCase() === pedido.cliente_usuario_id.toLowerCase()
+    ? 'cliente' : 'profissional';
+  adicionarCampoImpressao(doc, principal, 'Versão registrada em', dataAceiteContrato(versao.criado_em));
+  adicionarCampoImpressao(doc, principal, 'Autor autenticado da versão', papelAutor + ' · ' + versao.autor_usuario_id);
 
   const dados = versao.snapshot;
   const resumo = doc.createElement('section');
@@ -362,7 +370,11 @@ function renderizarVersoesContrato(lista, dados, pedido, papel, sessao, painel, 
     const snapshot = versao.snapshot;
     const detalhe = document.createElement('details');
     detalhe.append(texto('summary', 'Versão ' + versao.revisao + (indice === 0 ? ' · mais recente' : '')));
+    const papelAutor = versao.autor_usuario_id.toLowerCase() === pedido.cliente_usuario_id.toLowerCase()
+      ? 'cliente' : 'profissional';
     detalhe.append(
+      texto('p', 'Versão registrada em ' + dataAceiteContrato(versao.criado_em) +
+        ' pelo ' + papelAutor + ' (ID autenticado: ' + versao.autor_usuario_id + ').'),
       texto('p', 'Serviço: ' + snapshot.escopo),
       texto('p', 'Materiais: ' + snapshot.materiais_descricao),
       texto('p', 'Mão de obra: ' + moedaContrato.format(snapshot.mao_obra_centavos / 100)),
