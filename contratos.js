@@ -115,7 +115,7 @@ async function criarVersaoContrato({pedido,papel,sessao,painel,estado,lista,dado
       total_centavos:pedido.valor_centavos,inicio_previsto:inicio.value,fim_previsto:fim.value,condicoes:condicoes.value,
     };
     const snapshot=prepararRascunhoContrato(entrada);
-    serializarRascunhoContrato(entrada);
+    const serializado=serializarRascunhoContrato(entrada);
     const chave=sessao.usuario.toLowerCase()+':'+serializado;
     let operacaoId=operacoesCriacaoContrato.get(chave);
     if(!operacaoId){operacaoId=crypto.randomUUID();operacoesCriacaoContrato.set(chave,operacaoId);}

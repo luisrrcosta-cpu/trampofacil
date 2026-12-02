@@ -733,3 +733,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Migração aditiva `20261202001012_catalogo_minutas_contrato_homologacao.sql` aplicada somente em `TrampoFacil-Homologacao` após confirmar estado `ACTIVE_HEALTHY`. Verificação hospedada confirma as funções com ACL restrita e zero minutas registradas. Produção não foi consultada ou alterada nesta operação.
 - Testes locais de API, núcleo, persistência e regra de início: 20/20 aprovados; sintaxe e `git diff --check` aprovados. `npm test`: 271/306 aprovados; os 35 erros locais são de navegador e decorrem do executável Chromium ausente em `/usr/lib/chromium/chromium`. Na CI do commit `3d98d8e3`, a suíte geral passou 306/306 e regressões, financeiro, concorrência contratual, concorrência PostgreSQL e prévia isolada passaram (workflows 46792968879, 46792969004, 46792969322, 46792968893 e 46792969053). O teste de navegador confirmou que catálogo vazio não chama a RPC de criação.
 - O PDF segue cópia para consulta, sem certificação de assinatura/validade. A guarda de início permanece candidata, não aplicada. Pagamentos reais continuam bloqueados.
+
+## 02/12/2026 — cobertura do caminho de criação de rascunho
+
+- Exercitei a trilha de catálogo com minuta fictícia em teste e encontrei uma referência ausente à serialização canônica, que impedia a interface de enviar qualquer criação. Corrigido o valor antes de formar a chave idempotente.
+- Novo teste de navegador cobre leitura segura da minuta (sem interpretar HTML), valores cujo detalhamento soma exatamente o orçamento, datas, retry após resposta incerta com o mesmo UUID e separação entre criar rascunho e aceitar. A minuta é fixture local; o teste não usa Supabase.
+- 20/20 testes locais de API, núcleo, storage e início passaram; `node --check` e `git diff --check` passaram. Este executor continua sem Chromium funcional, então o novo fluxo de navegador precisa da CI.
+- Catálogo hospedado continua vazio e não recebeu novos dados. Nenhuma versão foi criada em homologação; produção e pagamentos reais permanecem intocados/bloqueados.

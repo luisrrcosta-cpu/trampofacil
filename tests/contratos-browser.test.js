@@ -120,3 +120,77 @@ test('consulta pendente não exibe contrato depois da troca de conta e terceiro 
  assert.equal(requests,1);assert.equal(await page.getByText('Nenhuma versão de contrato foi registrada para esta solicitação.',{exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).count(),0);
 });
+
+test('criação de rascunho verifica a minuta, valida a soma e reutiliza a chave após resposta incerta',async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage();page.setDefaultTimeout(5000);
+ const cliente='11111111-1111-4111-8111-111111111111',prof='22222222-2222-4222-8222-222222222222',pedidoId='33333333-3333-4333-8333-333333333333',versaoId='44444444-4444-4444-8444-444444444444';
+ const minuta='<img src=x onerror=alert(1)> Minuta fictícia somente para teste automatizado, não é contrato vigente.';
+ const minutaHash=createHash('sha256').update(minuta).digest('hex');
+ let chamadasCriacao=0,chaveOriginal,contrato;
+ await page.route('https://teste.invalid/**',async route=>{
+  const req=route.request(),url=new URL(req.url()),path=url.pathname;
+  if(req.method()==='GET'){
+   if(path==='/contratos-core.js')return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('../contratos-core.js',import.meta.url),'utf8')});
+   return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
+  }
+  assert.equal(req.headers().authorization,'Bearer token-cliente-ficticio');
+  assert.equal(req.headers().apikey,'chave-publicavel-ficticia');
+  const dados=req.postDataJSON();
+  if(path.endsWith('/listar_minutas_contrato_rascunho')){
+   assert.deepEqual(dados,{p_solicitacao_id:pedidoId});
+   return route.fulfill({json:{minutas:[{versao:'ensaio-browser-v1',texto_integral:minuta,hash_sha256:minutaHash}]}});
+  }
+  if(path.endsWith('/criar_contrato_rascunho')){
+   chamadasCriacao++;
+   assert.equal(dados.p_snapshot.formato,'trampofacil.contrato-rascunho.v1');
+   assert.equal(dados.p_snapshot.versao_minuta,'ensaio-browser-v1');
+   assert.equal(dados.p_snapshot.total_centavos,12500);
+   assert.equal(dados.p_snapshot.mao_obra_centavos+dados.p_snapshot.materiais_centavos,12500);
+   if(chamadasCriacao===1){chaveOriginal=dados.p_operacao_id;return route.abort('failed');}
+   assert.equal(dados.p_operacao_id,chaveOriginal,'repetição da criação mantém a chave idempotente');
+   const conteudo=JSON.stringify(dados.p_snapshot);
+   const hash=createHash('sha256').update(conteudo).digest('hex');
+   contrato={id:versaoId,solicitacao_id:pedidoId,revisao:1,anterior_id:null,revisao_anterior:null,
+    orcamento_em:'2026-12-01T12:00:00Z',snapshot:dados.p_snapshot,conteudo_serializado:conteudo,hash_sha256:hash,
+    minuta_versao:'ensaio-browser-v1',minuta_hash_sha256:minutaHash,minuta_texto_integral:minuta,
+    autor_usuario_id:cliente,criado_em:'2026-12-02T12:00:00Z',aceites:[]};
+   return route.fulfill({json:{repetido:true,contrato}});
+  }
+  if(path.endsWith('/consultar_contratos_rascunho'))
+   return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[contrato],tem_mais:false}});
+  throw new Error('RPC inesperada: '+path);
+ });
+ await page.goto('https://teste.invalid/fixture');
+ await page.addScriptTag({content:await readFile(new URL('../sessao.js',import.meta.url),'utf8')});
+ await page.evaluate(({cliente,prof,pedidoId})=>{
+  window.sessaoServicos={usuario:cliente,token:'token-cliente-ficticio'};window.ocupado=false;
+  window.elemento=id=>document.getElementById(id);
+  window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
+  window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
+  window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicavel-ficticia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita',valor_centavos:12500,titulo:'Pintura',descricao:'Pintura de ambiente interno'};
+  controleSessao.alterar(window.sessaoServicos);
+ },{cliente,prof,pedidoId});
+ await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
+ await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByText('Preparar rascunho de contrato',{exact:true}).click();
+ await page.getByRole('button',{name:'Verificar minutas confiáveis',exact:true}).click();
+ await page.getByLabel('Minuta confiável').selectOption('ensaio-browser-v1');
+ await page.getByText(minuta,{exact:true}).waitFor();
+ assert.equal(await page.locator('img').count(),0,'texto da minuta é tratado como texto, não HTML');
+ await page.getByLabel('Mão de obra (centavos)').fill('9000');
+ await page.getByLabel('Materiais (centavos)').fill('3500');
+ await page.getByLabel('Início previsto').fill('2026-12-04');
+ await page.getByLabel('Fim previsto').fill('2026-12-05');
+ await page.getByLabel('Li a minuta integral e desejo criar somente um rascunho para revisão.').check();
+ const criar=page.getByRole('button',{name:'Criar rascunho',exact:true});
+ await criar.click();await page.getByText('O rascunho pode ter sido registrado; uma repetição com os mesmos dados reutiliza a chave idempotente.',{exact:true}).waitFor();
+ assert.equal(chamadasCriacao,1);
+ await criar.click();
+ await page.getByText('Versão 1 · mais recente',{exact:true}).waitFor();
+ assert.equal(chamadasCriacao,2);
+ assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),1,'criar rascunho não implica aceite');
+});
