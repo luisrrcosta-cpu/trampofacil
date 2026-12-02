@@ -257,6 +257,38 @@ function adicionarCampoImpressao(doc, destino, rotulo, valor) {
   destino.append(paragrafo);
 }
 
+function baixarArquivoVerificacaoContrato(versao, status) {
+  const arquivo = {
+    formato: 'trampofacil.verificacao-contrato.v1',
+    gerado_em: new Date().toISOString(),
+    contrato: {
+      solicitacao_id: versao.solicitacao_id,
+      versao_id: versao.id,
+      revisao: versao.revisao,
+      conteudo_serializado: versao.conteudo_serializado,
+      hash_snapshot_sha256: versao.hash_sha256,
+      minuta: {
+        versao: versao.minuta_versao,
+        texto_integral: versao.minuta_texto_integral,
+        hash_sha256: versao.minuta_hash_sha256,
+      },
+      aceites: versao.aceites.map(({usuario_id,papel,hash_exibido,declaracao_confirmada,criado_em}) =>
+        ({usuario_id,papel,hash_exibido,declaracao_confirmada,criado_em})),
+    },
+  };
+  const conteudo = JSON.stringify(arquivo, null, 2);
+  const url = URL.createObjectURL(new Blob([conteudo], {type:'application/json;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `trampofacil-${versao.solicitacao_id}-r${versao.revisao}-verificacao.json`;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = 'Arquivo de verificação baixado. Use o verificador local para conferir a consistência dos hashes; isso não comprova a origem do arquivo nem constitui assinatura.';
+}
+
 function gerarCopiaPdfContrato(versao, pedido, status) {
   const janela = window.open('about:blank', '_blank');
   if (!janela) {
@@ -413,7 +445,7 @@ function renderizarVersoesContrato(lista, dados, pedido, papel, sessao, painel, 
     detalhe.append(rotuloHash, hash);
     detalhe.append(texto('p', 'Minuta: versão ' + versao.minuta_versao +
       ' · SHA-256 ' + versao.minuta_hash_sha256));
-    detalhe.append(botaoAcao('Imprimir / salvar em PDF', () => gerarCopiaPdfContrato(versao,pedido,estado.status)));
+    detalhe.append(botaoAcao('Baixar arquivo de verificação', () => baixarArquivoVerificacaoContrato(versao,estado.status)));\n    detalhe.append(botaoAcao('Imprimir / salvar em PDF', () => gerarCopiaPdfContrato(versao,pedido,estado.status)));\n    const verificador = document.createElement('a'); verificador.href = './verificar-contrato.html'; verificador.textContent = 'Abrir verificador local de arquivo'; detalhe.append(verificador);
     for (const [nome, rotulo] of [['cliente','Cliente'],['profissional','Profissional']]) {
       const aceite = versao.aceites.find(item => item.papel === nome);
       detalhe.append(texto('p', aceite

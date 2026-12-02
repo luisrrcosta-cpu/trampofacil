@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; img-src 'none'; style-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Verificar arquivo de contrato — TrampoFácil</title>
+</head>
+<body>
+<main>
+<h1>Verificador local de arquivo de contrato</h1>
+<p>Escolha o arquivo JSON baixado no TrampoFácil. A conferência roda neste navegador e não envia o arquivo pela rede.</p>
+<p>O resultado verifica consistência entre conteúdo e hashes. Não autentica a origem, não confirma que o banco emitiu o arquivo e não é assinatura nem parecer jurídico.</p>
+<form id="form-verificar">
+<label for="arquivo">Arquivo JSON</label>
+<input id="arquivo" type="file" accept="application/json,.json" required>
+<button type="submit">Verificar hashes</button>
+</form>
+<p id="resultado" role="status" aria-live="polite"></p>
+</main>
+<script src="./contratos-verificacao.js"></script>
+<script src="./verificar-contrato.js"></script>
+</body>
+</html>
