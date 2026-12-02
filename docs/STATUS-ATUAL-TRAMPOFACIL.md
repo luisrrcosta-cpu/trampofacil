@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `d5bc56aa`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `7a4827a3`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `d5bc56aa` passou com 320/320 testes gerais e de interface (workflow 46915480628), incluindo respostas indistinguíveis para pedidos existentes e inexistentes quando o participante não é autorizado. Financeira (46915480944), concorrência contratual (46915480666) e concorrência PostgreSQL (46915480812) também passaram.
+- CI do commit `7a4827a3` passou com 321/321 testes gerais e de interface (workflow 46919562743), incluindo retry de aceite após revogação de sessão e recuperação idempotente após reautenticação. Financeira (46919562735), concorrência contratual (46919562795) e concorrência PostgreSQL (46919562790) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -882,3 +882,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - O cenário também confirma que chamadas não autorizadas não acrescentam versões, aceites ou chaves de operação no banco de teste.
 - CI do commit `d5bc56aa`: 320/320 testes gerais/interface passaram (workflow 46915480628); financeira (46915480944), concorrência contratual (46915480666) e concorrência PostgreSQL (46915480812) passaram.
 - Somente banco descartável. Nenhum dado Supabase ou produção foi alterado.
+
+## 02/12/2026 — retry de aceite exige sessão Supabase ativa
+
+- Encontrei que a resposta idempotente do aceite podia ser recuperada antes de consultar `auth.sessions`. A função agora valida JWT não anônimo, expiração, `session_id` associado ao usuário e sessão não revogada antes de procurar/reentregar o recurso. Mantém `FOR SHARE` na sessão e revalida expiração depois do lock da operação.
+- Teste confirma: sessão revogada não recupera a resposta; depois de nova autenticação do mesmo usuário, o retry retorna o aceite original sem duplicá-lo. CI do commit `7a4827a3`: 321/321 testes gerais passaram (workflow 46919562743); financeiro (46919562735), concorrência contratual (46919562795) e concorrência PostgreSQL (46919562790) também passaram.
+- Migração aditiva `20261202154925_validar_sessao_retry_contrato` aplicada somente ao projeto ativo `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). O histórico Supabase confirmou essa versão; inspeção mostrou `search_path` vazio, execução permitida a `authenticated`, negada a `anon`/`service_role` e validação em `auth.sessions`. Os registros de versões, aceites, minutas e operações continuaram vazios.
+- Advisors pós-aplicação: avisos INFO existentes para tabelas privadas com RLS e sem políticas (bloqueio intencional); um WARN de proteção contra senhas vazadas desativada. A migração substitui somente a função; não criou tabelas ou grants novos. Sem dados de teste no Supabase, sem produção e sem pagamentos reais.
