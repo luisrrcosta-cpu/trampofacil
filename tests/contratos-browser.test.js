@@ -81,7 +81,7 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
   window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
   window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
   window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
-  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicável-fictícia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicavel-ficticia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
   window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
   window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita',valor_centavos:12500,titulo:'Pintura',descricao:'Pintura de ambiente interno'};
   controleSessao.alterar(window.sessaoServicos);
