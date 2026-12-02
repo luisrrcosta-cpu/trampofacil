@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `7a4827a3`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `0c48e550`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `7a4827a3` passou com 321/321 testes gerais e de interface (workflow 46919562743), incluindo retry de aceite após revogação de sessão e recuperação idempotente após reautenticação. Financeira (46919562735), concorrência contratual (46919562795) e concorrência PostgreSQL (46919562790) também passaram.
+- CI do commit `0c48e550` passou com 325/325 testes gerais e de interface (workflow 46922907693), incluindo exportação JSON e verificação offline dos hashes. Financeira (46922907626), concorrência contratual (46922907540), concorrência PostgreSQL (46922907625) e empacotamento da prévia privada (46922907606) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -889,3 +889,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Teste confirma: sessão revogada não recupera a resposta; depois de nova autenticação do mesmo usuário, o retry retorna o aceite original sem duplicá-lo. CI do commit `7a4827a3`: 321/321 testes gerais passaram (workflow 46919562743); financeiro (46919562735), concorrência contratual (46919562795) e concorrência PostgreSQL (46919562790) também passaram.
 - Migração aditiva `20261202154925_validar_sessao_retry_contrato` aplicada somente ao projeto ativo `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). O histórico Supabase confirmou essa versão; inspeção mostrou `search_path` vazio, execução permitida a `authenticated`, negada a `anon`/`service_role` e validação em `auth.sessions`. Os registros de versões, aceites, minutas e operações continuaram vazios.
 - Advisors pós-aplicação: avisos INFO existentes para tabelas privadas com RLS e sem políticas (bloqueio intencional); um WARN de proteção contra senhas vazadas desativada. A migração substitui somente a função; não criou tabelas ou grants novos. Sem dados de teste no Supabase, sem produção e sem pagamentos reais.
+
+
+## 02/12/2026 — exportação e verificação local de cópia contratual
+
+- A tela de consulta permite baixar um JSON com o snapshot serializado, hash da versão, texto/hash da minuta e metadados exibidos dos aceites. A ferramenta local `verificar-contrato.html` recalcula os hashes de snapshot e minuta sem enviar o arquivo pela rede.
+- A verificação recusa conteúdo adulterado ou vínculos inconsistentes, usa `textContent` e CSP restrita, não carrega terceiros e limita o arquivo a 256 KiB. O empacotador da prévia inclui a página e os scripts do verificador.
+- Limite explícito: a conferência prova somente consistência entre conteúdo e hashes informados no arquivo. Não autentica a origem, não confirma emissão pelo banco e não comprova os metadados de aceite como assinatura ou prova jurídica.
+- CI final do commit `0c48e550`: 325/325 testes gerais/interface passaram (workflow 46922907693); regressões financeiras `46922907626`, concorrência contratual `46922907540`, concorrência PostgreSQL `46922907625` e empacotamento da prévia `46922907606` também passaram.
+- Nenhuma migração ou escrita no Supabase; sem publicação da prévia, produção intocada e pagamentos reais bloqueados.
