@@ -1,11 +1,9 @@
 'use strict';
 
-let operacoesAceiteContrato = new Map();
 let versaoSessaoContratos = 0;
 
 function limparContratosSessao() {
   versaoSessaoContratos++;
-  operacoesAceiteContrato.clear();
 }
 
 function validarCatalogoMinutas(dados) {
@@ -501,15 +499,14 @@ async function aceitarVersaoContrato({botao,confirmacao,pedido,papel,sessao,pain
   if (ocupado || estado.carregando || !confirmacao.checked || !sessaoServicos || sessaoServicos !== sessao ||
       papelNaContratacao(pedido,sessaoServicos.usuario) !== papel ||
       !['proposta','aceita'].includes(pedido.status)) return;
-  const chave = sessao.usuario.toLowerCase() + ':' + versao.id.toLowerCase();
-  let operacaoId = operacoesAceiteContrato.get(chave);
-  if (!operacaoId) {operacaoId = crypto.randomUUID();operacoesAceiteContrato.set(chave,operacaoId);}
   const sessaoAtual = versaoSessaoContratos;
   estado.carregando = true;
   botao.disabled = true;
   estado.status.textContent = 'Registrando seu aceite…';
   const atual = () => painel.isConnected && sessaoServicos === sessao && versaoSessaoContratos === sessaoAtual;
   try {
+    const {uuidIdempotenciaAceiteContrato}=await import('./contratos-core.js');
+    const operacaoId=await uuidIdempotenciaAceiteContrato(sessao.usuario,versao.id,versao.hash_sha256,true);
     const resposta = await controleSessao.requisitar(token => enviar('/rest/v1/rpc/aceitar_contrato_rascunho', {
       p_operacao_id: operacaoId, p_versao_id: versao.id,
       p_hash_exibido: versao.hash_sha256, p_declaracao_confirmada: true,
@@ -528,7 +525,6 @@ async function aceitarVersaoContrato({botao,confirmacao,pedido,papel,sessao,pain
         typeof aceite.usuario_id !== 'string' || aceite.usuario_id.toLowerCase() !== sessao.usuario.toLowerCase() ||
         aceite.papel !== papel || aceite.hash_exibido !== versao.hash_sha256 ||
         aceite.declaracao_confirmada !== true || typeof aceite.criado_em !== 'string') throw new Error('Resposta de aceite inválida');
-    operacoesAceiteContrato.delete(chave);
     confirmacao.checked = false;
     estado.carregando = false;
     await atualizar();

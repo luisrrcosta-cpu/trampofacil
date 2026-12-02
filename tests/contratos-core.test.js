@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepararRascunhoContrato,serializarRascunhoContrato,uuidIdempotenciaRascunhoContrato} from '../contratos-core.js';
+import {prepararRascunhoContrato,serializarRascunhoContrato,uuidIdempotenciaRascunhoContrato,uuidIdempotenciaAceiteContrato} from '../contratos-core.js';
 const base=()=>({
   solicitacao_id:'11111111-1111-4111-8111-111111111111',
   cliente_usuario_id:'22222222-2222-4222-8222-222222222222',
@@ -49,4 +49,17 @@ test('chave idempotente de criação é reproduzível após recarga e muda com t
   assert.match(primeiro,/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.notEqual(await uuidIdempotenciaRascunhoContrato('55555555-5555-4555-8555-555555555555',entrada),primeiro);
   assert.notEqual(await uuidIdempotenciaRascunhoContrato(ator,{...entrada,condicoes:'Outra condição específica pelas partes.'}),primeiro);
+});
+
+test('chave idempotente de aceite é reproduzível após recarga e vinculada à versão e ao hash confirmado',async()=>{
+  const ator='44444444-4444-4444-8444-444444444444';
+  const versao='66666666-6666-4666-8666-666666666666',hash='a'.repeat(64);
+  const primeiro=await uuidIdempotenciaAceiteContrato(ator,versao,hash,true);
+  assert.equal(await uuidIdempotenciaAceiteContrato(ator,versao,hash,true),primeiro);
+  assert.match(primeiro,/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.notEqual(await uuidIdempotenciaAceiteContrato('55555555-5555-4555-8555-555555555555',versao,hash,true),primeiro);
+  assert.notEqual(await uuidIdempotenciaAceiteContrato(ator,'77777777-7777-4777-8777-777777777777',hash,true),primeiro);
+  assert.notEqual(await uuidIdempotenciaAceiteContrato(ator,versao,'b'.repeat(64),true),primeiro);
+  await assert.rejects(()=>uuidIdempotenciaAceiteContrato(ator,versao,'inválido',true));
+  await assert.rejects(()=>uuidIdempotenciaAceiteContrato(ator,versao,hash,false));
 });

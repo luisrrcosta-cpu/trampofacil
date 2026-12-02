@@ -785,3 +785,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - A interface deriva a chave UUIDv8 da conta autenticada e do snapshot canônico do rascunho. Repetir a mesma criação gera a mesma chave mesmo após recarregar a página; conta ou conteúdo diferente gera chave diferente. Nenhum snapshot ou chave é persistido no navegador.
 - Testes locais: 13/13 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` passaram. CI do commit `2fd4e222`: 310/310 testes gerais e de interface aprovados (workflow 46877648813); regressões financeiras aprovadas (46877648877), concorrência contratual (46877648776), concorrência PostgreSQL (46877648850) e prévia isolada (46877648805). O teste de navegador existente cobre retry após resposta incerta na sessão.
 - Nenhum dado foi escrito no Supabase. Produção permanece intocada e pagamentos reais bloqueados.
+
+
+## 02/12/2026 — idempotência de aceite após recarga
+
+- A chave de aceite agora é UUIDv8 determinístico, calculado com SHA-256 sobre a conta autenticada, a versão imutável, o hash exibido e a declaração expressa. Uma repetição após resposta incerta ou recarga usa o mesmo identificador e retorna o registro original do banco; mudança de conta, versão ou hash gera outra chave.
+- Removida a dependência de mapa em memória para tentativas de aceite. Nenhum conteúdo contratual ou chave é salvo no navegador.
+- Teste local cobre estabilidade, separação por conta/versão/hash, formato UUIDv8 e rejeição de hash ou declaração inválidos. CI pendente.
+- Nenhum dado foi escrito no Supabase. Produção permanece intocada e pagamentos reais bloqueados.

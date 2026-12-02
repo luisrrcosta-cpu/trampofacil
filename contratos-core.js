@@ -65,7 +65,21 @@ export function serializarRascunhoContrato(entrada) {
 export async function uuidIdempotenciaRascunhoContrato(usuario, entrada) {
   const ator = identificador(usuario);
   const serializado = serializarRascunhoContrato(entrada);
-  const fonte = ['trampofacil', 'criar_contrato_rascunho', 'v1', ator, serializado].join('\u0000');
+  const fonte = ['trampofacil', 'criar_contrato_rascunho', 'v1', ator, serializado].join('\\u0000');
+  return uuidV8Sha256(fonte);
+}
+
+export async function uuidIdempotenciaAceiteContrato(usuario, versaoId, hashExibido, declaracaoConfirmada = true) {
+  const ator = identificador(usuario);
+  const versao = identificador(versaoId);
+  if (typeof hashExibido !== 'string' || !/^[0-9a-f]{64}$/.test(hashExibido) || declaracaoConfirmada !== true) {
+    throw new Error('Dados do aceite inválidos.');
+  }
+  const fonte = ['trampofacil', 'aceitar_contrato_rascunho', 'v1', ator, versao, hashExibido, 'true'].join('\\u0000');
+  return uuidV8Sha256(fonte);
+}
+
+async function uuidV8Sha256(fonte) {
   const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(fonte)));
   const bytes = digest.slice(0,16);
   bytes[6] = (bytes[6] & 0x0f) | 0x80; // UUID versão 8: namespace local determinístico.
