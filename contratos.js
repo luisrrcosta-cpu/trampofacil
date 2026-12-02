@@ -1,13 +1,11 @@
 'use strict';
 
 let operacoesAceiteContrato = new Map();
-let operacoesCriacaoContrato = new Map();
 let versaoSessaoContratos = 0;
 
 function limparContratosSessao() {
   versaoSessaoContratos++;
   operacoesAceiteContrato.clear();
-  operacoesCriacaoContrato.clear();
 }
 
 function validarCatalogoMinutas(dados) {
@@ -106,7 +104,7 @@ async function criarVersaoContrato({pedido,papel,sessao,painel,estado,lista,dado
   try {
     const minuta=dados.minutas.find(item=>item.versao===seletor.value);
     if(!minuta || await sha256TextoContrato(minuta.texto_integral)!==minuta.hash_sha256) throw new Error('Minuta inválida.');
-    const {prepararRascunhoContrato,serializarRascunhoContrato}=await import('./contratos-core.js');
+    const {prepararRascunhoContrato,uuidIdempotenciaRascunhoContrato}=await import('./contratos-core.js');
     const entrada={
       solicitacao_id:pedido.id,cliente_usuario_id:pedido.cliente_usuario_id,
       profissional_usuario_id:pedido.profissional_usuario_id,versao_minuta:minuta.versao,
@@ -115,10 +113,7 @@ async function criarVersaoContrato({pedido,papel,sessao,painel,estado,lista,dado
       total_centavos:pedido.valor_centavos,inicio_previsto:inicio.value,fim_previsto:fim.value,condicoes:condicoes.value,
     };
     const snapshot=prepararRascunhoContrato(entrada);
-    const serializado=serializarRascunhoContrato(entrada);
-    const chave=sessao.usuario.toLowerCase()+':'+serializado;
-    let operacaoId=operacoesCriacaoContrato.get(chave);
-    if(!operacaoId){operacaoId=crypto.randomUUID();operacoesCriacaoContrato.set(chave,operacaoId);}
+    const operacaoId=await uuidIdempotenciaRascunhoContrato(sessao.usuario,entrada);
     const resposta=await controleSessao.requisitar(token=>enviar('/rest/v1/rpc/criar_contrato_rascunho',{
       p_operacao_id:operacaoId,p_snapshot:snapshot,
     },token));
@@ -130,7 +125,6 @@ async function criarVersaoContrato({pedido,papel,sessao,painel,estado,lista,dado
     if(typeof resultado?.repetido!=='boolean'||!versao||versao.solicitacao_id?.toLowerCase()!==pedido.id.toLowerCase()||
       versao.snapshot?.versao_minuta!==minuta.versao||versao.minuta_hash_sha256!==minuta.hash_sha256||
       !uuidContrato(versao.id)) throw new Error('Resposta do servidor inválida.');
-    operacoesCriacaoContrato.delete(chave);
     estado.carregando=false;
     await consultarVersoesContrato({pedido,papel,sessao,painel,estado,lista,botaoConsulta:estado.botaoConsulta});
   } catch(falha) {

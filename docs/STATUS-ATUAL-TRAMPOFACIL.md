@@ -778,3 +778,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - A consulta verifica `anterior_id` e `revisao_anterior`: revisão 1 não tem predecessor, as demais apontam para exatamente a revisão anterior, páginas ligam-se ao último item já visto e a última página termina na revisão 1.
 - Testes locais: sintaxe JavaScript, `git diff --check` e 12/12 casos de API, núcleo e início passaram. A suíte geral/interface passou na CI (46875749799); também passaram financeira (46875749651), concorrência de contratos (46875749742), concorrência PostgreSQL (46875749736) e prévia isolada (46875749832). O navegador cobriu paginação normal, predecessor divergente, página vazia com `tem_mais`, término inconsistente, ordem crescente e revisões duplicadas. Sem alteração no banco, produção ou pagamentos.
+
+
+## 02/12/2026 — idempotência de criação após recarga
+
+- A interface deriva a chave UUIDv8 da conta autenticada e do snapshot canônico do rascunho. Repetir a mesma criação gera a mesma chave mesmo após recarregar a página; conta ou conteúdo diferente gera chave diferente. Nenhum snapshot ou chave é persistido no navegador.
+- Testes locais: 13/13 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` passaram. CI pendente para esta alteração; o teste de navegador existente continua cobrindo retry após resposta incerta na mesma sessão.
+- Nenhum dado foi escrito no Supabase. Produção permanece intocada e pagamentos reais bloqueados.

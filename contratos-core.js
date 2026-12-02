@@ -60,3 +60,16 @@ export function prepararRascunhoContrato(entrada) {
 export function serializarRascunhoContrato(entrada) {
   return JSON.stringify(prepararRascunhoContrato(entrada));
 }
+
+ 
+export async function uuidIdempotenciaRascunhoContrato(usuario, entrada) {
+  const ator = identificador(usuario);
+  const serializado = serializarRascunhoContrato(entrada);
+  const fonte = ['trampofacil', 'criar_contrato_rascunho', 'v1', ator, serializado].join('\u0000');
+  const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(fonte)));
+  const bytes = digest.slice(0,16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x80; // UUID versão 8: namespace local determinístico.
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hexadecimal = Array.from(bytes, parte => parte.toString(16).padStart(2,'0')).join('');
+  return `${hexadecimal.slice(0,8)}-${hexadecimal.slice(8,12)}-${hexadecimal.slice(12,16)}-${hexadecimal.slice(16,20)}-${hexadecimal.slice(20)}`;
+}

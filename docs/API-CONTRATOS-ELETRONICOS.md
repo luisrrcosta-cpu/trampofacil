@@ -4,7 +4,7 @@ Esta API está instalada no projeto Supabase `TrampoFacil-Homologacao` e é form
 
 Os RPCs expostos são wrappers `SECURITY INVOKER`; as rotinas privilegiadas ficam no schema privado, verificam os claims e a participação no pedido, e só podem ser executadas por `authenticated`. O schema privado não deve ser adicionado à lista de schemas expostos pelo Data API.
 
-Todas as chamadas abaixo usam `POST /rest/v1/rpc/<nome>` com `Content-Type: application/json`. O cliente deve gerar um UUID de operação uma vez e reutilizá-lo em toda repetição da mesma operação.
+Todas as chamadas abaixo usam `POST /rest/v1/rpc/<nome>` com `Content-Type: application/json`. Para criar rascunho, o cliente deriva UUIDv8 determinístico via SHA-256 da conta autenticada e do snapshot canônico; repetir o mesmo rascunho, inclusive após recarga, reutiliza a chave sem gravar contrato ou chave no navegador. Outra conta ou qualquer conteúdo distinto produz chave diferente. Para o aceite, o cliente mantém a chave da tentativa durante retries e, após recarga, consulta a versão para reconhecer aceite já registrado.
 
 ## Consultar minutas habilitadas
 
