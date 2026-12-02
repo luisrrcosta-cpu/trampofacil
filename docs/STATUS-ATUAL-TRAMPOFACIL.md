@@ -766,3 +766,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - A validação da consulta também exige que cada aceite tenha instante igual ou posterior ao registro da versão aceita. A comparação considera o instante absoluto, então offsets de fuso diferentes são aceitos quando representam horário igual ou posterior.
 - Testes locais: 12/12 casos de API, núcleo e início passaram; sintaxe e `git diff --check` aprovados. A suíte geral/interface passou na CI (46870608891), assim como financeira (46870608657), concorrência de contratos (46870608548), concorrência PostgreSQL (46870608649) e prévia isolada (46870608512). Os testes de navegador confirmaram rejeição de aceite anterior e aceitação de timestamps equivalentes em UTC e fuso de Brasília. Sem escrita no banco ou mudança financeira.
+
+
+## 02/12/2026 — integridade da paginação do histórico de contratos
+
+- A interface exige revisões em ordem decrescente, sem números repetidos, rejeita `tem_mais` acompanhado de página vazia e só concatena páginas cujas revisões sejam estritamente anteriores ao cursor enviado.
+- Teste de navegador cobre paginação normal, cursor que retorna revisão já exibida com ID diferente e revisões duplicadas na mesma página. 12/12 testes não visuais passaram localmente; CI pendente após o commit. Sem alterações no banco, nos snapshots, na produção ou nos pagamentos.

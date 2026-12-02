@@ -224,3 +224,64 @@ test('criação de rascunho verifica a minuta, valida a soma e reutiliza a chave
  assert.equal(chamadasCriacao,2);
  assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),1,'criar rascunho não implica aceite');
 });
+
+test('histórico contratual pagina em ordem e rejeita revisão repetida ou fora do cursor',async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage();page.setDefaultTimeout(5000);
+ const cliente='11111111-1111-4111-8111-111111111111',prof='22222222-2222-4222-8222-222222222222',pedidoId='33333333-3333-4333-8333-333333333333';
+ const snapshot={formato:'trampofacil.contrato-rascunho.v1',solicitacao_id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,versao_minuta:'ensaio-v1',escopo:'Serviço de teste do histórico contratual.',materiais_descricao:'Materiais fornecidos pelo cliente.',mao_obra_centavos:10000,materiais_centavos:2500,total_centavos:12500,inicio_previsto:'2026-12-03',fim_previsto:'2026-12-05',condicoes:'Condições fictícias para teste da paginação.'};
+ const conteudo=JSON.stringify(snapshot),hash=createHash('sha256').update(conteudo).digest('hex');
+ const minuta='Minuta fictícia de teste para verificar a paginação do histórico contratual.';
+ const minutaHash=createHash('sha256').update(minuta).digest('hex');
+ const versao=(id,revisao,anterior_id,revisao_anterior,criado_em)=>({id,solicitacao_id:pedidoId,revisao,anterior_id,revisao_anterior,orcamento_em:'2026-12-01T12:00:00Z',snapshot,conteudo_serializado:conteudo,hash_sha256:hash,minuta_versao:'ensaio-v1',minuta_hash_sha256:minutaHash,minuta_texto_integral:minuta,autor_usuario_id:cliente,criado_em,aceites:[]});
+ const idNova='44444444-4444-4444-8444-444444444444',idAntiga='55555555-5555-4555-8555-555555555555',idFalsa='66666666-6666-4666-8666-666666666666';
+ const antiga=versao(idAntiga,1,null,null,'2026-12-02T11:00:00Z');
+ const nova=versao(idNova,2,idAntiga,1,'2026-12-02T12:00:00Z');
+ const falsaMesmoNumero=versao(idFalsa,2,null,null,'2026-12-02T11:30:00Z');
+ let modo='normal',cursorRecebido;
+ await page.route('https://teste.invalid/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  if(req.method()==='GET')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
+  const dados=req.postDataJSON();
+  assert.equal(req.headers().authorization,'Bearer token-cliente-ficticio');
+  if(path!=='/rest/v1/rpc/consultar_contratos_rascunho')throw new Error('RPC inesperada: '+path);
+  if(dados.p_antes_revisao===null){
+   if(modo==='revisoes-repetidas')return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[nova,falsaMesmoNumero],tem_mais:false}});
+   return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[nova],tem_mais:true}});
+  }
+  cursorRecebido=dados.p_antes_revisao;
+  if(modo==='fora-do-cursor')return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[falsaMesmoNumero],tem_mais:false}});
+  return route.fulfill({json:{solicitacao_id:pedidoId,contratos:[antiga],tem_mais:false}});
+ });
+ await page.goto('https://teste.invalid/fixture');
+ await page.addScriptTag({content:await readFile(new URL('../sessao.js',import.meta.url),'utf8')});
+ await page.evaluate(({cliente,prof,pedidoId})=>{
+  window.sessaoServicos={usuario:cliente,token:'token-cliente-ficticio'};window.ocupado=false;
+  window.elemento=id=>document.getElementById(id);
+  window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
+  window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
+  window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita',valor_centavos:12500,titulo:'Serviço',descricao:'Teste do histórico'};
+  controleSessao.alterar(window.sessaoServicos);
+ },{cliente,prof,pedidoId});
+ await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
+ await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('Versão 2 · mais recente',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Ver versões anteriores',exact:true}).click();
+ await page.getByText('Versão 1',{exact:false}).waitFor();
+ assert.equal(cursorRecebido,2,'o cursor usa a menor revisão já exibida');
+ assert.equal(await page.getByText('Versão 2 · mais recente',{exact:true}).count(),1);
+ assert.equal(await page.getByText('Versão 1',{exact:false}).count(),1);
+ modo='fora-do-cursor';
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByRole('button',{name:'Ver versões anteriores',exact:true}).click();
+ await page.getByText('Não foi possível consultar as versões e os aceites. Tente novamente.',{exact:true}).waitFor();
+ assert.equal(await page.getByText('Versão 1',{exact:false}).count(),0,'não concatena outra revisão 2 como se fosse anterior');
+ modo='revisoes-repetidas';
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('Não foi possível consultar as versões e os aceites. Tente novamente.',{exact:true}).waitFor();
+ assert.equal(await page.getByText('Versão 2 · mais recente',{exact:true}).count(),0,'página com números de revisão repetidos falha fechada');
+});

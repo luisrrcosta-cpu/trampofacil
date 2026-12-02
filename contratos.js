@@ -181,12 +181,15 @@ function textoContratoValido(valor, minimo = 0) {
 async function respostaContratosValida(dados, pedido) {
   if (!dados || typeof dados !== 'object' || typeof dados.solicitacao_id !== 'string' ||
       dados.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
-      !Array.isArray(dados.contratos) || dados.contratos.length > 50 || typeof dados.tem_mais !== 'boolean') return false;
+      !Array.isArray(dados.contratos) || dados.contratos.length > 50 || typeof dados.tem_mais !== 'boolean' ||
+      (dados.tem_mais && dados.contratos.length === 0)) return false;
   const ids = new Set();
+  let revisaoAnterior = Number.POSITIVE_INFINITY;
   for (const versao of dados.contratos) {
     if (!versao || !uuidContrato(versao.id) || typeof versao.solicitacao_id !== 'string' ||
         versao.solicitacao_id.toLowerCase() !== pedido.id.toLowerCase() ||
-        !Number.isSafeInteger(versao.revisao) || versao.revisao < 1 || ids.has(versao.id.toLowerCase()) ||
+        !Number.isSafeInteger(versao.revisao) || versao.revisao < 1 ||
+        versao.revisao >= revisaoAnterior || ids.has(versao.id.toLowerCase()) ||
         typeof versao.autor_usuario_id !== 'string' ||
         ![pedido.cliente_usuario_id, pedido.profissional_usuario_id].some(usuario =>
           usuario.toLowerCase() === versao.autor_usuario_id.toLowerCase()) ||
@@ -219,6 +222,7 @@ async function respostaContratosValida(dados, pedido) {
         await sha256TextoContrato(versao.conteudo_serializado) !== versao.hash_sha256 ||
         await sha256TextoContrato(versao.minuta_texto_integral) !== versao.minuta_hash_sha256) return false;
     ids.add(versao.id.toLowerCase());
+    revisaoAnterior = versao.revisao;
     const papeis = new Set();
     for (const aceite of versao.aceites) {
       if (!aceite || !['cliente', 'profissional'].includes(aceite.papel) || papeis.has(aceite.papel) ||
@@ -463,7 +467,8 @@ async function consultarVersoesContrato({pedido,papel,sessao,painel,estado,lista
     if (!await respostaContratosValida(dados,pedido)) throw new Error('Resposta inválida');
     if (antes !== null) {
       const ids = new Set(estado.versoes.map(item => item.id.toLowerCase()));
-      if (dados.contratos.some(item => ids.has(item.id.toLowerCase()))) throw new Error('Página repetida');
+      if (dados.contratos.some(item => ids.has(item.id.toLowerCase()) || item.revisao >= antes))
+        throw new Error('Página repetida ou fora do cursor');
       estado.versoes = [...estado.versoes,...dados.contratos];
     } else estado.versoes = dados.contratos;
     renderizarVersoesContrato(lista,{...dados,contratos:estado.versoes},pedido,papel,sessao,painel,estado);
