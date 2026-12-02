@@ -15,7 +15,10 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  let respostas=0,aceites=0,criacoes=0,operacaoOriginal;
  await page.route('https://teste.invalid/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
-  if(req.method()==='GET')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
+  if(req.method()==='GET'){
+   if(path==='/contratos-core.js')return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('../contratos-core.js',import.meta.url),'utf8')});
+   return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><article id="card"></article></body></html>'});
+  }
   assert.equal(req.headers().authorization,'Bearer token-cliente-ficticio');
   assert.equal(req.headers().apikey,'chave-publicavel-ficticia');
   const dados=req.postDataJSON();
