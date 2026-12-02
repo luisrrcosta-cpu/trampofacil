@@ -65,7 +65,7 @@ export function serializarRascunhoContrato(entrada) {
 export async function uuidIdempotenciaRascunhoContrato(usuario, entrada) {
   const ator = identificador(usuario);
   const serializado = serializarRascunhoContrato(entrada);
-  const fonte = ['trampofacil', 'criar_contrato_rascunho', 'v1', ator, serializado].join('\\u0000');
+  const fonte = ['trampofacil', 'criar_contrato_rascunho', 'v1', ator, serializado].join('\u0000');
   return uuidV8Sha256(fonte);
 }
 
@@ -75,7 +75,7 @@ export async function uuidIdempotenciaAceiteContrato(usuario, versaoId, hashExib
   if (typeof hashExibido !== 'string' || !/^[0-9a-f]{64}$/.test(hashExibido) || declaracaoConfirmada !== true) {
     throw new Error('Dados do aceite inválidos.');
   }
-  const fonte = ['trampofacil', 'aceitar_contrato_rascunho', 'v1', ator, versao, hashExibido, 'true'].join('\\u0000');
+  const fonte = ['trampofacil', 'aceitar_contrato_rascunho', 'v1', ator, versao, hashExibido, 'true'].join('\u0000');
   return uuidV8Sha256(fonte);
 }
 
