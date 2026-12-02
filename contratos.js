@@ -446,7 +446,8 @@ function renderizarVersoesContrato(lista, dados, pedido, papel, sessao, painel, 
     detalhe.append(texto('p', 'Minuta: versão ' + versao.minuta_versao +
       ' · SHA-256 ' + versao.minuta_hash_sha256));
     detalhe.append(botaoAcao('Baixar arquivo de verificação', () => baixarArquivoVerificacaoContrato(versao,estado.status)));
-    detalhe.append(botaoAcao('Imprimir / salvar em PDF', () => gerarCopiaPdfContrato(versao,pedido,estado.status)));\n    const verificador = document.createElement('a'); verificador.href = './verificar-contrato.html'; verificador.textContent = 'Abrir verificador local de arquivo'; detalhe.append(verificador);
+    detalhe.append(botaoAcao('Imprimir / salvar em PDF', () => gerarCopiaPdfContrato(versao,pedido,estado.status)));
+    const verificador = document.createElement('a'); verificador.href = './verificar-contrato.html'; verificador.textContent = 'Abrir verificador local de arquivo'; detalhe.append(verificador);
     for (const [nome, rotulo] of [['cliente','Cliente'],['profissional','Profissional']]) {
       const aceite = versao.aceites.find(item => item.papel === nome);
       detalhe.append(texto('p', aceite
