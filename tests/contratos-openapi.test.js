@@ -32,4 +32,12 @@ test('OpenAPI references all components and describes the confirmed acceptance a
   assert.equal(accept.properties.p_declaracao_confirmada.const,true);
   assert.equal(spec.components.schemas.CriarContratoResult.properties.repetido.type,'boolean');
   assert.equal(spec.components.schemas.AceitarContratoResult.properties.repetido.type,'boolean');
+  const aceiteRegistrado=spec.components.schemas.Aceite.properties;
+  const aceiteConsultado=spec.components.schemas.AceiteConsulta.properties;
+  assert.deepEqual(Object.keys(aceiteConsultado),['usuario_id','papel','hash_exibido','declaracao_confirmada','criado_em']);
+  assert.ok(aceiteRegistrado.id && aceiteRegistrado.versao_id);
+  assert.equal(aceiteConsultado.id,undefined);
+  assert.equal(aceiteConsultado.versao_id,undefined);
+  assert.equal(spec.components.schemas.VersaoConsultada.properties.aceites.items.$ref,'#/components/schemas/AceiteConsulta');
+
 });

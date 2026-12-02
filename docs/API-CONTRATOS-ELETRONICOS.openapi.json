@@ -618,7 +618,7 @@
           "aceites": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Aceite"
+              "$ref": "#/components/schemas/AceiteConsulta"
             }
           }
         }
@@ -669,6 +669,40 @@
           }
         },
         "additionalProperties": true
+      },
+      "AceiteConsulta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "usuario_id",
+          "papel",
+          "hash_exibido",
+          "declaracao_confirmada",
+          "criado_em"
+        ],
+        "properties": {
+          "usuario_id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "cliente",
+              "profissional"
+            ]
+          },
+          "hash_exibido": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "declaracao_confirmada": {
+            "type": "boolean",
+            "const": true
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   }
