@@ -20,11 +20,12 @@ try {
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
  create table public.solicitacoes(id uuid primary key,cliente_usuario_id uuid,profissional_usuario_id uuid,status text,valor_centavos integer,atualizado_em timestamptz);`);
- for(const file of ['versoes_rascunho_contrato.sql','aceites_rascunho_contrato.sql'])
-  await admin.unsafe(await readFile(new URL('../supabase/homologacao/'+file,import.meta.url),'utf8'));
+ await admin.unsafe(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
  const cliente=randomUUID(),profissional=randomUUID(),sessao=randomUUID();
  await admin`insert into auth.users values(${cliente}),(${profissional})`;
  await admin`insert into auth.sessions values(${sessao},${cliente},null)`;
+ await admin`insert into private.minutas_rascunho_contrato(versao,texto_integral)
+  values('ensaio-v1','Minuta integral de ensaio técnico. Não é contrato vigente.')`;
  const claims=JSON.stringify({sub:cliente,role:'authenticated',is_anonymous:false,session_id:sessao,exp:Math.floor(Date.now()/1000)+3600});
  for(const c of [admin,a,b])await c`select set_config('request.jwt.claims',${claims},false)`;
  const pid=(await b`select pg_backend_pid() pid`)[0].pid;
@@ -85,6 +86,71 @@ try {
  assert.equal((await pendente).error?.code,'42501');
  assert.equal((await admin`select count(*)::int n from private.aceites_rascunho_contrato where versao_id=${f.versao.id}`)[0].n,0);
  console.log('PASS token que expira durante espera impede aceite');
+
+ // A API reserva a chave idempotente antes de persistir; retries concorrentes aguardam e reutilizam o resultado.
+ await b`select set_config('request.jwt.claims',${claims},false)`;
+ await a.unsafe('set role authenticated');await b.unsafe('set role authenticated');
+ const novaSolicitacao=async()=>{
+  const pedido=randomUUID(),em='2026-12-01T12:00:00Z';
+  await admin`insert into solicitacoes values(${pedido},${cliente},${profissional},'proposta',10000,${em})`;
+  return {pedido,em};
+ };
+ const snapshot=(pedido,condicoes='Condições técnicas de ensaio, sem vigência jurídica.')=>prepararRascunhoContrato({
+  solicitacao_id:pedido,cliente_usuario_id:cliente,profissional_usuario_id:profissional,versao_minuta:'ensaio-v1',
+  escopo:'Pintura interna conforme orçamento aprovado.',materiais_descricao:'Materiais fornecidos pelo cliente.',
+  mao_obra_centavos:10000,materiais_centavos:0,total_centavos:10000,
+  inicio_previsto:'2026-12-03',fim_previsto:'2026-12-04',condicoes
+ });
+ const criarViaApi=(c,op,pedido,condicoes)=>c`select public.criar_contrato_rascunho(
+  ${op},${c.json(snapshot(pedido,condicoes))}) resultado`;
+ const aceitarViaApi=(c,op,versao,hash)=>c`select public.aceitar_contrato_rascunho(
+  ${op},${versao},${hash},true) resultado`;
+ const contarVersoes=async pedido=>Number((await admin`select count(*)::int n
+  from private.versoes_rascunho_contrato where solicitacao_id=${pedido}`)[0].n);
+ const contarOperacao=async op=>Number((await admin`select count(*)::int n
+  from private.operacoes_api_contrato_rascunho where usuario_id=${cliente} and operacao_id=${op}`)[0].n);
+
+ // Repetição simultânea da mesma criação retorna a versão já criada.
+ let s=await novaSolicitacao(),op=randomUUID();await a`begin`;
+ const primeiraCriacao=(await criarViaApi(a,op,s.pedido))[0].resultado;
+ pendente=resultado(criarViaApi(b,op,s.pedido));await esperarLock();await a`commit`;
+ const retryCriacao=(await pendente).value[0].resultado;
+ assert.equal(primeiraCriacao.repetido,false);assert.equal(retryCriacao.repetido,true);
+ assert.equal(retryCriacao.contrato.id,primeiraCriacao.contrato.id);
+ assert.equal(await contarVersoes(s.pedido),1);assert.equal(await contarOperacao(op),1);
+ console.log('PASS retry concorrente de criação reutiliza a versão');
+
+ // A mesma chave concorrente com corpo diferente não cria uma segunda revisão.
+ s=await novaSolicitacao();op=randomUUID();await a`begin`;
+ await criarViaApi(a,op,s.pedido);
+ pendente=resultado(criarViaApi(b,op,s.pedido,'Corpo alterado reutilizando a chave idempotente.'));
+ await esperarLock();await a`commit`;
+ assert.equal((await pendente).error?.code,'22023');
+ assert.equal(await contarVersoes(s.pedido),1);assert.equal(await contarOperacao(op),1);
+ console.log('PASS corpo divergente com retry concorrente é recusado');
+
+ // Retry de aceite simultâneo retorna a evidência original sem duplicá-la.
+ s=await novaSolicitacao();op=randomUUID();
+ const criada=(await criarViaApi(a,op,s.pedido))[0].resultado.contrato;
+ op=randomUUID();await a`begin`;
+ const primeiroAceite=(await aceitarViaApi(a,op,criada.id,criada.hash_sha256))[0].resultado;
+ pendente=resultado(aceitarViaApi(b,op,criada.id,criada.hash_sha256));await esperarLock();await a`commit`;
+ const retryAceite=(await pendente).value[0].resultado;
+ assert.equal(primeiroAceite.repetido,false);assert.equal(retryAceite.repetido,true);
+ assert.equal(retryAceite.aceite.id,primeiroAceite.aceite.id);
+ assert.equal((await admin`select count(*)::int n from private.aceites_rascunho_contrato where versao_id=${criada.id}`)[0].n,1);
+ assert.equal(await contarOperacao(op),1);
+ console.log('PASS retry concorrente de aceite reutiliza a evidência');
+
+ // Chave de aceite concorrente com hash diferente é recusada após a primeira operação.
+ op=randomUUID();await a`begin`;
+ await aceitarViaApi(a,op,criada.id,criada.hash_sha256);
+ pendente=resultado(aceitarViaApi(b,op,criada.id,'0'.repeat(64)));
+ await esperarLock();await a`commit`;
+ assert.equal((await pendente).error?.code,'22023');
+ assert.equal((await admin`select count(*)::int n from private.aceites_rascunho_contrato where versao_id=${criada.id}`)[0].n,1);
+ assert.equal(await contarOperacao(op),1);
+ console.log('PASS hash divergente com retry concorrente é recusado');
 }finally{
  await Promise.allSettled([a.unsafe('rollback'),b.unsafe('rollback')]);
  await Promise.all([admin.end(),a.end(),b.end()]);
