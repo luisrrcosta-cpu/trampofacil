@@ -83,6 +83,22 @@ test('esquemas OpenAPI correspondem às chaves emitidas pelas RPCs SQL',()=>{
   const consulta=trecho('create function private.api_consultar_contratos_rascunho','create function private.api_aceitar_contrato_rascunho');
   const aceite=trecho('create function private.api_aceitar_contrato_rascunho','-- Exponha apenas wrappers invoker');
   const lista=trecho('create function private.api_listar_minutas_contrato_rascunho','create function public.listar_minutas_contrato_rascunho',catalogMigration);
+  const snapshotSchema=spec.components.schemas.RascunhoSnapshot;
+  const trigger=trecho('create function private.registrar_versao_rascunho()','create trigger registrar_versao_rascunho');
+  const arrayStart=trigger.indexOf('array['),arrayEnd=trigger.indexOf(']',arrayStart);
+  assert.ok(arrayStart>=0&&arrayEnd>arrayStart,'gatilho SQL declara campos obrigatórios do snapshot');
+  const camposObrigatoriosSQL=[...trigger.slice(arrayStart,arrayEnd).matchAll(/'([^']+)'/g)].map(x=>x[1]);
+  assert.deepEqual(snapshotSchema.required,camposObrigatoriosSQL);
+  assert.equal(snapshotSchema.required.length,13);
+  assert.ok(trigger.includes('jsonb_object_keys(dados))<>13'));
+
+  const versaoStart=migration.indexOf('create table private.versoes_rascunho_contrato');
+  const versaoEnd=migration.indexOf(');',versaoStart)+2;
+  assert.ok(versaoStart>=0&&versaoEnd>versaoStart,'tabela de versões encontrada');
+  const alteracoesVersao=migration.split('alter table private.versoes_rascunho_contrato').slice(1).map(x=>x.slice(0,x.indexOf(';'))).join(' ');
+  const ddlVersao=migration.slice(versaoStart,versaoEnd)+' '+alteracoesVersao;
+  for(const coluna of Object.keys(spec.components.schemas.VersaoCriada.properties))
+    assert.ok(ddlVersao.includes(coluna),'coluna '+coluna+' ausente na resposta de criação');
   const versoes=spec.components.schemas.VersaoConsultada.properties;
   const aceitesConsultados=spec.components.schemas.AceiteConsulta.properties;
   const aceitesRegistrados=spec.components.schemas.Aceite.properties;
