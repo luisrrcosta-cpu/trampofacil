@@ -777,4 +777,4 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 ## 02/12/2026 — encadeamento imutável do histórico contratual
 
 - A consulta verifica `anterior_id` e `revisao_anterior`: revisão 1 não tem predecessor, as demais apontam para exatamente a revisão anterior, páginas ligam-se ao último item já visto e a última página termina na revisão 1.
-- Teste de navegador cobre encadeamento entre páginas, página vazia com `tem_mais`, término inconsistente e ordem crescente. Sintaxe e 12/12 testes não visuais passaram localmente; CI pendente após o commit. Sem alteração no banco, produção ou pagamentos.
+- Testes locais: sintaxe JavaScript, `git diff --check` e 12/12 casos de API, núcleo e início passaram. A suíte geral/interface passou na CI (46875749799); também passaram financeira (46875749651), concorrência de contratos (46875749742), concorrência PostgreSQL (46875749736) e prévia isolada (46875749832). O navegador cobriu paginação normal, predecessor divergente, página vazia com `tem_mais`, término inconsistente, ordem crescente e revisões duplicadas. Sem alteração no banco, produção ou pagamentos.
