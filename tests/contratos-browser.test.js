@@ -48,7 +48,9 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
  await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
  await page.getByText('O registro técnico não confirma, por si só, vigência jurídica.',{exact:false}).waitFor();
- await page.getByText(snapshot.escopo,{exact:true}).waitFor();await page.getByText(minuta,{exact:true}).waitFor();
+ await page.getByText('Serviço: '+snapshot.escopo,{exact:true}).waitFor();
+ await page.getByText('Ler texto integral da minuta',{exact:true}).click();
+ await page.getByText(minuta,{exact:true}).waitFor();
  assert.equal(await page.locator('img,svg').count(),0);
  const botao=page.getByRole('button',{name:'Confirmar meu aceite',exact:true});
  await botao.click();assert.equal(aceites,0,'sem declaração expressa não envia');

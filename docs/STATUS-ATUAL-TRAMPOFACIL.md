@@ -699,6 +699,7 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Não há interface para criar versão: o catálogo de minutas confiáveis segue sem sementes e não foi publicado texto jurídico. Sem PDF, assinatura avançada ou guarda de início de serviço. A interface informa que o registro técnico, por si só, não confirma vigência jurídica. Produção, dados hospedados e pagamentos reais permanecem intocados/bloqueados.
 - Validação local dos módulos de contrato, storage, API e CSP: 20/20 testes aprovados; `node --check` e `git diff --check` aprovados. `npm test`: 269/304 aprovados; os 35 testes de navegador (33 existentes e dois novos de contrato) não iniciaram por ausência do binário Chromium `/usr/lib/chromium/chromium`. A CI ainda precisa validar a suíte de navegador após o commit.
 - A primeira execução da verificação de prévia isolada revelou que sua lista fechada de scripts não incluía o novo módulo; lista corrigida no workflow para manter o controle explícito da ordem e integridade dos arquivos. A prévia não publica no ambiente de produção.
+- A primeira suíte de navegador na CI executou os dois testes novos e apontou apenas seletores do teste de exibição que não refletiam o rótulo prefixado e o painel expansível da minuta. Seletores corrigidos para seguir a interface real; nova execução pendente.
 
 ## 02/12/2026 — concorrência dos retries da API contratual
 
