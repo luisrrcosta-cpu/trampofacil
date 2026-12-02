@@ -2,9 +2,9 @@
 
 ## Situação atual — 02/12/2026
 
-- Branch `codex/v16-seguranca-integracoes`, último commit de documentação/teste: `c8042d66`.
+- Branch `codex/v16-seguranca-integracoes`, último commit de teste: `9c586062`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
-- CI do commit `c8042d66` passou com 313/313 testes gerais e de interface (workflow 46892914861), incluindo a correspondência entre os aceites do histórico e o SQL. Financeira (46892914829), concorrência contratual (46892914908) e concorrência PostgreSQL (46892914840) também passaram.
+- CI do commit de teste `9c586062` passou com 313/313 testes gerais e de interface (workflow 46893587809), incluindo a paridade OpenAPI dos caminhos, operações e esquemas SQL. Financeira (46893587839), concorrência contratual (46893588051) e concorrência PostgreSQL (46893587962) também passaram.
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
@@ -826,3 +826,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - Separei o schema de aceite retornado pela RPC de registro do formato embutido no histórico: a consulta retorna usuário, papel, hash, declaração e data; o registro também retorna os IDs do aceite e da versão.
 - O teste OpenAPI agora compara esses campos com a saída real do SQL. CI: 313/313 testes aprovados, com as verificações financeiras e de concorrência também verdes.
+
+
+## 02/12/2026 — paridade de caminhos e modelos OpenAPI
+
+- O teste OpenAPI exige exatamente os quatro caminhos RPC e seus operationIds, confere os modelos de entrada e as referências de resposta de cada endpoint, além das chaves reais de aceite em registro e consulta.
+- CI: 313/313 testes gerais e de interface passaram (workflow 46893587809); financeiro e concorrências passaram nos workflows 46893587839, 46893588051 e 46893587962.
