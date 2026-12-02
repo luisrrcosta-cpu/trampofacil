@@ -20,6 +20,7 @@ async function preparar(t){
  await db.query("insert into solicitacoes values($1,$2,$3,'proposta',10000,$4)",[id(1),id(2),id(3),horario]);
  await db.exec(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261202001012_catalogo_minutas_contrato_homologacao.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261202180000_validar_sessao_retry_contrato.sql',import.meta.url),'utf8'));
  const minuta='Minuta integral de ensaio. Não representa contrato vigente.';
  await db.query('insert into private.minutas_rascunho_contrato(versao,texto_integral) values($1,$2)',['ensaio-v1',minuta]);
  const claims=(n,extra={})=>db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id(n),role:'authenticated',is_anonymous:false,session_id:id(n+20),exp:Math.floor(Date.now()/1000)+3600,...extra})]);
@@ -297,4 +298,25 @@ test('não participante não distingue pedido inexistente de pedido de outra con
  assert.equal((await db.query('select count(*)::integer total from private.versoes_rascunho_contrato')).rows[0].total,1);
  assert.equal((await db.query('select count(*)::integer total from private.aceites_rascunho_contrato')).rows[0].total,0);
  assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,1);
+});
+
+test('retry idempotente do aceite respeita sessão atual',async t=>{
+ const {db,id,claims,dados,chamar}=await preparar(t);
+ await claims(2);await db.exec('set role authenticated');
+ const versao=(await chamar('criar_contrato_rascunho',[id(90),dados()])).rows[0].resultado.contrato;
+ const chave=id(92);
+ const aceite=(await chamar('aceitar_contrato_rascunho',[chave,versao.id,versao.hash_sha256,true])).rows[0].resultado;
+ await db.exec('reset role');
+ await db.query("update auth.sessions set not_after=clock_timestamp()-interval '1 second' where id=$1",[id(22)]);
+ await db.query('insert into auth.sessions values($1,$2,null)',[id(25),id(2)]);
+ await db.exec('set role authenticated');
+ await claims(2,{session_id:id(22)});
+ await assert.rejects(chamar('aceitar_contrato_rascunho',[chave,versao.id,versao.hash_sha256,true]),/Sessão revogada ou expirada/);
+ await claims(2,{session_id:id(25)});
+ const retry=(await chamar('aceitar_contrato_rascunho',[chave,versao.id,versao.hash_sha256,true])).rows[0].resultado;
+ assert.equal(retry.repetido,true);
+ assert.equal(retry.aceite.id,aceite.aceite.id);
+ await db.exec('reset role');
+ assert.equal((await db.query('select count(*)::integer total from private.aceites_rascunho_contrato')).rows[0].total,1);
+ assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
 });
