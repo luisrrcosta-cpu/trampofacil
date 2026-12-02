@@ -133,3 +133,53 @@ test('API contratual não altera preparações financeiras existentes',async t=>
  const depois=(await db.query('select * from private.preparacoes_pagamento order by id')).rows;
  assert.deepEqual(depois,antes,'criar, consultar ou aceitar contrato não prepara pagamento');
 });
+
+test('funções da API contratual preservam search_path vazio e privilégios por papel',async t=>{
+ const {db}=await preparar(t);
+ const funcs=(await db.query(`
+  select n.nspname,p.proname,p.prosecdef,p.proconfig,
+   has_function_privilege('anon',p.oid,'execute') as anon_exec,
+   has_function_privilege('authenticated',p.oid,'execute') as authenticated_exec,
+   has_function_privilege('service_role',p.oid,'execute') as service_exec
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where (n.nspname='public' and p.proname=any(array[
+   'criar_contrato_rascunho','consultar_contratos_rascunho',
+   'aceitar_contrato_rascunho','listar_minutas_contrato_rascunho'
+  ]))
+  or (n.nspname='private' and p.proname=any(array[
+   'validar_participante_contrato_rascunho','api_criar_contrato_rascunho',
+   'api_consultar_contratos_rascunho','api_aceitar_contrato_rascunho',
+   'api_listar_minutas_contrato_rascunho'
+  ]))
+  order by n.nspname,p.proname
+ `)).rows;
+ assert.equal(funcs.length,9);
+ for(const fn of funcs){
+  assert.ok(fn.proconfig?.includes('search_path=""'),fn.nspname+'.'+fn.proname+' fixa search_path vazio');
+  assert.equal(fn.anon_exec,false,fn.nspname+'.'+fn.proname+' não executa como anon');
+  assert.equal(fn.service_exec,false,fn.nspname+'.'+fn.proname+' não executa como service_role');
+  if(fn.nspname==='public'||fn.proname.startsWith('api_'))
+   assert.equal(fn.authenticated_exec,true,fn.nspname+'.'+fn.proname+' aceita authenticated');
+  else assert.equal(fn.authenticated_exec,false,fn.nspname+'.'+fn.proname+' helper não é executável diretamente');
+  if(fn.nspname==='public')assert.equal(fn.prosecdef,false,fn.proname+' permanece SECURITY INVOKER');
+  else assert.equal(fn.prosecdef,true,fn.proname+' mantém privilégio interno controlado');
+ }
+ const tabelas=(await db.query(`
+  select n.nspname,c.relname,c.relrowsecurity,
+   has_table_privilege('anon',c.oid,'select') as anon_select,
+   has_table_privilege('authenticated',c.oid,'select') as authenticated_select,
+   has_table_privilege('service_role',c.oid,'select') as service_select
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='private' and c.relname=any(array[
+   'versoes_rascunho_contrato','aceites_rascunho_contrato',
+   'operacoes_api_contrato_rascunho','minutas_rascunho_contrato'
+  ]) order by c.relname
+ `)).rows;
+ assert.equal(tabelas.length,4);
+ for(const tabela of tabelas){
+  assert.equal(tabela.relrowsecurity,true,tabela.relname+' mantém RLS');
+  assert.equal(tabela.anon_select,false,tabela.relname+' não tem SELECT anon');
+  assert.equal(tabela.authenticated_select,false,tabela.relname+' não tem SELECT direto autenticado');
+  assert.equal(tabela.service_select,false,tabela.relname+' não tem SELECT direto service_role');
+ }
+});
