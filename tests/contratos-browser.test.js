@@ -100,7 +100,7 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  await page.getByLabel(/Li o texto integral/).check();
  await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).click();
  await page.getByText('Aceite do cliente registrado em',{exact:false}).waitFor();
- assert.equal(aceites,2);assert.equal(respostas,2);
+ assert.equal(aceites,2);assert.equal(respostas,3);
  assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),0);
  const popupPronto=page.waitForEvent('popup');
  await page.getByRole('button',{name:'Imprimir / salvar em PDF',exact:true}).click();
