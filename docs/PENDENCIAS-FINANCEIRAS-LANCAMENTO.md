@@ -13,4 +13,6 @@ Atualização: 27/11/2026. Registro solicitado pelo proprietário; nenhuma regra
 
 Bloqueio externo: chamado técnico PagBank 1484168775 recebido; aguardar resposta técnica. A tentativa sandbox incerta continua preservada. Não reenviar checkout, ativar pagamentos reais ou movimentar recursos para testar estas regras.
 
+Meta comercial aprovada em 02/12/2026: R$ 10.000 mensais de receita própria da plataforma. O objetivo não é GMV, faturamento total dos serviços nem lucro. Os valores dos profissionais a receber/repassar ficam em controle separado; comissão, preço de assinatura e mensalidade B2B seguem sem valores aprovados. O modelo, investimento inicial, custos operacionais e fórmula do ponto de equilíbrio estão em `docs/PLANEJAMENTO-COMERCIAL-FINANCEIRO-TRAMPOFACIL.md`; campos monetários aguardam cotações, orientação contábil e validação do piloto.
+
 Contratos/aceites de ensaio não confirmam pagamento e não autorizam repasse. O desenvolvimento contratual pode avançar de forma isolada enquanto estas decisões e capacidades externas são verificadas.
