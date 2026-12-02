@@ -248,3 +248,27 @@ test('uma chave idempotente não pode alternar entre criação e aceite',async t
  await db.exec('reset role');
  assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
 });
+
+test('aceite exige sessão atual, não expirada e vinculada ao usuário',async t=>{
+ const {db,id,claims,dados,chamar}=await preparar(t);
+ await claims(2);await db.exec('set role authenticated');
+ const versao=(await chamar('criar_contrato_rascunho',[id(90),dados()])).rows[0].resultado.contrato;
+ await claims(2,{exp:Math.floor(Date.now()/1000)-1});
+ await assert.rejects(chamar('aceitar_contrato_rascunho',[id(95),versao.id,versao.hash_sha256,true]),/Sessão expirada/);
+ await claims(2,{session_id:id(23)});
+ await assert.rejects(chamar('aceitar_contrato_rascunho',[id(96),versao.id,versao.hash_sha256,true]),/Sessão revogada ou expirada/);
+ await db.exec('reset role');
+ await db.query("update auth.sessions set not_after=clock_timestamp()-interval '1 second' where id=$1",[id(22)]);
+ await db.query('insert into auth.sessions values($1,$2,null)',[id(24),id(2)]);
+ await db.exec('set role authenticated');
+ await claims(2,{session_id:id(22)});
+ await assert.rejects(chamar('aceitar_contrato_rascunho',[id(97),versao.id,versao.hash_sha256,true]),/Sessão revogada ou expirada/);
+ await claims(2,{session_id:id(24)});
+ const aceite=(await chamar('aceitar_contrato_rascunho',[id(98),versao.id,versao.hash_sha256,true])).rows[0].resultado;
+ assert.equal(aceite.repetido,false);
+ assert.equal(aceite.aceite.usuario_id,id(2));
+ assert.equal(aceite.aceite.papel,'cliente');
+ await db.exec('reset role');
+ assert.equal((await db.query('select count(*)::integer total from private.aceites_rascunho_contrato')).rows[0].total,1);
+ assert.equal((await db.query('select count(*)::integer total from private.operacoes_api_contrato_rascunho')).rows[0].total,2);
+});
