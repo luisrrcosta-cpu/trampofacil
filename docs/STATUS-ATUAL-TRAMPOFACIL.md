@@ -783,5 +783,5 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 ## 02/12/2026 — idempotência de criação após recarga
 
 - A interface deriva a chave UUIDv8 da conta autenticada e do snapshot canônico do rascunho. Repetir a mesma criação gera a mesma chave mesmo após recarregar a página; conta ou conteúdo diferente gera chave diferente. Nenhum snapshot ou chave é persistido no navegador.
-- Testes locais: 13/13 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` passaram. CI pendente para esta alteração; o teste de navegador existente continua cobrindo retry após resposta incerta na mesma sessão.
+- Testes locais: 13/13 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` passaram. CI do commit `2fd4e222`: 310/310 testes gerais e de interface aprovados (workflow 46877648813); regressões financeiras aprovadas (46877648877), concorrência contratual (46877648776), concorrência PostgreSQL (46877648850) e prévia isolada (46877648805). O teste de navegador existente cobre retry após resposta incerta na sessão.
 - Nenhum dado foi escrito no Supabase. Produção permanece intocada e pagamentos reais bloqueados.
