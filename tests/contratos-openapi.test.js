@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
+const migration=await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8');
+const catalogMigration=await readFile(new URL('../supabase/migrations/20261202001012_catalogo_minutas_contrato_homologacao.sql',import.meta.url),'utf8');
+
 const spec=JSON.parse(await readFile(new URL('../docs/API-CONTRATOS-ELETRONICOS.openapi.json',import.meta.url),'utf8'));
 
 test('OpenAPI documenta os quatro RPCs autenticados e idempotentes sem declarar assinatura',()=>{
@@ -64,4 +67,27 @@ test('OpenAPI references all components and describes the confirmed acceptance a
   assert.equal(aceiteConsultado.versao_id,undefined);
   assert.equal(spec.components.schemas.VersaoConsultada.properties.aceites.items.$ref,'#/components/schemas/AceiteConsulta');
 
+});
+
+test('esquemas OpenAPI correspondem às chaves emitidas pelas RPCs SQL',()=>{
+  const trecho=(inicio,fim,fonte=migration)=>{
+    const a=fonte.indexOf(inicio),b=fonte.indexOf(fim,a);
+    assert.ok(a>=0&&b>a,`trecho SQL ausente: ${inicio}`);
+    return fonte.slice(a,b);
+  };
+  const chaves=(objeto,sql,nome)=>{
+    for(const chave of Object.keys(objeto))
+      assert.match(sql,new RegExp("'"+chave+"\\\\s*,'"),`${nome}: coluna ${chave} ausente no SQL`);
+  };
+  const consulta=trecho('create function private.api_consultar_contratos_rascunho','create function private.api_aceitar_contrato_rascunho');
+  const aceite=trecho('create function private.api_aceitar_contrato_rascunho','-- Exponha apenas wrappers invoker');
+  const lista=trecho('create function private.api_listar_minutas_contrato_rascunho','create function public.listar_minutas_contrato_rascunho',catalogMigration);
+  const versoes=spec.components.schemas.VersaoConsultada.properties;
+  const aceitesConsultados=spec.components.schemas.AceiteConsulta.properties;
+  const aceitesRegistrados=spec.components.schemas.Aceite.properties;
+  const minutas=spec.components.schemas.Minuta.properties;
+  chaves(versoes,consulta,'consulta');
+  chaves(aceitesConsultados,consulta,'aceites no histórico');
+  chaves(aceitesRegistrados,aceite,'registro de aceite');
+  chaves(minutas,lista,'catálogo de minutas');
 });
