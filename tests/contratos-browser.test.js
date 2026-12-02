@@ -72,7 +72,34 @@ test('contrato mostra snapshot e minuta verificados e repete aceite incerto com 
  await botao.click();assert.equal(aceites,0,'sem declaração expressa não envia');
  await page.getByLabel(/Li o texto integral/).check();
  await botao.click();await page.getByText('Não foi possível confirmar o resultado.',{exact:false}).waitFor();assert.equal(aceites,1);
- await botao.click();await page.getByText('Aceite do cliente registrado em',{exact:false}).waitFor();
+ // Recarrega a tela após resposta incerta e reidrata a mesma sessão autenticada.
+ await page.reload();
+ await page.addScriptTag({content:await readFile(new URL('../sessao.js',import.meta.url),'utf8')});
+ await page.evaluate(({cliente,prof,pedidoId})=>{
+  window.sessaoServicos={usuario:cliente,token:'token-cliente-ficticio'};window.ocupado=false;
+  window.elemento=id=>document.getElementById(id);
+  window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
+  window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
+  window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicável-fictícia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita',valor_centavos:12500,titulo:'Pintura',descricao:'Pintura de ambiente interno'};
+  controleSessao.alterar(window.sessaoServicos);
+ },{cliente,prof,pedidoId});
+ await page.evaluate(()=>{
+  const abrir=window.open.bind(window);
+  window.open=(...args)=>{const popup=abrir(...args);if(popup)popup.print=()=>{popup.__printChamado=true;};return popup;};
+ });
+ await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
+ await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByRole('button',{name:'Ver contrato e aceites',exact:true}).click();
+ await page.getByText('O registro técnico não confirma, por si só, vigência jurídica.',{exact:false}).waitFor();
+ await page.getByText('Serviço: '+snapshot.escopo,{exact:true}).waitFor();
+ await page.getByText('Ler texto integral da minuta',{exact:true}).click();
+ await page.getByText(minuta,{exact:true}).waitFor();
+ await page.getByLabel(/Li o texto integral/).check();
+ await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).click();
+ await page.getByText('Aceite do cliente registrado em',{exact:false}).waitFor();
  assert.equal(aceites,2);assert.equal(respostas,2);
  assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),0);
  const popupPronto=page.waitForEvent('popup');
