@@ -249,7 +249,32 @@ test('criação de rascunho verifica a minuta, valida a soma e reutiliza a chave
  const criar=page.getByRole('button',{name:'Criar rascunho',exact:true});
  await criar.click();await page.getByText('O rascunho pode ter sido registrado; uma repetição com os mesmos dados reutiliza a chave idempotente.',{exact:true}).waitFor();
  assert.equal(chamadasCriacao,1);
- await criar.click();
+ // Recarrega depois da resposta incerta e recria o mesmo rascunho sem dados persistidos.
+ await page.reload();
+ await page.addScriptTag({content:await readFile(new URL('../sessao.js',import.meta.url),'utf8')});
+ await page.evaluate(({cliente,prof,pedidoId})=>{
+  window.sessaoServicos={usuario:cliente,token:'token-cliente-ficticio'};window.ocupado=false;
+  window.elemento=id=>document.getElementById(id);
+  window.texto=(tag,valor)=>{const n=document.createElement(tag);n.textContent=valor;return n;};
+  window.botaoAcao=(valor,fn)=>{const b=window.texto('button',valor);b.type='button';b.addEventListener('click',fn);return b;};
+  window.papelNaContratacao=(p,u)=>u===p.cliente_usuario_id?'cliente':u===p.profissional_usuario_id?'profissional':undefined;
+  window.enviar=(path,body,token)=>fetch('https://teste.invalid'+path,{method:'POST',headers:{apikey:'chave-publicavel-ficticia',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  window.exigirNovoLogin=()=>{throw new Error('Sessão expirada');};
+  window.pedido={id:pedidoId,cliente_usuario_id:cliente,profissional_usuario_id:prof,status:'aceita',valor_centavos:12500,titulo:'Pintura',descricao:'Pintura de ambiente interno'};
+  controleSessao.alterar(window.sessaoServicos);
+ },{cliente,prof,pedidoId});
+ await page.addScriptTag({content:await readFile(new URL('../contratos.js',import.meta.url),'utf8')});
+ await page.evaluate(()=>adicionarContratosPedido(elemento('card'),pedido));
+ await page.getByText('Preparar rascunho de contrato',{exact:true}).click();
+ await page.getByRole('button',{name:'Verificar minutas confiáveis',exact:true}).click();
+ await page.getByLabel('Minuta confiável').selectOption('ensaio-browser-v1');
+ await page.getByText(minuta,{exact:true}).waitFor();
+ await page.getByLabel('Mão de obra (centavos)').fill('9000');
+ await page.getByLabel('Materiais (centavos)').fill('3500');
+ await page.getByLabel('Início previsto').fill('2026-12-04');
+ await page.getByLabel('Fim previsto').fill('2026-12-05');
+ await page.getByLabel('Li a minuta integral e desejo criar somente um rascunho para revisão.').check();
+ await page.getByRole('button',{name:'Criar rascunho',exact:true}).click();
  await page.getByText('Versão 1 · mais recente',{exact:true}).waitFor();
  assert.equal(chamadasCriacao,2);
  assert.equal(await page.getByRole('button',{name:'Confirmar meu aceite',exact:true}).count(),1,'criar rascunho não implica aceite');
