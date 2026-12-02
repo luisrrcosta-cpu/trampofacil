@@ -8,7 +8,7 @@
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
-- Banco autorizado para trabalho: `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). Não alterar `main` nem produção.
+- Modelo comercial aprovado em 02/12: plataforma digital + central WhatsApp + atendimento empresarial; piloto em São João da Boa Vista e meta de R$ 10 mil/mês de receita própria, excluindo GMV e valores repassados. Plano em `docs/PLANEJAMENTO-COMERCIAL-FINANCEIRO-TRAMPOFACIL.md`; custos, preços e equilíbrio aguardam cotações/medição, sem gasto autorizado.\n- Banco autorizado para trabalho: `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). Não alterar `main` nem produção.
 
 ## Contexto histórico — estado recuperado em 27/11/2026
 
@@ -898,3 +898,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Limite explícito: a conferência prova somente consistência entre conteúdo e hashes informados no arquivo. Não autentica a origem, não confirma emissão pelo banco e não comprova os metadados de aceite como assinatura ou prova jurídica.
 - CI final do commit `0c48e550`: 325/325 testes gerais/interface passaram (workflow 46922907693); regressões financeiras `46922907626`, concorrência contratual `46922907540`, concorrência PostgreSQL `46922907625` e empacotamento da prévia `46922907606` também passaram.
 - Nenhuma migração ou escrita no Supabase; sem publicação da prévia, produção intocada e pagamentos reais bloqueados.
+
+
+## 02/12/2026 — modelo híbrido e plano financeiro de validação
+
+- Registrada a decisão de operar plataforma digital própria, central de atendimento pelo WhatsApp e atendimento empresarial, começando por São João da Boa Vista. Incluídos chamados urgentes, B2B, manutenção recorrente, comissão/assinatura opcional, disponibilidade e expansão condicionada a validação.
+- Fixada a primeira meta em R$ 10.000 mensais de receita própria da plataforma. GMV e valores devidos/repassados aos profissionais são medidos separadamente. Sem preço, comissão ou plano financeiro inventado: investimento, custos e ponto de equilíbrio têm fórmulas e campos a preencher com cotações e dados do piloto.
+- O documento define funil sem cadastro para triagem inicial, autenticação para ações privadas/contratuais/financeiras, métricas de conversão, tempo de resposta, qualidade, CAC e rentabilidade, além de fases de execução de baixo custo.
+- Nenhuma alteração de código, banco, dados ou configuração de pagamento nesta etapa documental. Pagamentos reais continuam bloqueados e despesas pagas exigem autorização.

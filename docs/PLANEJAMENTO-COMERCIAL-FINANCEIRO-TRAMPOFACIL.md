@@ -1,0 +1,117 @@
+# Plano comercial e financeiro — TrampoFácil
+
+Atualizado em 02/12/2026. Este documento registra a decisão estratégica do proprietário e organiza hipóteses de validação. Não aprova gastos, tarifas, comissões, minutas jurídicas nem lançamento de pagamentos.
+
+## Direção aprovada
+
+A TrampoFácil seguirá um **modelo híbrido** em São João da Boa Vista/SP: plataforma digital própria, central de atendimento pelo WhatsApp e atendimento a empresas. O aplicativo existente continua como núcleo de cadastro, catálogo, contratação autenticada, contratos, reclamações e pagamentos de teste; o plano não propõe reconstrução.
+
+A primeira meta comercial é **R$ 10.000 mensais de receita própria da plataforma**. Essa meta não é faturamento bruto dos serviços, lucro ou volume de valores sob processamento. Valores devidos e repassados aos profissionais serão contabilizados separadamente.
+
+## Proposta operacional
+
+1. **Entrada simples pelo WhatsApp.** Divulgar canal oficial da central quando definido. A conversa inicial pode coletar somente o necessário para triagem: serviço, bairro/cidade, urgência e meio de retorno. Mensagem pré-preenchida e atendimento manual são opções para testar procura antes de criar automações ou contratar ferramentas.
+2. **Solicitação inicial sem cadastro obrigatório.** A pessoa pode descrever a necessidade e receber orientação inicial sem criar conta. A autenticação continua obrigatória antes de gravar um pedido de contratação em nome de uma conta, acessar dados privados, trocar mensagens internas, aceitar orçamento/contrato, reclamar como parte ou iniciar pagamento.
+3. **Painel da central.** Prioridade proposta: fila privada por horário e urgência; estados de atendimento; profissional/empresa encaminhados; tempo de primeira resposta; resultado (convertido, sem oferta, desistência); notas estritamente operacionais; acesso por função e histórico de auditoria. Não mostrar dados de cliente ou profissional a perfis sem necessidade operacional.
+4. **Urgências locais.** Validar primeiro procura, cobertura e disponibilidade em eletricistas, encanadores, chaveiros e manutenção residencial. A central não promete atendimento emergencial, prazo de chegada ou disponibilidade até haver profissional confirmado e regras de segurança para cada categoria.
+5. **Atendimento empresarial.** Testar necessidades de imobiliárias, condomínios e comércios, com canal de atendimento, prioridades e relatórios acordados. Contratos, prazos de atendimento e responsabilidade operacional devem ser definidos antes de oferecer SLA ou garantia.
+6. **Manutenção recorrente.** Explorar contratos periódicos com empresas e condomínios após validar escopo, frequência, preço, cancelamento, execução e tratamento de falhas. A cobrança recorrente da plataforma deve ser distinta dos valores pagos ao profissional.
+7. **Monetização de profissionais.** Comparar, sem ativar cobrança, comissão por serviço concluído, assinatura opcional para ferramentas/visibilidade e combinação dos modelos. Cadastro e acesso básico ao mercado não ficam condicionados a assinatura até validação comercial e decisão expressa. Não fixar percentual, plano ou promessa de resultado neste documento.
+8. **Disponibilidade e resposta.** Permitir que o profissional declare disponibilidade e área atendida; registrar horários de encaminhamento, resposta, aceite/recusa e conclusão. Métricas serão usadas para qualidade e dimensionamento, com transparência e contestação; não haverá rastreamento contínuo de localização nem promessa automática de disponibilidade.
+9. **Indicadores.** Acompanhar receita própria, valores de serviços contratados, repasses, conversão por canal, tempo de resposta, disponibilidade, cancelamentos, reclamações, repetição, CAC e margem. Definições e fórmulas estão abaixo.
+10. **Expansão.** São João da Boa Vista é o piloto. Considerar outra cidade somente após validar oferta local, demanda, atendimento, cumprimento de prazos, contribuição positiva e suporte; manter isolamento de dados e parâmetros por cidade/área.
+11. **Validação antes de investimento.** Começar com fluxo manual, ferramentas existentes e teste pequeno de procura. Automatizar ou comprar serviço somente quando dados identificarem gargalo e houver autorização específica do proprietário.
+
+## Receita, faturamento e repasses
+
+Definições obrigatórias nos relatórios:
+
+- **Volume contratado (GMV):** valor total dos serviços contratados entre clientes e profissionais; não é receita da plataforma.
+- **Valores de terceiros:** quantias cobradas, recebidas ou a repassar aos profissionais; ficam em conta de controle separada e nunca compõem a meta de receita própria.
+- **Receita própria da plataforma:** somente comissão efetivamente devida à plataforma, assinatura opcional efetivamente cobrada, mensalidade/serviço empresarial contratado pela plataforma e outras taxas próprias aprovadas. Reembolsos, estornos e tributos devem ser apresentados separadamente conforme orientação contábil.
+- **Resultado operacional:** receita própria menos custos variáveis, custos fixos e tributos aplicáveis. R$ 10 mil mensais de receita própria não significam R$ 10 mil de lucro.
+
+Fórmula mensal:
+
+\`Receita própria = comissões da plataforma + assinaturas profissionais + mensalidades/serviços empresariais + outras taxas próprias aprovadas\`
+
+Para as comissões, usar somente valores reconhecidos como devidos à plataforma; não usar o valor total do orçamento. Para recorrência empresarial, excluir qualquer parcela que pertença ao profissional executor.
+
+## Indicadores e fórmulas
+
+| Indicador | Cálculo / definição |
+| --- | --- |
+| Receita própria mensal | Soma das fontes próprias, líquida de cancelamentos/estornos reconhecidos; GMV e repasses excluídos |
+| Conversão por canal | Contratações confirmadas originadas no canal ÷ solicitações qualificadas desse canal |
+| Tempo de primeira resposta | Mediana entre entrada da solicitação e primeira resposta humana/profissional; separar canal e urgência |
+| Disponibilidade atendível | Solicitações para as quais havia profissional que declarou disponibilidade ÷ solicitações qualificadas |
+| Taxa de conclusão | Serviços concluídos ÷ contratações confirmadas da mesma coorte |
+| Qualidade operacional | Cancelamentos, reclamações, reaberturas e avaliação pós-serviço, cada qual com denominador e período explícitos |
+| CAC | Gastos de aquisição atribuíveis + horas de venda/atendimento valorizadas ÷ novos clientes pagantes atribuídos |
+| Margem de contribuição | Receita própria menos custos variáveis atribuíveis |
+| Rentabilidade operacional | Margem de contribuição menos custos fixos e tributos aplicáveis |
+| Receita por cidade/canal/categoria | Receita própria atribuída; mostrar GMV e repasses em colunas separadas |
+
+Usar coortes e período comparável. Não apresentar média de resposta sem volume, nem avaliação sem quantidade de respostas. A ausência de resposta não deve ser registrada como avaliação positiva ou negativa.
+
+## Plano financeiro inicial — modelo a preencher com cotações reais
+
+Não há nesta decisão preços aprovados de assinatura, comissão, mensalidade empresarial, CAC ou custos de operação. Para não transformar hipóteses em fatos, os campos financeiros abaixo ficam pendentes de cotação, medição do piloto e validação contábil. Não contratar serviços pagos sem autorização.
+
+### Investimento inicial
+
+| Item | Como estimar | Valor aprovado |
+| --- | --- | --- |
+| Revisão jurídica de termos, contratos e operação | Orçamento de profissional; separar contrato da plataforma e contratos de serviço | Pendente |
+| Contabilidade e estrutura fiscal | Consulta ao contador sobre atividade, receitas, comissão, assinaturas e contratos B2B | Pendente |
+| Canal/linha e material da central | Usar recursos existentes primeiro; cotar linha/equipamento só se faltar capacidade | Pendente |
+| Adequações técnicas do piloto | Priorizar código existente; estimar apenas após validação e escopo fechado | Pendente |
+| Onboarding e checagem operacional de profissionais | Horas de equipe, materiais e procedimento por categoria | Pendente |
+| Validação comercial local | Orçamento limitado e previamente autorizado; medir custo por lead e conversão | Pendente |
+| Reserva de caixa operacional | Definir após levantar custos, sazonalidade, cancelamentos e exposição a disputas | Pendente |
+
+\`Investimento inicial total = soma dos desembolsos únicos aprovados + reserva inicial definida\`. Valor de trabalho próprio deve ser registrado em horas e custo de oportunidade, ainda que não haja desembolso imediato. Enquanto as cotações não forem obtidas, usar operação manual e recursos já disponíveis; nenhum gasto novo está autorizado por este plano.
+
+### Custos operacionais mensais
+
+Separar em custos fixos e variáveis, registrar valor, fornecedor, vencimento e autorização:
+
+- **Fixos a levantar:** contabilidade, telefonia/dados da central, hospedagem/domínio/e-mail se houver cobrança, suporte/operador, ferramentas, manutenção e segurança técnica.
+- **Variáveis a medir:** taxas do provedor por operação, chargebacks/estornos, custo de mensagens, atendimento por solicitação, aquisição por canal, verificações necessárias por categoria e custos associados a contratos empresariais.
+- **Tributos e obrigações:** validar com contador conforme natureza de cada receita; não estimar alíquota como decisão neste plano.
+- **Repasses profissionais:** controle financeiro separado; não são custo nem receita própria pelo simples trânsito de valores. Taxas suportadas pela plataforma entram como custo quando aplicável e definido.
+
+### Ponto de equilíbrio
+
+Definir:
+
+- \`CF\`: custos fixos mensais aprovados.
+- \`R\`: receita própria mensal da plataforma.
+- \`CV\`: custos variáveis atribuíveis à operação.
+- \`MC = R - CV\`: margem de contribuição.
+- \`MC% = MC / R\`: percentual de margem de contribuição, quando \`R > 0\`.
+
+\`Receita própria de equilíbrio = CF / MC%\`, se \`MC% > 0\`.
+
+Resultado operacional estimado: \`MC - CF - tributos aplicáveis\`. Se a margem de contribuição for zero ou negativa, aumentar GMV não resolve o ponto de equilíbrio; revisar preço, custos variáveis ou canal.
+
+A meta de R$ 10.000 será acompanhada em coluna própria. Antes de afirmar que é viável, preencher custos reais e testar combinações de volume, comissão aprovada, profissionais assinantes e contratos empresariais. A recuperação do investimento inicial só deve ser estimada quando houver resultado operacional positivo sustentado: \`prazo de retorno = investimento inicial / resultado operacional mensal positivo\`.
+
+## Priorização por validação
+
+1. **Piloto manual de baixo custo:** registrar pedidos por canal, categoria, bairro, urgência, disponibilidade, encaminhamento, resposta, conversão e motivo de não conversão. Respeitar aviso de privacidade e coletar só o mínimo necessário.
+2. **Ajustar gargalo observado:** construir primeiro a função que destrava conversão ou atendimento comprovados. Solicitação inicial sem conta pode começar por WhatsApp; uma API pública para armazenar leads exige desenho próprio de rate limit, retenção, exclusão, consentimento e proteção contra spam.
+3. **Painel central:** implementar após validar volume e estados de trabalho, com acesso por função, minimização e auditoria.
+4. **Modelo empresarial/recorrente:** validar disposição a pagar, capacidade de executar e responsabilidades antes de contratar SLAs ou automatizar cobranças.
+5. **Planos profissionais:** testar interesse e benefícios com adesão opcional; comparar com comissão em teste comercial sem cobranças reais.
+6. **Pagamentos:** permanecer em sandbox. Resolver a tentativa externa incerta sem repetir POST; só testar novamente após obter identificador/status do provedor e mantendo o bloqueio de produção.
+7. **Contratos:** manter minutas provisórias. Não ativar a regra de bloqueio de início nem carregar minuta como vigente antes de revisão profissional e definição da identificação da operadora.
+
+## Limites e próximos marcos
+
+- Não reconstruir ou interromper o aplicativo já desenvolvido.
+- Não alterar produção, apagar dados, expor chaves privilegiadas ou enfraquecer RLS.
+- Não ativar cobrança, repasse ou pagamento real; não criar cobranças de assinatura para testar.
+- Não comprar serviços pagos nem iniciar campanha paga sem autorização específica.
+- Próximo marco comercial: validar solicitações e resposta da central em São João da Boa Vista e registrar custos/conversão observados.
+- Próximo marco técnico: desenhar a entrada sem cadastro com autenticação somente na etapa de contratação, definir canal oficial da central e requisitos de privacidade/antispam antes de persistir solicitações anônimas.
