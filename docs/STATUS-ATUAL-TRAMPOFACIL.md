@@ -759,4 +759,4 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 ## 02/12/2026 — validação estrita dos horários da trilha contratual
 
 - A consulta valida agora timestamps de autoria e aceite como data/hora com segundos e fuso, além de conferir os dias civis do calendário. Rejeita valores apenas parseáveis mas fora do formato, datas inexistentes, autores terceiros e aceites malformados antes de exibir a versão.
-- Teste de navegador cobre autoria válida, conta autora não participante, data civil impossível e aceite sem horário/fuso. CI pendente após o commit. Não altera dados, snapshot, hash, permissões, produção ou pagamentos reais.
+- Testes locais: 12/12 casos de API, núcleo e início passaram; sintaxe JavaScript e `git diff --check` aprovados. A suíte geral/interface passou na CI (46835798106), junto com financeira (46835798181), concorrência de contratos (46835798260), concorrência PostgreSQL (46835798403) e prévia isolada (46835798277). Os testes de navegador confirmaram datas válidas e rejeitaram autor terceiro, data impossível e timestamp de aceite incompleto. Não altera dados, snapshot, hash, permissões, produção ou pagamentos reais.
