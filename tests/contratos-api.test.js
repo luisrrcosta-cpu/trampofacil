@@ -20,7 +20,7 @@ async function preparar(t){
  await db.query("insert into solicitacoes values($1,$2,$3,'proposta',10000,$4)",[id(1),id(2),id(3),horario]);
  await db.exec(await readFile(new URL('../supabase/migrations/20261202000911_20261202000752_contratos_eletronicos_api_homologacao.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261202001012_catalogo_minutas_contrato_homologacao.sql',import.meta.url),'utf8'));
- await db.exec(await readFile(new URL('../supabase/migrations/20261202180000_validar_sessao_retry_contrato.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261202154925_validar_sessao_retry_contrato.sql',import.meta.url),'utf8'));
  const minuta='Minuta integral de ensaio. Não representa contrato vigente.';
  await db.query('insert into private.minutas_rascunho_contrato(versao,texto_integral) values($1,$2)',['ensaio-v1',minuta]);
  const claims=(n,extra={})=>db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id(n),role:'authenticated',is_anonymous:false,session_id:id(n+20),exp:Math.floor(Date.now()/1000)+3600,...extra})]);
