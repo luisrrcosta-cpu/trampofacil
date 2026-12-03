@@ -1547,3 +1547,30 @@ test('triagem central local valida campos e mantém WhatsApp bloqueado', async (
  assert.deepEqual(externos,[]);
  assert.deepEqual(erros,[]);
 });
+
+
+test('central habilitada em simulação apresenta link e invalida edição', async(t)=>{
+ const arquivos=['triagem-central.html','triagem-central-ui.js','triagem-central.js','encaminhamento-central.js','config-central.js'];
+ const server=createServer(async(req,res)=>{
+ const arquivo=req.url.slice(1);
+ if(!arquivos.includes(arquivo)){res.writeHead(404).end();return;}
+ res.setHeader('Content-Type',arquivo.endsWith('.js')?'application/javascript':'text/html; charset=utf-8');
+ if(arquivo==='config-central.js'){res.end("export const centralWhatsApp=Object.freeze({numero:'5511999999999',habilitado:true});");return;}
+ res.end(await readFile(new URL('../'+arquivo,import.meta.url)));
+ }).listen(0,'127.0.0.1');
+ await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage();
+ const origem='http://127.0.0.1:'+server.address().port;
+ await page.route('**/*',route=>new URL(route.request().url()).origin===origem?route.continue():route.abort());
+ await page.goto(origem+'/triagem-central.html');
+ await page.selectOption('#categoria','encanador');await page.selectOption('#urgencia','urgente');await page.fill('#bairro','Centro');
+ await page.locator('button[type=submit]').click();
+ const link=page.locator('#link-whatsapp');
+ assert.equal(await link.isVisible(),true);
+ const url=new URL(await link.getAttribute('href'));
+ assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/5511999999999');
+ assert.match(url.searchParams.get('text'),/Centro/);
+ await page.fill('#bairro','Norte');
+ assert.equal(await link.isVisible(),false);assert.equal(await link.getAttribute('href'),null);
+});
