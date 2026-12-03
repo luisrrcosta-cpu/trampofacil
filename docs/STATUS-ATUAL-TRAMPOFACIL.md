@@ -1005,3 +1005,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - f74373b: testes de integridade e acesso negado.
 - CI: [{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success"},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success"}].
 - Próximo: operação privada que deriva operador de auth.uid(), verifica autorização ativa sob lock e chama transição atômica. Sem concessão pública ou implantação remota.
+
+
+## 03/12/2026 — transição autorizada
+- 7f989e2: função privada invoker deriva identidade de auth.uid(), exige operador ativo sob lock e chama transição atômica.
+- c0d6416: testes isolados de identidade, operador inativo e revogação.
+- CI: [{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success"}].
+- Próximo: consulta privada da fila, paginação e autorização. Nenhuma implantação remota; ainda falta camada de acesso autenticada à API.
