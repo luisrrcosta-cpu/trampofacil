@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+test('transição autorizada exige operador ativo e registra identidade autenticada',async t=>{
+ const db=new PGlite();t.after(()=>db.close());
+ await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;");
+ for(const nome of ['chamados','historico','transicao','operadores','transicao-autorizada']) await db.exec(await readFile(new URL('../supabase/homologacao/central-'+nome+'-candidato.sql',import.meta.url),'utf8'));
+ const id='11111111-1111-4111-8111-111111111111';
+ const {rows:[c]}=await db.query("insert into central_atendimento.chamados(categoria,urgencia,bairro) values ('eletricista','urgente','Centro') returning id");
+ const transitar=(a,b)=>db.query('select central_atendimento.transitar_autorizado($1,$2,$3)',[c.id,a,b]);
+ await assert.rejects(transitar('novo','aguardando_profissional'),/Acesso negado/);
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ await db.query('insert into auth.users values ($1)',[id]);
+ await assert.rejects(transitar('novo','aguardando_profissional'),/Acesso negado/);
+ await db.query('insert into central_atendimento.operadores(usuario_id) values ($1)',[id]);
+ await assert.rejects(transitar('novo','aguardando_profissional'),/Acesso negado/);
+ await db.query('update central_atendimento.operadores set ativo=true');
+ await transitar('novo','aguardando_profissional');
+ assert.equal((await db.query('select operador_id from central_atendimento.historico')).rows[0].operador_id,id);
+ await db.query('update central_atendimento.operadores set ativo=false');
+ await assert.rejects(transitar('aguardando_profissional','cancelado'),/Acesso negado/);
+ assert.equal((await db.query('select estado from central_atendimento.chamados')).rows[0].estado,'aguardando_profissional');
+});
