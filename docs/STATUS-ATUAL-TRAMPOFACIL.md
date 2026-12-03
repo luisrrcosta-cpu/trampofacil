@@ -968,3 +968,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Commit `e1fac35`: teste de navegador com configuração fictícia habilitada, destino wa.me validado, link invalidado após edição e tráfego externo bloqueado.
 - Quatro workflows concluídos com sucesso: geral 47094730091, financeiro 47094730041, contratos 47094730085 e PostgreSQL 47094730229.
 - Próximo: ajustar aviso dinâmico de disponibilidade e ativação restrita à origem de homologação, mantendo bloqueio padrão e testes de regressão. Sem publicação, mensagens reais ou alterações de banco.
+
+
+## 03/12/2026 — ativação condicionada à origem
+- `6aa443a` restringe a exibição do encaminhamento à origem HTTPS exata da prévia privada; não constitui controle de autenticação ou autorização de servidor. `f69f10f` atualiza aviso de disponibilidade.
+- `d372d1e` adiciona teste de origem exata, domínio semelhante, HTTP e domínio externo.
+- CI consultada: [{"name":"Concorrencia de contratos isolada","status":"in_progress","conclusion":null},{"name":"Concorrencia PostgreSQL isolada","status":"in_progress","conclusion":null},{"name":"Testes financeiros","status":"in_progress","conclusion":null},{"name":"Testes isolados do TrampoFacil","status":"in_progress","conclusion":null}].
+- Próximo: confirmar CI e pacote, verificar publicação privada e iniciar painel administrativo autenticado. Nenhuma publicação realizada nesta etapa; produção e pagamentos reais preservados.
