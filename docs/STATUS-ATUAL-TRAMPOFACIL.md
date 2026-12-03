@@ -940,3 +940,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Tela isolada e controlador local em `68cd50e` e `48a84c6`; testes estáticos em `e683cb4`, ainda sem confirmação de execução.
 - Contato comercial autorizado pelo proprietário configurado em `c181289`, com encaminhamento desativado. Módulo de geração de link condicionado à configuração criado em `80a6788`. Sem envio automático, publicação ou persistência.
 - Próximo: testes do link e navegador, revisão de privacidade e integração à interface. Produção, banco e pagamentos reais intocados.
+
+
+## 03/12/2026 — integração condicionada do botão WhatsApp
+
+- CI do núcleo `dacb661`: quatro workflows concluídos com sucesso. Testes de bloqueio do encaminhamento adicionados em `dbf6df0`.
+- Botão oculto sem href enquanto desativado; controlador limpa link ao editar campos e gera destino somente após validação (`387123e`).
+- Estado CI dessa integração: Testes financeiros: in_progress; Preparar previa isolada TrampoFacil: in_progress; Testes isolados do TrampoFacil: in_progress; Concorrencia PostgreSQL isolada: in_progress; Concorrencia de contratos isolada: in_progress.
+- Próximo: testar comportamento no navegador e caminho habilitado, revisar aviso de transferência ao WhatsApp e empacotamento antes de ativar. Sem publicação, envio, banco ou pagamentos reais.
