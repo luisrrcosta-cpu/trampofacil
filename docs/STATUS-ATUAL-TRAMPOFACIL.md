@@ -1,6 +1,6 @@
 # Estado atual recuperável — TrampoFácil
 
-## Situação atual — 02/12/2026
+## Situação atual — 03/12/2026
 
 - Branch `codex/v16-seguranca-integracoes`, último commit de código/teste: `0c48e550`.
 - API de contratos autenticada para criar rascunho, consultar versões/aceites e registrar aceite. Criação e aceite usam chaves idempotentes estáveis após recarga. A interface confere autoria, horários, paginação e encadeamento das revisões; inclui cópia para impressão/PDF, sem afirmar assinatura jurídica.
@@ -8,7 +8,8 @@
 - O catálogo privado de minutas segue vazio. Não há minuta jurídica aprovada, nem foram inseridos contratos ou aceites de teste na homologação. A regra que condiciona início do serviço aos aceites continua como candidata não aplicada.
 - Bloqueios para ativar contratos em uso: revisar e aprovar a minuta com advogado brasileiro e confirmar a identidade da operadora. Não inferir identidade civil nem coletar CPF/endereço adicional antes de definir necessidade, finalidade e retenção.
 - Produção e dados de produção permanecem intocados. Pagamentos e repasses reais continuam bloqueados; decisões financeiras pendentes estão em `docs/PENDENCIAS-FINANCEIRAS-LANCAMENTO.md`.
-- Modelo comercial aprovado em 02/12: plataforma digital + central WhatsApp + atendimento empresarial; piloto em São João da Boa Vista e meta de R$ 10 mil/mês de receita própria, excluindo GMV e valores repassados. Plano em `docs/PLANEJAMENTO-COMERCIAL-FINANCEIRO-TRAMPOFACIL.md`; custos, preços e equilíbrio aguardam cotações/medição, sem gasto autorizado.\n- Banco autorizado para trabalho: `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). Não alterar `main` nem produção.
+- Modelo comercial aprovado em 02/12: plataforma digital + central WhatsApp + atendimento empresarial; piloto em São João da Boa Vista e meta de R$ 10 mil/mês de receita própria, excluindo GMV e valores repassados. Plano em `docs/PLANEJAMENTO-COMERCIAL-FINANCEIRO-TRAMPOFACIL.md`; custos, preços e equilíbrio aguardam cotações/medição, sem gasto autorizado.\n- Decisão comercial registrada em `docs/PLANEJAMENTO-COMERCIAL-FINANCEIRO-TRAMPOFACIL.md`: modelo híbrido plataforma + WhatsApp + B2B, piloto em São João da Boa Vista e meta de R$ 10 mil/mês de receita própria, separada de GMV e repasses; preços/custos ainda dependem de validação e cotações.
+- Banco autorizado para trabalho: `TrampoFacil-Homologacao` (`asdszqtpydiowgerxwee`). Não alterar `main` nem produção.
 
 ## Contexto histórico — estado recuperado em 27/11/2026
 
@@ -906,3 +907,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Fixada a primeira meta em R$ 10.000 mensais de receita própria da plataforma. GMV e valores devidos/repassados aos profissionais são medidos separadamente. Sem preço, comissão ou plano financeiro inventado: investimento, custos e ponto de equilíbrio têm fórmulas e campos a preencher com cotações e dados do piloto.
 - O documento define funil sem cadastro para triagem inicial, autenticação para ações privadas/contratuais/financeiras, métricas de conversão, tempo de resposta, qualidade, CAC e rentabilidade, além de fases de execução de baixo custo.
 - Nenhuma alteração de código, banco, dados ou configuração de pagamento nesta etapa documental. Pagamentos reais continuam bloqueados e despesas pagas exigem autorização.
+
+
+## 03/12/2026 — formalização do modelo híbrido e da meta comercial
+
+- Direção do proprietário registrada: plataforma digital própria + central WhatsApp + atendimento empresarial; foco inicial em urgências residenciais e manutenção; planos profissionais opcionais; controle de disponibilidade/resposta e atendimento B2B recorrente.
+- Meta fixada em R$ 10.000 mensais de receita própria da plataforma, sem somar GMV ou valores devidos/repassados aos profissionais. O plano inclui custos iniciais e operacionais, fórmula do ponto de equilíbrio, indicadores e condições de expansão.
+- Não inventei cotações ou tarifas: valores de investimento e custos aguardam medição do piloto, orçamentos e orientação contábil. Não há contratação ou despesa autorizada.
+- O fluxo sem cadastro fica restrito à triagem inicial; autenticação segue obrigatória para pedidos privados, contratação, aceites, reclamações de parte e pagamentos. A central de WhatsApp depende da definição/publicação do número oficial antes de ser ligada à interface.
+- CI do commit financeiro/documental anterior `4e905aa1`: 325/325 testes gerais (workflow 46999544613); financeira (46999544402), concorrência contratual (46999544573) e concorrência PostgreSQL (46999544444) passaram.
+- Nenhuma alteração de código ou banco nesta etapa de planejamento; produção e pagamentos reais intocados. Próxima implementação comercial deve ser escolhida com métricas do piloto e guardas de privacidade/antispam.

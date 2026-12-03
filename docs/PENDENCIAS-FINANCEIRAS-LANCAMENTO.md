@@ -1,6 +1,6 @@
 # Pendências financeiras para lançamento
 
-Atualização: 27/11/2026. Registro solicitado pelo proprietário; nenhuma regra abaixo está ativada como cobrança, custódia ou repasse real.
+Atualização: 03/12/2026. Registro solicitado pelo proprietário; nenhuma regra abaixo está ativada como cobrança, custódia ou repasse real.
 
 | Tema | Decisão e implementação pendentes |
 | --- | --- |

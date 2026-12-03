@@ -1,6 +1,6 @@
 # Plano comercial e financeiro — TrampoFácil
 
-Atualizado em 02/12/2026. Este documento registra a decisão estratégica do proprietário e organiza hipóteses de validação. Não aprova gastos, tarifas, comissões, minutas jurídicas nem lançamento de pagamentos.
+Atualizado em 03/12/2026. Este documento registra a decisão estratégica do proprietário e organiza hipóteses de validação. Não aprova gastos, tarifas, comissões, minutas jurídicas nem lançamento de pagamentos.
 
 ## Direção aprovada
 
