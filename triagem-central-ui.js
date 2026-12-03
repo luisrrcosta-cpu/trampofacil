@@ -1,5 +1,7 @@
 import { prepararTriagem } from './triagem-central.js';
 import { linkCentral } from './encaminhamento-central.js';
+import { centralWhatsApp } from './config-central.js';
+if (centralWhatsApp.habilitado) document.getElementById('aviso-whatsapp').textContent = 'Confira a triagem para continuar pelo WhatsApp.';
 const link = document.getElementById('link-whatsapp');
 function limparLink(){ link.hidden = true; link.removeAttribute('href'); }
 const form = document.getElementById('triagem');
