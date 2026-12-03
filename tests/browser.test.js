@@ -1512,3 +1512,38 @@ test('catálogo encerra paginação no limite mesmo quando a última página est
   assert.deepEqual(paginas,[0,10000],'nenhuma chamada acima do limite');
 });
 
+
+
+test('triagem central local valida campos e mantém WhatsApp bloqueado', async (t) => {
+ const arquivos = ['triagem-central.html','triagem-central-ui.js','triagem-central.js','encaminhamento-central.js','config-central.js'];
+ const server = createServer(async (req,res)=>{
+   const arquivo=req.url.slice(1);
+   if(!arquivos.includes(arquivo)){res.writeHead(404).end();return;}
+   res.setHeader('Content-Type',arquivo.endsWith('.js')?'application/javascript':'text/html; charset=utf-8');
+   res.end(await readFile(new URL('../'+arquivo,import.meta.url)));
+ }).listen(0,'127.0.0.1');
+ await once(server,'listening');
+ t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ const origem='http://127.0.0.1:'+server.address().port;
+ const externos=[], erros=[];
+ page.on('pageerror',e=>erros.push(e.message));
+ await page.route('**/*',route=>{
+   if(new URL(route.request().url()).origin===origem)return route.continue();
+   externos.push(route.request().url());return route.abort();
+ });
+ await page.goto(origem+'/triagem-central.html');
+ await page.selectOption('#categoria','eletricista');
+ await page.selectOption('#urgencia','urgente');
+ await page.fill('#bairro','Centro');
+ await page.locator('button[type=submit]').click();
+ assert.match(await page.locator('#resultado').textContent(),/Centro/);
+ assert.equal(await page.locator('#link-whatsapp').isVisible(),false);
+ assert.equal(await page.locator('#link-whatsapp').getAttribute('href'),null);
+ await page.fill('#bairro','Norte');
+ assert.equal(await page.locator('#resultado').textContent(),'');
+ assert.deepEqual(externos,[]);
+ assert.deepEqual(erros,[]);
+});
