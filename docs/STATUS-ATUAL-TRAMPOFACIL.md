@@ -926,3 +926,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Próximo passo técnico é executar somente GET pelo adaptador sandbox existente e comparar CHEC_id, referência e valor. Neste ambiente não há mecanismo de invocação autenticada suportado para essa consulta ao provedor; não inserir token em chat ou usar bypass. Link de pagamento não aberto; nenhum POST repetido, pagamento ou repasse realizado.
 - O estado da tentativa continua incerto e bloqueado contra reenvio. O retorno do suporte e a limitação operacional foram registrados em `docs/RASCUNHO-SUPORTE-PAGBANK-CHECKOUT-INCERTO.md`. Não houve mudança em produção ou em dados Supabase.
 - A implementação dos contratos segue concluída no commit `0c48e550`, com minuta ainda provisória e catálogo vazio até revisão profissional e confirmação da operadora. Segurança, pagamento real e repasse real continuam bloqueados.
+
+
+## 03/12/2026 — núcleo inicial da central de triagem
+
+- Componente isolado `triagem-central.js` no commit `69e0183`, com quatro categorias prioritárias, urgência e bairro; sem persistência ou rede. Cidade piloto fixa. Não confirma contratação ou disponibilidade.
+- Quatro testes adicionados em `dacb661`. CI financeira e concorrência contratual aprovadas; CI geral e concorrência PostgreSQL ainda em execução na última consulta.
+- Próximo: confirmar CI, integrar interface com aviso de privacidade e manter encaminhamento WhatsApp desativado até definição do número oficial. Sem alterações no banco, produção ou pagamentos.
