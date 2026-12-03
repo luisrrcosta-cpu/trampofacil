@@ -917,3 +917,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - O fluxo sem cadastro fica restrito à triagem inicial; autenticação segue obrigatória para pedidos privados, contratação, aceites, reclamações de parte e pagamentos. A central de WhatsApp depende da definição/publicação do número oficial antes de ser ligada à interface.
 - CI do commit financeiro/documental anterior `4e905aa1`: 325/325 testes gerais (workflow 46999544613); financeira (46999544402), concorrência contratual (46999544573) e concorrência PostgreSQL (46999544444) passaram.
 - Nenhuma alteração de código ou banco nesta etapa de planejamento; produção e pagamentos reais intocados. Próxima implementação comercial deve ser escolhida com métricas do piloto e guardas de privacidade/antispam.
+
+
+## 03/12/2026 — resposta PagBank localizada; checkout segue sem confirmação técnica
+
+- Resposta do suporte de Integrações encontrada em Spam: recebida em 30/11/2026 às 15:44 UTC; autenticação SPF, DKIM e DMARC aprovada. O suporte informa checkout criado com CHEC_id `CHEC_22C0015D-4CCD-4BAF-8A94-02B80D26861` para a tentativa já registrada.
+- A informação do atendente não substitui a consulta atual do endpoint sandbox. Referência esperada: `tf-sandbox-89934739-87f9-4c53-b8ca-8b757dd81f53`; item de R$ 1,00. Não está confirmado pagamento, status atual ou correspondência integral dos campos.
+- Próximo passo técnico é executar somente GET pelo adaptador sandbox existente e comparar CHEC_id, referência e valor. Neste ambiente não há mecanismo de invocação autenticada suportado para essa consulta ao provedor; não inserir token em chat ou usar bypass. Link de pagamento não aberto; nenhum POST repetido, pagamento ou repasse realizado.
+- O estado da tentativa continua incerto e bloqueado contra reenvio. O retorno do suporte e a limitação operacional foram registrados em `docs/RASCUNHO-SUPORTE-PAGBANK-CHECKOUT-INCERTO.md`. Não houve mudança em produção ou em dados Supabase.
+- A implementação dos contratos segue concluída no commit `0c48e550`, com minuta ainda provisória e catálogo vazio até revisão profissional e confirmação da operadora. Segurança, pagamento real e repasse real continuam bloqueados.
