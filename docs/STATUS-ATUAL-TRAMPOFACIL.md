@@ -1012,3 +1012,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - c0d6416: testes isolados de identidade, operador inativo e revogação.
 - CI: [{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success"}].
 - Próximo: consulta privada da fila, paginação e autorização. Nenhuma implantação remota; ainda falta camada de acesso autenticada à API.
+
+
+## 03/12/2026 — consulta da fila central
+- 057067e: consulta privada com operador ativo, prioridade urgente, ordenação estável e paginação limitada.
+- bc6b947: testes isolados de prioridade, paginação, exclusão de concluídos e autorização.
+- CI: [{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success"},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success"}].
+- Próximo: interface isolada sem dados reais até integração autorizada. Nenhum SQL aplicado remotamente.
