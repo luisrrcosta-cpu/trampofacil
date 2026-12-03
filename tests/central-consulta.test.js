@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+test('fila central exige operador ativo e prioriza urgência com paginação',async t=>{
+ const db=new PGlite();t.after(()=>db.close());
+ await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;");
+ for(const nome of ['chamados','operadores','consulta']) await db.exec(await readFile(new URL('../supabase/homologacao/central-'+nome+'-candidato.sql',import.meta.url),'utf8'));
+ const id='11111111-1111-4111-8111-111111111111';
+ const fila=(limite=20,offset=0)=>db.query('select * from central_atendimento.consultar_fila($1,$2)',[limite,offset]);
+ await assert.rejects(fila(),/Acesso negado/);
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ await db.query('insert into auth.users values ($1)',[id]);
+ await db.query('insert into central_atendimento.operadores(usuario_id) values ($1)',[id]);
+ await assert.rejects(fila(),/Acesso negado/);
+ await db.exec("update central_atendimento.operadores set ativo=true; insert into central_atendimento.chamados(categoria,urgencia,bairro,estado,criado_em) values ('eletricista','programado','Centro','novo','2026-12-01'),('encanador','urgente','Centro','novo','2026-12-02'),('chaveiro','urgente','Centro','aguardando_profissional','2026-12-01'),('eletricista','urgente','Centro','concluido','2026-11-30');");
+ assert.deepEqual((await fila()).rows.map(x=>x.categoria),['chaveiro','encanador','eletricista']);
+ assert.equal((await fila(1,1)).rows[0].categoria,'encanador');
+ for(const args of [[0,0],[101,0],[20,-1],[20,10001],[null,0]]) await assert.rejects(fila(...args),/Paginação inválida/);
+ await db.exec('update central_atendimento.operadores set ativo=false');
+ await assert.rejects(fila(),/Acesso negado/);
+});
