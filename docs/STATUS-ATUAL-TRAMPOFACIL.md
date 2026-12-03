@@ -955,3 +955,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Aviso de transferência voluntária ao WhatsApp em `10a3ffe`. Geração de link isolada para testar configuração habilitada sem ativar contato em `6da11dc`; testes de destino e codificação em `43079d2`.
 - CI de `43079d2` na consulta: Concorrencia PostgreSQL isolada: in_progress; Testes isolados do TrampoFacil: in_progress; Concorrencia de contratos isolada: in_progress; Testes financeiros: success.
 - Próximo: validar testes no navegador, revisar empacotamento e ativar somente na homologação. Nenhum envio, publicação, alteração de banco ou pagamento real.
+
+
+## 03/12/2026 — navegador e pacote da central
+- Quatro workflows de `43079d2` e de `541dac0` concluídos com sucesso. Teste Chromium da triagem incluído em `541dac0`.
+- Cinco arquivos da central adicionados à lista de empacotamento em `6aa9ed5`; gatilho do workflow corrigido em `875cc56`.
+- CI do pacote na consulta: [{"name":"Concorrencia de contratos isolada","status":"in_progress","conclusion":null},{"name":"Testes isolados do TrampoFacil","status":"in_progress","conclusion":null},{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Preparar previa isolada TrampoFacil","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"}].
+- Próximo: confirmar pacote e testar cenário habilitado em navegador simulado antes de liberar na homologação. Configuração real da central permanece desativada; nenhuma publicação ou envio.
