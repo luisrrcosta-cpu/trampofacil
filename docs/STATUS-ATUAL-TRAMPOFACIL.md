@@ -1019,3 +1019,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - bc6b947: testes isolados de prioridade, paginação, exclusão de concluídos e autorização.
 - CI: [{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success"},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success"}].
 - Próximo: interface isolada sem dados reais até integração autorizada. Nenhum SQL aplicado remotamente.
+
+
+## 03/12/2026 — interface da central
+- 6117d5a, 46f94d8, 9a19d16: HTML e CSS responsivos, sem conexão remota.
+- 3bc027e, b18dfcf: indicadores da página carregada e testes; quatro rotinas CI aprovadas.
+- cf757fd, c51da91: indicadores visuais e renderização com textContent e limpeza de dados.
+- Teste de renderização adicionado em tests/painel-central-render.test.js; CI ainda não confirmada. Próximo: teste Chromium e integração autenticada. Nenhuma publicação ou implantação SQL.
