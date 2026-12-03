@@ -982,3 +982,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - `cbcd63a` ordena chamados em espera por urgência e antiguidade sem mutar a lista; `f41e4aa` testa ordenação.
 - Modelo independente da fila de aprovação de profissionais. Não representa autorização de servidor, persistência, contrato ou pagamento.
 - Próximo: confirmar CI, definir esquema e autorização administrativa em migração candidata, testar isoladamente antes de aplicar na homologação. Nenhuma alteração de banco ou publicação nesta etapa.
+
+
+## 03/12/2026 — esquema privado candidato da central
+- `855a0f9`: SQL candidato em supabase/homologacao/central-chamados-candidato.sql, esquema privado, RLS e revogação de acesso público, sem políticas permissivas.
+- `79711aa`: testes PGlite de acesso negado, categoria inválida e estado inicial.
+- CI consultada: [{"name":"Testes isolados do TrampoFacil","status":"in_progress","conclusion":null},{"name":"Testes financeiros","status":"in_progress","conclusion":null},{"name":"Concorrencia de contratos isolada","status":"in_progress","conclusion":null},{"name":"Concorrencia PostgreSQL isolada","status":"in_progress","conclusion":null}].
+- Próximo: confirmar CI, revisar autorização administrativa existente e projetar histórico e transições atômicas. Não aplicar SQL antes da revisão. Nenhuma alteração no Supabase hospedado.
