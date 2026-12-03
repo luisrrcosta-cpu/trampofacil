@@ -962,3 +962,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Cinco arquivos da central adicionados à lista de empacotamento em `6aa9ed5`; gatilho do workflow corrigido em `875cc56`.
 - CI do pacote na consulta: [{"name":"Concorrencia de contratos isolada","status":"in_progress","conclusion":null},{"name":"Testes isolados do TrampoFacil","status":"in_progress","conclusion":null},{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Preparar previa isolada TrampoFacil","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"}].
 - Próximo: confirmar pacote e testar cenário habilitado em navegador simulado antes de liberar na homologação. Configuração real da central permanece desativada; nenhuma publicação ou envio.
+
+
+## 03/12/2026 — simulação habilitada aprovada
+- Commit `e1fac35`: teste de navegador com configuração fictícia habilitada, destino wa.me validado, link invalidado após edição e tráfego externo bloqueado.
+- Quatro workflows concluídos com sucesso: geral 47094730091, financeiro 47094730041, contratos 47094730085 e PostgreSQL 47094730229.
+- Próximo: ajustar aviso dinâmico de disponibilidade e ativação restrita à origem de homologação, mantendo bloqueio padrão e testes de regressão. Sem publicação, mensagens reais ou alterações de banco.
