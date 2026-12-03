@@ -948,3 +948,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Botão oculto sem href enquanto desativado; controlador limpa link ao editar campos e gera destino somente após validação (`387123e`).
 - Estado CI dessa integração: Testes financeiros: in_progress; Preparar previa isolada TrampoFacil: in_progress; Testes isolados do TrampoFacil: in_progress; Concorrencia PostgreSQL isolada: in_progress; Concorrencia de contratos isolada: in_progress.
 - Próximo: testar comportamento no navegador e caminho habilitado, revisar aviso de transferência ao WhatsApp e empacotamento antes de ativar. Sem publicação, envio, banco ou pagamentos reais.
+
+
+## 03/12/2026 — privacidade e testes do encaminhamento
+
+- Aviso de transferência voluntária ao WhatsApp em `10a3ffe`. Geração de link isolada para testar configuração habilitada sem ativar contato em `6da11dc`; testes de destino e codificação em `43079d2`.
+- CI de `43079d2` na consulta: Concorrencia PostgreSQL isolada: in_progress; Testes isolados do TrampoFacil: in_progress; Concorrencia de contratos isolada: in_progress; Testes financeiros: success.
+- Próximo: validar testes no navegador, revisar empacotamento e ativar somente na homologação. Nenhum envio, publicação, alteração de banco ou pagamento real.
