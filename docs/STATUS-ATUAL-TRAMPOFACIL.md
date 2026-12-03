@@ -998,3 +998,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - 8220e71: testes de rollback, divergência e acesso negado.
 - CI: [{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success","id":47098208880},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success","id":47098208919},{"name":"Testes financeiros","status":"completed","conclusion":"success","id":47098208898},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success","id":47098209304}].
 - Próximo: revisar autorização administrativa e derivar operador de identidade autenticada; não expor função com operador fornecido pelo cliente. Nenhum SQL aplicado ao banco hospedado.
+
+
+## 03/12/2026 — operadores da central
+- a53ef98: cadastro privado de operadores, inativos por padrão, vinculado a auth.users, independente dos revisores de perfis.
+- f74373b: testes de integridade e acesso negado.
+- CI: [{"name":"Testes financeiros","status":"completed","conclusion":"success"},{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success"},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success"},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success"}].
+- Próximo: operação privada que deriva operador de auth.uid(), verifica autorização ativa sob lock e chama transição atômica. Sem concessão pública ou implantação remota.
