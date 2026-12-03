@@ -19,3 +19,15 @@ test('link habilitado codifica mensagem e mantém destino fixo',()=>{
  assert.equal(gerarLinkCentral({}, {...config,numero:'https://example.com'}),null);
  assert.throws(()=>gerarLinkCentral({categoria:'inválida'},config));
 });
+
+test('configuração habilita somente a origem privada exata',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'location');
+ try {
+ const origens=['https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site','https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site.example.com','http://trampofacil-homologacao-luis.artfulazure32.chatgpt.site','https://example.com'];
+ for(const [i,origin] of origens.entries()){
+ Object.defineProperty(globalThis,'location',{configurable:true,value:{origin}});
+ const {centralWhatsApp:config}=await import('../config-central.js?origem='+i);
+ assert.equal(config.habilitado,i===0);
+ }
+ } finally {if(original)Object.defineProperty(globalThis,'location',original);else delete globalThis.location;}
+});
