@@ -12,3 +12,8 @@ export function podeTransitarCentral(atual, destino) {
  return Object.hasOwn(transicoes, atual) && transicoes[atual].includes(destino);
 }
 // Conclusão da triagem não confirma contrato, pagamento ou repasse.
+
+// Ordenação de uma fila já autorizada pelo servidor; não modifica os registros.
+export function ordenarFilaCentral(chamados) {
+ return chamados.filter(c=>['novo','aguardando_profissional'].includes(c.estado)).sort((a,b)=>Number(b.urgencia==='urgente')-Number(a.urgencia==='urgente') || Date.parse(a.criado_em)-Date.parse(b.criado_em));
+}
