@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>TrampoFácil — Triagem inicial</title></head>
+<body><main><h1>Como podemos ajudar?</h1><p>Prévia de triagem em São João da Boa Vista. Não envia solicitações nem confirma atendimento. Em situação de risco imediato, procure os serviços públicos de emergência.</p>
+<form id="triagem"><label>Serviço <select id="categoria" required><option value="">Selecione</option><option value="eletricista">Eletricista</option><option value="encanador">Encanador</option><option value="chaveiro">Chaveiro</option><option value="manutencao-residencial">Manutenção residencial</option></select></label>
+<p><label>Urgência <select id="urgencia" required><option value="programado">Programado</option><option value="urgente">Urgente</option></select></label></p>
+<p><label>Bairro <input id="bairro" required minlength="2" maxlength="80" autocomplete="off"></label></p>
+<p>Informe apenas o bairro, sem endereço completo, telefone ou outros dados pessoais. A informação fica nesta página até fechá-la ou recarregá-la.</p><button type="submit">Conferir triagem</button></form><p id="resultado" role="status"></p><p>Encaminhamento pelo WhatsApp ainda indisponível.</p></main><script type="module" src="./triagem-central-ui.js"></script></body></html>
