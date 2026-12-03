@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Central de atendimento | TrampoFácil</title>
+</head>
+<body>
+<header><h1>Central de atendimento TrampoFácil</h1><p>Área administrativa — interface em desenvolvimento</p></header>
+<main>
+<section aria-labelledby="fila-titulo">
+<h2 id="fila-titulo">Fila de chamados</h2>
+<p role="status" id="status-central">Consulta indisponível até a integração segura da autenticação.</p>
+<table hidden id="fila-central">
+<caption>Chamados aguardando atendimento, urgentes primeiro</caption>
+<thead><tr><th scope="col">Prioridade</th><th scope="col">Categoria</th><th scope="col">Bairro</th><th scope="col">Situação</th><th scope="col">Recebido em</th></tr></thead>
+<tbody id="chamados-central"></tbody>
+</table>
+<nav aria-label="Paginação da fila" hidden id="paginacao-central"><button type="button" disabled>Anterior</button><button type="button" disabled>Próxima</button></nav>
+</section>
+</main>
+</body>
+</html>
