@@ -933,3 +933,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Componente isolado `triagem-central.js` no commit `69e0183`, com quatro categorias prioritárias, urgência e bairro; sem persistência ou rede. Cidade piloto fixa. Não confirma contratação ou disponibilidade.
 - Quatro testes adicionados em `dacb661`. CI financeira e concorrência contratual aprovadas; CI geral e concorrência PostgreSQL ainda em execução na última consulta.
 - Próximo: confirmar CI, integrar interface com aviso de privacidade e manter encaminhamento WhatsApp desativado até definição do número oficial. Sem alterações no banco, produção ou pagamentos.
+
+
+## 03/12/2026 — prévia da central e configuração de contato
+
+- Tela isolada e controlador local em `68cd50e` e `48a84c6`; testes estáticos em `e683cb4`, ainda sem confirmação de execução.
+- Contato comercial autorizado pelo proprietário configurado em `c181289`, com encaminhamento desativado. Módulo de geração de link condicionado à configuração criado em `80a6788`. Sem envio automático, publicação ou persistência.
+- Próximo: testes do link e navegador, revisão de privacidade e integração à interface. Produção, banco e pagamentos reais intocados.
