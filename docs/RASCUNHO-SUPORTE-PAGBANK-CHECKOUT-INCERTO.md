@@ -1,3 +1,12 @@
+
+
+## Atualização — 03/12/2026: resposta de Integrações recebida
+
+- Foi localizada em Spam uma resposta do suporte de Integrações PagBank, recebida em 30/11/2026 às 15:44 UTC. Os cabeçalhos de autenticação do e-mail indicam SPF, DKIM e DMARC aprovados.
+- O suporte informou que criou um checkout para a tentativa e forneceu o identificador `CHEC_22C0015D-4CCD-4BAF-8A94-02B80D26861`. Isso confirma a existência do identificador informado pelo suporte, mas ainda não comprova estado atual, valor/referência retornados pela API nem pagamento.
+- O link de pagamento recebido não foi aberto. Nenhuma tentativa nova foi criada e nenhum pagamento ou repasse foi realizado.
+- Próxima verificação segura: consulta GET somente leitura ao endpoint sandbox por CHEC_id, comparando referência `tf-sandbox-89934739-87f9-4c53-b8ca-8b757dd81f53`, item de 100 centavos e demais invariantes. O ambiente disponível não oferece uma execução autenticada suportada do adaptador contra o provedor; não usar token por chat nem contornar autenticação. O estado permanece incerto até essa consulta.
+- O texto abaixo é o rascunho originalmente preparado em 24/11. A resposta recebida agora substitui a pendência de encaminhamento, mas não resolve a validação técnica do checkout.
 # Rascunho para suporte PagBank — checkout de sandbox sem resposta confirmada
 Preparado em 24/11/2026. Não enviado. Não incluir senha, token, CPF, CNPJ, cartão ou código de acesso.
 
