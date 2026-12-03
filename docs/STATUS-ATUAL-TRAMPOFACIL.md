@@ -975,3 +975,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - `d372d1e` adiciona teste de origem exata, domínio semelhante, HTTP e domínio externo.
 - CI consultada: [{"name":"Concorrencia de contratos isolada","status":"in_progress","conclusion":null},{"name":"Concorrencia PostgreSQL isolada","status":"in_progress","conclusion":null},{"name":"Testes financeiros","status":"in_progress","conclusion":null},{"name":"Testes isolados do TrampoFacil","status":"in_progress","conclusion":null}].
 - Próximo: confirmar CI e pacote, verificar publicação privada e iniciar painel administrativo autenticado. Nenhuma publicação realizada nesta etapa; produção e pagamentos reais preservados.
+
+
+## 03/12/2026 — domínio da fila da central
+- `95ae2d6` define seis estados e transições; `0437e06` testa fluxo normal, bloqueio de saltos e estados terminais.
+- `cbcd63a` ordena chamados em espera por urgência e antiguidade sem mutar a lista; `f41e4aa` testa ordenação.
+- Modelo independente da fila de aprovação de profissionais. Não representa autorização de servidor, persistência, contrato ou pagamento.
+- Próximo: confirmar CI, definir esquema e autorização administrativa em migração candidata, testar isoladamente antes de aplicar na homologação. Nenhuma alteração de banco ou publicação nesta etapa.
