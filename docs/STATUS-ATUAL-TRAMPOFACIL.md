@@ -989,3 +989,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - `79711aa`: testes PGlite de acesso negado, categoria inválida e estado inicial.
 - CI consultada: [{"name":"Testes isolados do TrampoFacil","status":"in_progress","conclusion":null},{"name":"Testes financeiros","status":"in_progress","conclusion":null},{"name":"Concorrencia de contratos isolada","status":"in_progress","conclusion":null},{"name":"Concorrencia PostgreSQL isolada","status":"in_progress","conclusion":null}].
 - Próximo: confirmar CI, revisar autorização administrativa existente e projetar histórico e transições atômicas. Não aplicar SQL antes da revisão. Nenhuma alteração no Supabase hospedado.
+
+
+## 03/12/2026 — histórico e transição da central
+- af2d5bd: histórico privado com RLS, integridade referencial e restrição de transições.
+- 602780d: testes isolados do histórico.
+- 43aa732: função privada security invoker para alteração atômica com estado esperado e histórico.
+- 8220e71: testes de rollback, divergência e acesso negado.
+- CI: [{"name":"Concorrencia PostgreSQL isolada","status":"completed","conclusion":"success","id":47098208880},{"name":"Concorrencia de contratos isolada","status":"completed","conclusion":"success","id":47098208919},{"name":"Testes financeiros","status":"completed","conclusion":"success","id":47098208898},{"name":"Testes isolados do TrampoFacil","status":"completed","conclusion":"success","id":47098209304}].
+- Próximo: revisar autorização administrativa e derivar operador de identidade autenticada; não expor função com operador fornecido pelo cliente. Nenhum SQL aplicado ao banco hospedado.
