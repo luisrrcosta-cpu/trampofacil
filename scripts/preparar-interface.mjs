@@ -10,7 +10,7 @@ const scripts=[...html.matchAll(/<script\s+src="([^"]+)"\s+defer><\/script>/g)].
 if(!scripts.length||scripts.some(s=>!/^[-a-z0-9]+\.js$/.test(s)))throw new Error('Lista de scripts inválida.');
 const pasta=resolve(destino);
 await mkdir(pasta,{recursive:true});
-const arquivos=['index.html',...scripts,'login-teste.html','login-teste.js','login-teste-core.js','login-teste.css','verificar-contrato.html','verificar-contrato.js','contratos-verificacao.js','assets/logo-oficial.webp'];
+const arquivos=['index.html',...scripts,'login-teste.html','login-teste.js','login-teste-core.js','login-teste.css','verificar-contrato.html','verificar-contrato.js','contratos-verificacao.js','triagem-central.html','triagem-central-ui.js','triagem-central.js','encaminhamento-central.js','config-central.js','assets/logo-oficial.webp'];
 for(const arquivo of arquivos){
   await mkdir(dirname(resolve(pasta,arquivo)),{recursive:true});
   await writeFile(resolve(pasta,arquivo),await readFile(resolve(raiz,arquivo)));
