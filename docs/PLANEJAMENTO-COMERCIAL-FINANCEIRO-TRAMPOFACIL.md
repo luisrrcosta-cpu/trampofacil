@@ -1,6 +1,6 @@
 # Plano comercial e financeiro — TrampoFácil
 
-Atualizado em 03/12/2026. Este documento registra a decisão estratégica do proprietário e organiza hipóteses de validação. Não aprova gastos, tarifas, comissões, minutas jurídicas nem lançamento de pagamentos.
+Atualizado em 04/12/2026. Este documento registra a decisão estratégica do proprietário e organiza hipóteses de validação. Não aprova gastos, tarifas, comissões, minutas jurídicas nem lançamento de pagamentos.
 
 ## Direção aprovada
 
@@ -115,3 +115,29 @@ A meta de R$ 10.000 será acompanhada em coluna própria. Antes de afirmar que �
 - Não comprar serviços pagos nem iniciar campanha paga sem autorização específica.
 - Próximo marco comercial: validar solicitações e resposta da central em São João da Boa Vista e registrar custos/conversão observados.
 - Próximo marco técnico: desenhar a entrada sem cadastro com autenticação somente na etapa de contratação, definir canal oficial da central e requisitos de privacidade/antispam antes de persistir solicitações anônimas.
+
+
+## Proposta de planos profissionais discutida em 04/12/2026
+
+Proposta trazida pelo proprietário: comissão de 10% durante os primeiros seis meses de cada profissional, seguida de R$ 49,90 mensais substituindo a comissão. Não se trata de cobrança ativada, tarifa publicada ou contrato aprovado. A sugestão do assistente de adesão opcional após seis meses ainda não foi confirmada; não convertê-la em regra obrigatória nem em migração automática de contas.
+
+| Fase proposta | Cenário de comparação | Estado |
+| --- | --- | --- |
+| Primeiros seis meses por profissional | 10% sobre base comissionável ainda a definir | Proposta em avaliação; sem aplicação financeira |
+| Depois dos seis meses | R$ 49,90 mensais em substituição à comissão | Modalidade de adesão e condições pendentes; sem recorrência ativa |
+
+Na simulação, o custo se iguala em R$ 499 de base mensal: 10%=R$ 49,90. Com R$ 300, comissão=R$ 30; com R$ 1.000, R$ 100; com R$ 5.000, R$ 500. Mensalidade fixa nesses cenários=R$ 49,90. Comissão e assinatura são comparadas como alternativas, nunca somadas como regra silenciosa. O benefício para um profissional de maior volume reduz a receita da plataforma em relação aos 10%; não presumir margem positiva.
+
+A meta de R$ 10.000 de receita própria exigiria 201 assinantes a R$ 49,90 (R$ 10.029,90 brutos), se toda a receita viesse de assinaturas. Tributos, meios de pagamento, atendimento, inadimplência e demais custos não foram descontados. Não é estimativa de lucro ou prova de viabilidade.
+
+### Regras que ainda precisam ser fechadas antes de implementar cobrança
+
+- Adesão opcional ou passagem obrigatória; se houver regra futura de transição, preço/data/cancelamento devem ser apresentados e aceitos antes de qualquer cobrança. Não inferir autorização de pagamento desta conversa.
+- Início da contagem dos seis meses: cadastro, aprovação ou primeiro serviço; meses de calendário versus dias; efeito de pausa, cancelamento, retorno e nova conta. Nenhum cálculo de elegibilidade foi implementado.
+- Base dos 10%: mão de obra, materiais, descontos, serviços concluídos/recebidos, etapas e estornos. Regra de arredondamento real por operação versus agregado mensal. O comparador usa arredondamento comercial sobre o agregado informado apenas para simulação.
+- Quem suporta taxas de Pix/cartão, assinatura, chargebacks e reembolsos. R$ 49,90 substitui a comissão na proposta; não significa absorção automática de custos do processamento pela plataforma.
+- Contratos anteriores à troca de plano: preservar a regra aceita em cada contratação, sem recalcular dívidas, estornos ou repasses retroativamente.
+- Renovação, cancelamento, inadimplência e eventual retorno à comissão: nenhum retorno automático aprovado. Preservar histórico e acesso necessário a serviços já contratados/reclamações.
+- Obrigações fiscais próprias sobre assinatura/intermediação e obrigações dos prestadores: validar antes de lançar. A questão do filtro de emissão fiscal antes da contratação continua pendente, sem apresentar autodeclaração como documento verificado.
+
+O módulo simulacao-planos-profissionais.js é puro e isolado, exige preço e taxa como entradas explícitas e devolve cobrancaHabilitada=false. Não é chamado pela interface, API de pagamento, banco ou provedor e não implementa a elegibilidade de seis meses. É material técnico para comparar alternativas enquanto decisões e integração externa permanecem pendentes.
