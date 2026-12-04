@@ -1359,3 +1359,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Formulário esclarece o mínimo de 10 caracteres, o limite total de 3.000 incluindo o texto fiscal reservado e orienta confirmar as condições de emissão/entrega antes do aceite. A exigência registrada não é uma nota já emitida. Mantida a informação de que a plataforma não emite nem verifica o documento.
 - Alteração apenas de conteúdo textual em index.html, sem novo fluxo, regra fiscal, promessa de conformidade, JavaScript, CSS, API, SQL, valores ou autenticação. Não foi necessário criar testes que espelhem os novos textos; executar verificações existentes e preparação da interface.
 - CI pendente. Produção/dados e bloqueio de pagamentos reais preservados. Publicação permanece dependente de recuperar o acesso ao mesmo Sites privado.
+
+### Validação concluída das orientações
+
+- Código 95d8ea3f4560cfc811d9b4a6e0165b5d98c8d6a1. CI 47449929818 / job 145448813059: 394 testes aprovados, zero falhas. Regressões existentes preservadas.
+- Preparação 47449929772, financeiro 47449929729, contratos 47449929694, PostgreSQL 47449929720 e central 47449929773: success.
+- Tarefa de textos e orientações concluída. Nenhuma nova funcionalidade ou mudança de cobrança. Não foi publicada no Sites: o acesso de edição continua sendo a pendência já encaminhada ao suporte, sem evidência de recuperação nesta etapa.
+- Próxima pendência permanece publicar as entregas integradas no mesmo Sites privado após recuperação de acesso. Nenhum outro desenvolvimento foi iniciado automaticamente. Produção, dados, segurança e bloqueio dos pagamentos reais preservados.
