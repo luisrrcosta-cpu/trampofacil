@@ -49,7 +49,7 @@ function limparPerfil() {
 
 function apiPerfil(tipo, usuario, dados) {
   const colunas = tipo === 'cliente' ? 'usuario_id,nome,email,telefone,cidade'
-    : 'usuario_id,nome,telefone,cidade,servico,descricao,publicado,tipo_prestador,tipo_atividade,pausado,especialidades';
+    : 'usuario_id,nome,telefone,cidade,servico,descricao,publicado,tipo_prestador,tipo_atividade,pausado,especialidades,emite_nota_fiscal';
   const filtros = new URLSearchParams({usuario_id:'eq.' + usuario, select:dados ? (tipo === 'profissional' ? 'usuario_id,publicado,pausado' : 'usuario_id') : colunas});
   return controleSessao.requisitar(token => enviar(`/rest/v1/${tabelas[tipo]}?${filtros}`, dados,
     token, dados ? 'return=representation' : undefined, dados ? 'PATCH' : 'GET'));
@@ -59,7 +59,7 @@ function camposPerfilEmEdicao(tipo) {
   const campos = tipo === 'profissional'
     ? ['nome','telefone','cidade','servico','descricao','tipo_prestador','tipo_atividade','especialidades']
     : ['nome','telefone','cidade'];
-  return campos.map(campo => formPerfil.elements[campo].value);
+  return [...campos.map(campo => formPerfil.elements[campo].value), ...(tipo === 'profissional' ? [formPerfil.elements.emite_nota_fiscal.checked] : [])];
 }
 function perfilTemAlteracoes() {
   return perfilEmTela?.campos && perfilEmTela.usuario === sessaoServicos?.usuario &&
@@ -99,6 +99,8 @@ async function carregarPerfil() {
     for (const campo of ['nome','email','telefone','cidade','servico','descricao','tipo_prestador','tipo_atividade']) {
       formPerfil.elements[campo].value = typeof registro[campo] === 'string' ? registro[campo] : '';
     }
+    if (tipo === 'profissional' && registro.emite_nota_fiscal !== undefined && typeof registro.emite_nota_fiscal !== 'boolean') throw new Error();
+    formPerfil.elements.emite_nota_fiscal.checked = registro.emite_nota_fiscal === true;
     const especialidades = tipo === 'profissional' ? validarEspecialidades(registro.especialidades ?? [], registro.servico) : [];
     formPerfil.elements.especialidades.value = especialidades.join('\n');
     elemento('email-perfil').hidden = tipo !== 'cliente';
@@ -109,9 +111,9 @@ async function carregarPerfil() {
       formPerfil.elements[campo].disabled = tipo !== 'profissional';
     }
     elemento('visibilidade-perfil').textContent = tipo === 'profissional'
-      ? registro.publicado ? 'Seu perfil está visível na busca. Alterações em nome, cidade, serviço, especialidades, descrição ou modalidade exigirão nova análise antes de voltar à busca.' : 'Seu perfil ainda não está publicado na busca. A publicação depende de análise.' : '';
+      ? registro.publicado ? 'Seu perfil está visível na busca. Alterações em nome, cidade, serviço, especialidades, descrição, declaração de emissão de nota ou modalidade exigirão nova análise antes de voltar à busca.' : 'Seu perfil ainda não está publicado na busca. A publicação depende de análise.' : '';
     if (tipo === 'profissional') atualizarDisponibilidade(registro);
-    perfilEmTela = {usuario, tipo, especialidades, publicado:registro.publicado === true, pausado:registro.pausado, campos:camposPerfilEmEdicao(tipo)}; formPerfil.hidden = false;
+    perfilEmTela = {usuario, tipo, especialidades, emite_nota_fiscal:registro.emite_nota_fiscal === true, publicado:registro.publicado === true, pausado:registro.pausado, campos:camposPerfilEmEdicao(tipo)}; formPerfil.hidden = false;
     areaAnaliseProfissional.hidden = tipo !== 'profissional' || registro.publicado === true;
     statusPerfil.textContent = 'Edite seus dados e salve. O e-mail de acesso não é alterado nesta tela.';
   } catch {
@@ -128,6 +130,7 @@ formPerfil.addEventListener('submit', async evento => {
   let dados;
   try {
     dados = lerPerfil(formPerfil, atual.tipo, atual.tipo === 'cliente').perfil;
+    if (atual.tipo === 'profissional' && atual.emite_nota_fiscal && !dados.emite_nota_fiscal) dados.emite_nota_fiscal = false;
     if (atual.tipo === 'profissional' && atual.especialidades?.length && !dados.especialidades) dados.especialidades = [];
   }
   catch (erro) {statusPerfil.textContent = erro.message; return;}
@@ -145,11 +148,11 @@ formPerfil.addEventListener('submit', async evento => {
     if (atual.tipo === 'profissional') {
       if (typeof registros[0].publicado !== 'boolean') throw new Error();
       if (typeof registros[0].pausado !== 'boolean') throw new Error();
-      perfilEmTela = {...atual,especialidades:dados.especialidades ?? [],publicado:registros[0].publicado,pausado:registros[0].pausado};
+      perfilEmTela = {...atual,emite_nota_fiscal:dados.emite_nota_fiscal === true,especialidades:dados.especialidades ?? [],publicado:registros[0].publicado,pausado:registros[0].pausado};
       limparAnaliseProfissional();
       areaAnaliseProfissional.hidden = registros[0].publicado;
       elemento('visibilidade-perfil').textContent = registros[0].publicado
-        ? 'Seu perfil está visível na busca. Alterações em nome, cidade, serviço, especialidades, descrição ou modalidade exigirão nova análise antes de voltar à busca.'
+        ? 'Seu perfil está visível na busca. Alterações em nome, cidade, serviço, especialidades, descrição, declaração de emissão de nota ou modalidade exigirão nova análise antes de voltar à busca.'
         : 'Seu perfil ainda não está publicado na busca. A publicação depende de análise.';
       atualizarDisponibilidade(registros[0]);
     }
@@ -343,8 +346,8 @@ function perfilRevisaoValido(item) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.usuario_id) &&
     typeof item.solicitado_em === 'string' && Number.isFinite(Date.parse(item.solicitado_em)) &&
     p && typeof p === 'object' && !Array.isArray(p) &&
-    Object.keys(p).filter(c=>c !== 'especialidades').sort().join(',') === 'cidade,descricao,nome,servico,tipo_atividade,tipo_prestador' &&
-    especialidadesRevisaoValidas(p) &&
+    Object.keys(p).filter(c=>c !== 'especialidades' && c !== 'emite_nota_fiscal').sort().join(',') === 'cidade,descricao,nome,servico,tipo_atividade,tipo_prestador' &&
+    especialidadesRevisaoValidas(p) && (p.emite_nota_fiscal === undefined || p.emite_nota_fiscal === true) &&
     ['nome','cidade','servico'].every(c => typeof p[c] === 'string' && p[c].length >= 2 && p[c].length <= 120) &&
     (p.descricao === null || typeof p.descricao === 'string' && p.descricao.length <= 1000) &&
     (p.tipo_prestador === null || ['pessoa_fisica','mei','empresa'].includes(p.tipo_prestador)) &&
@@ -378,6 +381,7 @@ async function carregarRevisao(pagina = 0, aviso = '') {
       card.dataset.buscaRevisao = normalizarBuscaRevisao(p.nome + ' ' + p.servico + ' ' + (p.especialidades ?? []).join(' ') + ' ' + p.cidade);
       card.append(texto('h3',p.nome),texto('p',p.servico + ' · ' + p.cidade));
       if (p.especialidades?.length) card.append(texto('p','Especialidades: ' + p.especialidades.join(' · ')));
+      if (p.emite_nota_fiscal === true) card.append(texto('p','Declara emitir nota fiscal para todos os serviços anunciados (autodeclaração).'));
       card.append(criarDataRevisao('Solicitado em', item.solicitado_em));
       if (p.descricao) card.append(texto('p',p.descricao));
       const modalidades = {pessoa_fisica:'Pessoa física (CPF)',mei:'MEI',empresa:'Empresa (CNPJ)'};
@@ -611,3 +615,4 @@ async function consultarRecusaProfissional() {
   finally{if(atual()){carregandoPerfil=false;bloquear(secaoPerfil,false);}}
 }
 elemento('consultar-recusa-profissional').addEventListener('click',consultarRecusaProfissional);
+

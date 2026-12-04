@@ -196,6 +196,7 @@ async function procurar(filtros, pagina) {
   const filtrosAtuais = {
     termo_servico: String(filtros.termo_servico ?? '').trim(),
     termo_cidade: String(filtros.termo_cidade ?? '').trim(),
+    necessita_nota_fiscal: filtros.necessita_nota_fiscal === true,
   };
   if (filtrosAtuais.termo_servico.length > 120 || filtrosAtuais.termo_cidade.length > 120) {
     status.textContent = 'Profissão e cidade devem ter no máximo 120 caracteres.';
@@ -211,8 +212,8 @@ async function procurar(filtros, pagina) {
     paginaBusca = 0;
   }
   try {
-    const resposta = await enviar('/rest/v1/rpc/buscar_profissionais', {
-      ...filtrosAtuais, pagina,
+    const resposta = await enviar('/rest/v1/rpc/' + (filtrosAtuais.necessita_nota_fiscal ? 'buscar_profissionais_com_nota' : 'buscar_profissionais'), {
+      termo_servico:filtrosAtuais.termo_servico, termo_cidade:filtrosAtuais.termo_cidade, pagina,
     });
     if (buscaAtual !== versaoBusca) return;
     if (!resposta.ok) throw new Error();
@@ -267,7 +268,8 @@ async function procurar(filtros, pagina) {
       }
       card.append(botaoAcao('Solicitar serviço', () => {
         if (ocupado) return;
-        profissionalEscolhido = profissional;
+        profissionalEscolhido = {...profissional, necessita_nota_fiscal:filtrosAtuais.necessita_nota_fiscal};
+        elemento('exigencia-nota-pedido').hidden = !profissionalEscolhido.necessita_nota_fiscal;
         titularPedido = sessaoServicos?.usuario;
         tentativa = undefined;
         formularioPedido.reset();
@@ -309,6 +311,7 @@ for (const atalho of document.querySelectorAll('[data-servico-popular]')) {
     procurar({
       termo_servico: atalho.dataset.servicoPopular,
       termo_cidade: busca.elements.cidade.value.trim(),
+      necessita_nota_fiscal: busca.elements.necessita_nota_fiscal.checked,
     }, 0);
   });
 }
@@ -415,15 +418,20 @@ sugestaoServicoBusca.addEventListener('click', () => {
   if (!sugestao) return;
   campoServicoBusca.value = sugestao;
   sugerirServicoBusca();
-  procurar({ termo_servico: sugestao, termo_cidade: busca.elements.cidade.value.trim() }, 0);
+  procurar({ termo_servico: sugestao, termo_cidade: busca.elements.cidade.value.trim(), necessita_nota_fiscal:busca.elements.necessita_nota_fiscal.checked }, 0);
 });
 busca.addEventListener('reset', () => { sugestaoServicoBusca.hidden = true; });
+
+busca.elements.necessita_nota_fiscal.addEventListener('change', () => {
+  procurar({termo_servico:busca.elements.servico.value.trim(), termo_cidade:busca.elements.cidade.value.trim(), necessita_nota_fiscal:busca.elements.necessita_nota_fiscal.checked}, 0);
+});
 
 busca.addEventListener('submit', (evento) => {
   evento.preventDefault();
   procurar({
     termo_servico: busca.elements.servico.value.trim(),
     termo_cidade: busca.elements.cidade.value.trim(),
+      necessita_nota_fiscal: busca.elements.necessita_nota_fiscal.checked,
   }, 0);
 });
 maisProfissionais.addEventListener('click', () => {
@@ -617,11 +625,14 @@ formularioPedido.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   if (ocupado || !sessaoServicos || !profissionalEscolhido) return;
   const titulo = formularioPedido.elements.titulo.value.trim();
-  const descricao = formularioPedido.elements.descricao.value.trim();
+  const descricaoDigitada = formularioPedido.elements.descricao.value.trim();
+  const descricao = (profissionalEscolhido.necessita_nota_fiscal ? 'Necessito de nota fiscal para este serviço. Confirmar emissão e condições no orçamento.\n\n' : '') + descricaoDigitada;
   const secao = elemento('nova-solicitacao');
   const status = elemento('status-envio');
-  if (titulo.length < 3 || titulo.length > 120 || descricao.length < 10 || descricao.length > 3000) {
-    status.textContent = 'Informe um título de 3 a 120 caracteres e uma descrição de 10 a 3.000 caracteres.';
+  if (titulo.length < 3 || titulo.length > 120 || descricaoDigitada.length < 10 || descricao.length > 3000) {
+    status.textContent = profissionalEscolhido.necessita_nota_fiscal
+      ? 'Informe um título de 3 a 120 caracteres e uma descrição de 10 a 3.000 caracteres, incluindo a exigência de nota fiscal.'
+      : 'Informe um título de 3 a 120 caracteres e uma descrição de 10 a 3.000 caracteres.';
     return;
   }
   if (/\[\s*(?:descreva|informe)\s*\]/i.test(descricao)) {
@@ -1258,4 +1269,5 @@ function abrirNegociacao(pedido) {
   }
   abrirConversa(pedido.id,'Olá! Gostaria de negociar este orçamento. Podemos conversar sobre o valor e os detalhes do serviço?');
 }
+
 

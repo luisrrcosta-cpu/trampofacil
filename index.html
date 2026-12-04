@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-Q26aBMxoG61WnBEVdqFWZZS3Lh8ce2VAGsgfjUwFxug='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-c69b8DnslmJXS30wPs0Kqmgi0Kuyvh0bT4fKU3sTJgM='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrampoFácil</title>
@@ -86,6 +86,7 @@ label input,label select,label textarea{font-weight:400}
 .contrato-confirmacao input{width:auto;flex:0 0 auto;margin:4px 0;padding:0}
 @media print{@page{margin:15mm}body{background:#fff;color:#111;font-size:11pt}main{max-width:none;margin:0;padding:0}h1,h2,h3{color:#12345b;break-after:avoid}p{line-height:1.35}.contrato-impressao-hash{overflow-wrap:anywhere;word-break:break-all}.contrato-impressao-json,.contrato-impressao-minuta pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-family:monospace;font-size:8pt}.contrato-impressao-json,.contrato-impressao-minuta{break-before:page}.contrato-impressao-aceites{break-before:page}}
 .central-tabela{overflow-x:auto}#fila-central{min-width:600px}#fila-central td{white-space:normal;overflow-wrap:anywhere}
+input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:middle;margin-right:8px}
 </style>
 </head>
 <body>
@@ -446,6 +447,8 @@ label input,label select,label textarea{font-weight:400}
 <label>Cidade<input name="cidade" autocomplete="address-level2" minlength="2" maxlength="120" required></label>
 <label>Profissão ou serviço oferecido<input name="servico" list="sugestoes-profissoes" minlength="2" maxlength="120" placeholder="Ex.: Pedreiro, eletricista, costureira..." required></label>
 <p>Não encontrou sua profissão? Digite livremente o serviço que você oferece. A lista é apenas uma sugestão.</p>
+<label><input type="checkbox" name="emite_nota_fiscal"> Declaro emitir nota fiscal para todos os serviços que anuncio neste perfil.</label>
+<p>Marque somente se puder emitir a nota para o serviço contratado. Esta declaração passa pela análise do perfil e não representa verificação fiscal pela plataforma.</p>
 <label>Especialidades adicionais (opcional)<textarea name="especialidades" rows="3" maxlength="1210" placeholder="Uma especialidade por linha, até 10"></textarea></label>
 <p>Mantenha o serviço principal acima. As especialidades também passam por análise antes de aparecer na busca. Não informe documentos ou dados pessoais.</p>
 <label>Descrição do serviço (opcional)<textarea name="descricao" maxlength="1000" aria-describedby="ajuda-perfil-profissional" placeholder="Descreva sua experiência, tipos de trabalho e região atendida."></textarea></label>
@@ -565,6 +568,8 @@ label input,label select,label textarea{font-weight:400}
 <button type="button" data-servico-popular="Operador de máquinas">Operador de máquinas</button>
 </details>
 </details>
+<label><input type="checkbox" name="necessita_nota_fiscal" aria-describedby="ajuda-nota-busca"> Necessito de nota fiscal</label>
+<p id="ajuda-nota-busca">Ao marcar, a busca mostra somente profissionais que declararam emitir nota fiscal para os serviços anunciados. Confirme as condições no orçamento.</p>
 <button type="submit">Buscar</button>
 <button class="voltar" type="reset" id="limpar-busca">Limpar filtros</button>
 </form>
@@ -592,6 +597,7 @@ label input,label select,label textarea{font-weight:400}
 <section id="nova-solicitacao" class="card" hidden>
 <h2>Solicitar serviço</h2>
 <p id="profissional-escolhido"></p>
+<p id="exigencia-nota-pedido" hidden>Nota fiscal necessária: esta exigência será enviada ao profissional junto com o pedido, antes do orçamento.</p>
 <form id="form-solicitacao" method="post">
 <label for="modelo-solicitacao">Modelo de pedido (opcional)</label><select id="modelo-solicitacao"><option value="">Escrever do zero</option><option value="reparo">Reparo ou manutenção</option><option value="instalacao">Instalação</option><option value="reforma">Obra ou reforma</option><option value="limpeza">Limpeza ou organização</option><option value="outro">Outro serviço</option></select>
 <label>Título<input name="titulo" minlength="3" maxlength="120" required></label>
@@ -684,6 +690,8 @@ label input,label select,label textarea{font-weight:400}
 </select>
 <p>Você pode oferecer serviços com CPF, MEI ou CNPJ, inclusive de forma ocasional. Esta escolha é uma declaração e não comprova documentos nem habilita emissão de nota fiscal. Não informe números de documentos nesta tela.</p>
 <label>Serviço oferecido<input name="servico" minlength="2" maxlength="120"></label>
+<label><input type="checkbox" name="emite_nota_fiscal"> Declaro emitir nota fiscal para todos os serviços que anuncio neste perfil.</label>
+<p>Marque somente se puder emitir a nota para o serviço contratado. Esta declaração passa pela análise do perfil e não representa verificação fiscal pela plataforma.</p>
 <label>Especialidades adicionais (opcional)<textarea name="especialidades" rows="3" maxlength="1210" placeholder="Uma especialidade por linha, até 10"></textarea></label>
 <p>Mantenha o serviço principal acima. As especialidades também passam por análise antes de aparecer na busca. Não informe documentos ou dados pessoais.</p>
 <label>Descrição profissional<textarea name="descricao" maxlength="1000"></textarea></label>
@@ -792,6 +800,7 @@ label input,label select,label textarea{font-weight:400}
 <script src="painel-central-integracao.js" defer></script>
 </body>
 </html>
+
 
 
 
