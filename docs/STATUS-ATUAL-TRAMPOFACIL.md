@@ -1026,3 +1026,8 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - 3bc027e, b18dfcf: indicadores da página carregada e testes; quatro rotinas CI aprovadas.
 - cf757fd, c51da91: indicadores visuais e renderização com textContent e limpeza de dados.
 - Teste de renderização adicionado em tests/painel-central-render.test.js; CI ainda não confirmada. Próximo: teste Chromium e integração autenticada. Nenhuma publicação ou implantação SQL.
+
+
+## 04/12/2026 — validação Chromium da central
+- a6f5def: quatro rotinas CI concluídas com sucesso; teste de navegador isolado, texto literal, limpeza e largura móvel.
+- Próximo: controlador de sessão com descarte de respostas obsoletas antes de conectar API. Sem publicação ou alteração remota do banco.
