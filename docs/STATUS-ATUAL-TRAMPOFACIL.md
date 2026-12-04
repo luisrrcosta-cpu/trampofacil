@@ -1081,3 +1081,5 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Suíte PostgreSQL da central ampliada com nove disputas adicionais (revogação, desativação, exp e not_after nas duas operações, e exp durante espera no chamado) e fluxo válido com auditoria única. Resultado CI deste commit ainda a confirmar; não confundir execução local PGlite com concorrência real.
 - Nenhuma migração aplicada, acesso público concedido, operador provisionado, publicação, exclusão ou pagamento real. Banco hospedado, produção e bloqueio financeiro preservados. Candidatos revistos continuam não aplicados.
 - Próximo após CI: camada RPC autenticada e provisionamento controlado da central, com testes antes da integração do painel.
+
+- CI confirmada na fonte 0502e61d20aaf1d5395f58b872ed18275a8ec7b3: central 47359631821 success, logs do job 145133375462 com 14 disputas aprovadas e fluxo válido/auditoria. Geral/interface e regressões 47359631811, financeiro 47359631815, PostgreSQL anterior 47359631882 e contratos 47359631883 também success. Este registro consolida a validação sem mudanças funcionais adicionais.
