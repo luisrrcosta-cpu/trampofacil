@@ -586,7 +586,7 @@ test('cadastro profissional aceita CPF, MEI e empresa em atividade regular ou oc
     assert.equal(dados.tipo_prestador,tipo);
     assert.equal(dados.tipo_atividade,atividade);
     assert.equal(dados.publicado,undefined);
-    assert.deepEqual(Object.keys(dados).sort(),['cidade','descricao','nome','servico','telefone','tipo_atividade','tipo_prestador','usuario_id'].sort());
+    assert.deepEqual(Object.keys(dados).sort(),['cidade','descricao','emite_nota_fiscal','nome','servico','telefone','tipo_atividade','tipo_prestador','usuario_id'].sort());
     gravacoes++;
     return route.fulfill({status:201,body:''});
   });

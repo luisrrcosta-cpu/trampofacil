@@ -103,7 +103,7 @@ function lerPerfil(formulario, tipo, validarEmail = true) {
       throw new Error('Escolha se sua atividade é regular ou ocasional.');
     }
     perfil.servico = ler('servico');
-    if (dados.get('emite_nota_fiscal') === 'on') perfil.emite_nota_fiscal = true;
+    perfil.emite_nota_fiscal = dados.get('emite_nota_fiscal') === 'on';
     const adicionais = ler('especialidades');
     if (adicionais) perfil.especialidades = validarEspecialidades(adicionais.split(/\r?\n/).map(s=>s.trim()).filter(Boolean), perfil.servico);
     perfil.descricao = ler('descricao') || null;
