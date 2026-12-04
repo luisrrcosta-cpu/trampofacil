@@ -1574,3 +1574,35 @@ test('central habilitada em simulação apresenta link e invalida edição', asy
  await page.fill('#bairro','Norte');
  assert.equal(await link.isVisible(),false);assert.equal(await link.getAttribute('href'),null);
 });
+
+
+test('painel central isolado renderiza texto literal e limpa dados em navegador',async t=>{
+ const arquivos=['painel-central.html','painel-central.css','painel-central-render.js','painel-central-modelo.js'];
+ const server=createServer(async(req,res)=>{
+ const arquivo=req.url.slice(1);
+ if(!arquivos.includes(arquivo)){res.writeHead(404).end();return;}
+ res.setHeader('Content-Type',arquivo.endsWith('.js')?'application/javascript':arquivo.endsWith('.css')?'text/css':'text/html; charset=utf-8');
+ res.end(await readFile(new URL('../'+arquivo,import.meta.url)));
+ }).listen(0,'127.0.0.1');
+ await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:360,height:800}});
+ const origem='http://127.0.0.1:'+server.address().port;
+ const externos=[],erros=[];
+ page.on('pageerror',e=>erros.push(e.message));
+ await page.route('**/*',route=>{if(new URL(route.request().url()).origin===origem)return route.continue();externos.push(route.request().url());return route.abort();});
+ await page.goto(origem+'/painel-central.html');
+ assert.equal(await page.locator('#fila-central').isVisible(),false);
+ await page.evaluate(async()=>{
+ const m=await import('/painel-central-render.js');
+ m.renderizarFilaCentral(document,[{estado:'novo',urgencia:'urgente',categoria:'eletricista',bairro:'<img src=x onerror=alert(1)>',criado_em:'2026-12-03T11:30:00Z'}],Date.parse('2026-12-03T12:00:00Z'));
+ });
+ assert.equal(await page.locator('#espera-central').textContent(),'30 min');
+ assert.equal(await page.locator('#chamados-central td').nth(2).textContent(),'<img src=x onerror=alert(1)>');
+ assert.equal(await page.locator('#chamados-central img').count(),0);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
+ await page.evaluate(async()=>{const m=await import('/painel-central-render.js');m.limparPainelCentral(document);});
+ assert.equal(await page.locator('#fila-central').isVisible(),false);
+ assert.equal(await page.locator('#chamados-central tr').count(),0);
+ assert.deepEqual(externos,[]);assert.deepEqual(erros,[]);
+});
