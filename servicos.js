@@ -132,6 +132,7 @@ elemento('limpar-filtros-solicitacoes').addEventListener('click', () => {
 elemento('menu-servicos').hidden = !integrado;
 
 function iniciarSessao(sessao) {
+  if(typeof limparFotosSessao==='function')limparFotosSessao();
   // Uma expiração conserva o preenchimento só para a conta que o iniciou.
   if (sessao && titularPedido && titularPedido !== sessao.usuario) {
     formularioPedido.reset();
@@ -279,6 +280,7 @@ async function procurar(filtros, pagina) {
         proteger('nova-solicitacao');
       }));
       listaBusca.append(card);
+      if(typeof registrarFotoCatalogo==='function')registrarFotoCatalogo(card,profissional.id);
     }
     filtrosBusca = filtrosAtuais;
     paginaBusca = pagina;
@@ -1269,5 +1271,6 @@ function abrirNegociacao(pedido) {
   }
   abrirConversa(pedido.id,'Olá! Gostaria de negociar este orçamento. Podemos conversar sobre o valor e os detalhes do serviço?');
 }
+
 
 

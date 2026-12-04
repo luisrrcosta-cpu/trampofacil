@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-ylodZF8AP0RDe/fSrHRSnXZRnBwttsRuO+AuSWZLshY='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-LXgKcgJyg0ZTVblFIHe4yyYeOase20nTqUBeYqbZfhg='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrampoFácil</title>
@@ -143,6 +143,7 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
  @media(max-width:420px){header{padding:20px 16px 25px;grid-template-columns:52px minmax(0,1fr);gap:4px 12px}.marca-oficial{width:52px;border-radius:12px}header h1{font-size:27px}main{padding:0 12px;margin-top:18px}.card{padding:22px 16px;border-radius:18px}#buscas-populares{grid-template-columns:repeat(2,minmax(0,1fr))}#menu-servicos{grid-template-columns:1fr}.profissional-iniciais{width:52px;height:52px;flex-basis:52px;font-size:20px}#resultados-busca article{padding:16px}}
  @media(forced-colors:active){.categoria-icone{color:ButtonText}.profissional-iniciais{border:1px solid CanvasText}}
 }
+@media screen{.profissional-foto{display:block;flex:0 0 64px;width:64px;height:64px;object-fit:cover;border-radius:16px;border:1px solid #d6e1ed}#foto-profissional{margin:20px 0;padding-top:16px;border-top:1px solid #d6e1ed}#foto-profissional-previa .profissional-foto{width:128px;height:128px}#foto-profissional-arquivo{padding:10px;min-width:0}#foto-profissional-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(max-width:420px){.profissional-cabecalho .profissional-foto{flex-basis:52px;width:52px;height:52px}}}
 </style>
 </head>
 <body>
@@ -755,6 +756,17 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 </div>
 <button type="submit">Salvar meu cadastro</button>
 </form>
+<div id="foto-profissional" hidden>
+<h3>Foto de perfil</h3>
+<p>Use somente sua própria foto, sem documentos ou informações pessoais ao fundo. A imagem só aparece na busca após análise do perfil e não comprova identidade.</p>
+<div id="foto-profissional-previa"></div>
+<label for="foto-profissional-arquivo">Escolher foto JPEG ou PNG</label>
+<input id="foto-profissional-arquivo" type="file" accept="image/jpeg,image/png" aria-describedby="ajuda-foto-profissional">
+<p id="ajuda-foto-profissional">Até 5 MB e 4096 × 4096 pixels. A imagem será convertida em JPEG de até 512 pixels e 256 KB, sem conservar os metadados do original.</p>
+<button id="salvar-foto-profissional" type="button" disabled>Salvar foto</button>
+<button id="remover-foto-profissional" type="button" class="voltar" hidden>Remover foto</button>
+<p id="status-foto-profissional" role="status" aria-live="polite"></p>
+</div>
 <div id="disponibilidade-profissional" hidden>
 <h3>Disponibilidade para novos pedidos</h3>
 <p id="status-disponibilidade-profissional"></p>
@@ -854,9 +866,11 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <script src="simulador.js" defer></script>
 <script src="pagamentos.js" defer></script>
 <script src="perfil.js" defer></script>
+<script src="fotos-profissionais.js" defer></script>
 <script src="painel-central-integracao.js" defer></script>
 </body>
 </html>
+
 
 
 

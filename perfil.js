@@ -35,6 +35,7 @@ function limparAnaliseProfissional() {
 }
 
 function limparPerfil() {
+  if(typeof limparFotoProfissional==='function')limparFotoProfissional();
   limparDisponibilidade();
   limparAnaliseProfissional();
   versaoPerfil++;
@@ -49,7 +50,7 @@ function limparPerfil() {
 
 function apiPerfil(tipo, usuario, dados) {
   const colunas = tipo === 'cliente' ? 'usuario_id,nome,email,telefone,cidade'
-    : 'usuario_id,nome,telefone,cidade,servico,descricao,publicado,tipo_prestador,tipo_atividade,pausado,especialidades,emite_nota_fiscal';
+    : 'id,usuario_id,nome,telefone,cidade,servico,descricao,publicado,tipo_prestador,tipo_atividade,pausado,especialidades,emite_nota_fiscal,foto_path';
   const filtros = new URLSearchParams({usuario_id:'eq.' + usuario, select:dados ? (tipo === 'profissional' ? 'usuario_id,publicado,pausado' : 'usuario_id') : colunas});
   return controleSessao.requisitar(token => enviar(`/rest/v1/${tabelas[tipo]}?${filtros}`, dados,
     token, dados ? 'return=representation' : undefined, dados ? 'PATCH' : 'GET'));
@@ -78,6 +79,7 @@ async function carregarPerfil() {
   if (!['cliente','profissional'].includes(tipo)) return;
   limparAnaliseProfissional();
   limparDisponibilidade();
+  if(typeof limparFotoProfissional==='function')limparFotoProfissional();
   perfilEmTela = undefined; formPerfil.reset(); formPerfil.hidden = true;
   elemento('visibilidade-perfil').textContent = '';
   carregandoPerfil = true; bloquear(secaoPerfil, true);
@@ -113,13 +115,14 @@ async function carregarPerfil() {
     elemento('visibilidade-perfil').textContent = tipo === 'profissional'
       ? registro.publicado ? 'Seu perfil está visível na busca. Alterações em nome, cidade, serviço, especialidades, descrição, declaração de emissão de nota ou modalidade exigirão nova análise antes de voltar à busca.' : 'Seu perfil ainda não está publicado na busca. A publicação depende de análise.' : '';
     if (tipo === 'profissional') atualizarDisponibilidade(registro);
-    perfilEmTela = {usuario, tipo, especialidades, emite_nota_fiscal:registro.emite_nota_fiscal === true, publicado:registro.publicado === true, pausado:registro.pausado, campos:camposPerfilEmEdicao(tipo)}; formPerfil.hidden = false;
+    perfilEmTela = {usuario, tipo, id:registro.id, foto_path:registro.foto_path??null, especialidades, emite_nota_fiscal:registro.emite_nota_fiscal === true, publicado:registro.publicado === true, pausado:registro.pausado, campos:camposPerfilEmEdicao(tipo)}; formPerfil.hidden = false;
     areaAnaliseProfissional.hidden = tipo !== 'profissional' || registro.publicado === true;
     statusPerfil.textContent = 'Edite seus dados e salve. O e-mail de acesso não é alterado nesta tela.';
+    if(tipo==='profissional'&&typeof carregarAreaFoto==='function')await carregarAreaFoto(registro,()=>versao===versaoPerfil&&sessaoServicos?.usuario===usuario);
   } catch {
     if (versao === versaoPerfil) statusPerfil.textContent = 'Não foi possível carregar seu cadastro. Tente atualizar.';
   } finally {
-    if (versao === versaoPerfil) {carregandoPerfil = false; bloquear(secaoPerfil, false);}
+    if (versao === versaoPerfil) {carregandoPerfil = false; bloquear(secaoPerfil, false);if(typeof atualizarAcoesFoto==='function')atualizarAcoesFoto();}
   }
 }
 
@@ -163,7 +166,7 @@ formPerfil.addEventListener('submit', async evento => {
   } catch {
     if (versao === versaoPerfil) statusPerfil.textContent = 'Não foi possível confirmar a gravação. Atualize o cadastro para conferir os dados salvos.';
   } finally {
-    if (versao === versaoPerfil) {carregandoPerfil = false; bloquear(secaoPerfil, false);}
+    if (versao === versaoPerfil) {carregandoPerfil = false; bloquear(secaoPerfil, false);if(typeof atualizarAcoesFoto==='function')atualizarAcoesFoto();}
   }
 });
 tipoPerfil.addEventListener('change', carregarPerfil);
@@ -346,8 +349,8 @@ function perfilRevisaoValido(item) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.usuario_id) &&
     typeof item.solicitado_em === 'string' && Number.isFinite(Date.parse(item.solicitado_em)) &&
     p && typeof p === 'object' && !Array.isArray(p) &&
-    Object.keys(p).filter(c=>c !== 'especialidades' && c !== 'emite_nota_fiscal').sort().join(',') === 'cidade,descricao,nome,servico,tipo_atividade,tipo_prestador' &&
-    especialidadesRevisaoValidas(p) && (p.emite_nota_fiscal === undefined || p.emite_nota_fiscal === true) &&
+    Object.keys(p).filter(c=>c !== 'especialidades' && c !== 'emite_nota_fiscal' && c !== 'foto_path').sort().join(',') === 'cidade,descricao,nome,servico,tipo_atividade,tipo_prestador' &&
+    especialidadesRevisaoValidas(p) && (p.foto_path===undefined || typeof fotoCaminhoValido==='function'&&fotoCaminhoValido(p.foto_path)) && (p.emite_nota_fiscal === undefined || p.emite_nota_fiscal === true) &&
     ['nome','cidade','servico'].every(c => typeof p[c] === 'string' && p[c].length >= 2 && p[c].length <= 120) &&
     (p.descricao === null || typeof p.descricao === 'string' && p.descricao.length <= 1000) &&
     (p.tipo_prestador === null || ['pessoa_fisica','mei','empresa'].includes(p.tipo_prestador)) &&
@@ -418,6 +421,7 @@ async function carregarRevisao(pagina = 0, aviso = '') {
       rotuloRecusa.append(motivoRecusa);
       card.append(rotuloRecusa,botaoAcao('Recusar publicação de ' + p.nome,()=>recusarPublicacao(item,motivoRecusa.value)));
       listaRevisao.append(card);
+      if(typeof registrarFotoRevisao==='function')registrarFotoRevisao(card,item);
     }
     filtrosRevisao.hidden = listaRevisao.childElementCount === 0;
     if (!filtrosRevisao.hidden) filtrarRevisao();
@@ -439,6 +443,7 @@ async function carregarRevisao(pagina = 0, aviso = '') {
 }
 async function aprovarPerfilRevisao(item) {
   if (ocupado || !sessaoServicos || !perfilRevisaoValido(item)) return;
+  if(item.perfil.foto_path && !fotosRevisadas.has(item)){statusRevisao.textContent='Abra e aguarde o carregamento da foto antes de aprovar. Se a imagem falhou, atualize a fila.';return;}
   if (!window.confirm('Aprovar a publicação de “' + item.perfil.nome +
     '”? Esta aprovação não comprova identidade, documentos ou habilitação profissional.')) return;
   const sessaoOriginal = sessaoServicos;
@@ -615,4 +620,5 @@ async function consultarRecusaProfissional() {
   finally{if(atual()){carregandoPerfil=false;bloquear(secaoPerfil,false);}}
 }
 elemento('consultar-recusa-profissional').addEventListener('click',consultarRecusaProfissional);
+
 
