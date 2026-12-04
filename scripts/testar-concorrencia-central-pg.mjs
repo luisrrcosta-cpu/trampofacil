@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+
+const url=new URL(process.env.TRAMPOFACIL_CENTRAL_TEST_URL || 'http://invalido');
+assert.ok(url.protocol==='postgres:' && ['127.0.0.1','localhost'].includes(url.hostname) &&
+ url.pathname==='/trampofacil_central_test' && !url.search && !url.hash,
+ 'Somente banco descartável da central em loopback.');
+const {default:postgres}=await import('postgres');
+const options={max:1,prepare:false,connect_timeout:5,connection:{statement_timeout:10000,lock_timeout:7000}};
+const admin=postgres(url.href,options),a=postgres(url.href,options),b=postgres(url.href,options);
+const resultado=p=>Promise.resolve(p).then(value=>({value}),error=>({error}));
+try {
+ assert.equal((await admin`select current_database() nome`)[0].nome,'trampofacil_central_test');
+ assert.equal((await admin`select count(*)::int n from information_schema.tables
+  where table_schema in ('public','auth','central_atendimento')`)[0].n,0,'Exige banco vazio.');
+ await admin.unsafe(`create role anon;create role authenticated;create role service_role;
+ create schema auth;create table auth.users(id uuid primary key);
+ create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
+ create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
+ create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;`);
+ for(const nome of ['central-chamados','central-operadores','central-criar-chamado'])
+  await admin.unsafe(await readFile(new URL('../supabase/homologacao/'+nome+'-candidato.sql',import.meta.url),'utf8'));
+ const operador=randomUUID(),sessao=randomUUID();
+ await admin`insert into auth.users values(${operador})`;
+ await admin`insert into auth.sessions values(${sessao},${operador},null)`;
+ await admin`insert into central_atendimento.operadores(usuario_id,ativo) values(${operador},true)`;
+ const claims=()=>({sub:operador,role:'authenticated',is_anonymous:false,session_id:sessao,exp:Math.floor(Date.now()/1000)+3600});
+ const entrar=async(c,extra={})=>c`select set_config('request.jwt.claims',${JSON.stringify({...claims(),...extra})},false)`;
+ await entrar(a);await entrar(b);
+ const pidA=(await a`select pg_backend_pid() pid`)[0].pid;
+ const pidB=(await b`select pg_backend_pid() pid`)[0].pid;
+ const esperarLock=async(pid,bloqueador)=>{
+  const fim=Date.now()+5000;
+  while(Date.now()<fim){
+   const [row]=await admin`select wait_event_type,pg_blocking_pids(pid) bloqueadores from pg_stat_activity where pid=${pid}`;
+   if(row?.wait_event_type==='Lock' && row.bloqueadores.includes(bloqueador))return;
+   await new Promise(r=>setTimeout(r,25));
+  }
+  throw new Error('Conexão não aguardou o bloqueador esperado');
+ };
+ const criar=c=>c`select central_atendimento.criar_chamado('eletricista','urgente','Centro') id`;
+ const contar=async()=>Number((await admin`select count(*)::int n from central_atendimento.chamados`)[0].n);
+ const negar=async p=>assert.equal((await p).error?.code,'42501');
+
+ // Revogação já em andamento ganha do cadastro e nenhum chamado é criado.
+ await a`begin`;await a`delete from auth.sessions where id=${sessao}`;
+ let pendente=resultado(criar(b));await esperarLock(pidB,pidA);await a`commit`;
+ await negar(pendente);assert.equal(await contar(),0);
+ console.log('PASS revogação concorrente impede cadastro');
+ await admin`insert into auth.sessions values(${sessao},${operador},null)`;
+
+ // O operador é reavaliado após a espera na linha alterada.
+ await a`begin`;await a`update central_atendimento.operadores set ativo=false where usuario_id=${operador}`;
+ pendente=resultado(criar(b));await esperarLock(pidB,pidA);await a`commit`;
+ await negar(pendente);assert.equal(await contar(),0);
+ console.log('PASS desativação concorrente impede cadastro');
+ await admin`update central_atendimento.operadores set ativo=true where usuario_id=${operador}`;
+
+ // Token expira enquanto a sessão está válida e o operador está bloqueado.
+ let exp=Math.floor(Date.now()/1000)+2;
+ await entrar(b,{exp});await a`begin`;
+ await a`select usuario_id from central_atendimento.operadores where usuario_id=${operador} for update`;
+ pendente=resultado(criar(b));await esperarLock(pidB,pidA);
+ await new Promise(r=>setTimeout(r,Math.max(0,exp*1000-Date.now()+50)));await a`commit`;
+ await negar(pendente);assert.equal(await contar(),0);
+ console.log('PASS token expirado durante espera impede cadastro');
+ await entrar(b);
+
+ // not_after também é revalidado após o lock do operador.
+ const prazo=new Date(Date.now()+2000);
+ await admin`update auth.sessions set not_after=${prazo} where id=${sessao}`;
+ await a`begin`;await a`select usuario_id from central_atendimento.operadores where usuario_id=${operador} for update`;
+ pendente=resultado(criar(b));await esperarLock(pidB,pidA);
+ await new Promise(r=>setTimeout(r,Math.max(0,prazo.getTime()-Date.now()+50)));await a`commit`;
+ await negar(pendente);assert.equal(await contar(),0);
+ console.log('PASS sessão expirada durante espera impede cadastro');
+ await admin`update auth.sessions set not_after=null where id=${sessao}`;
+
+ // Na ordem inversa o cadastro termina antes da revogação, que aguarda FOR SHARE.
+ await a`begin`;const criado=(await criar(a))[0].id;assert.ok(criado);
+ pendente=resultado(b`delete from auth.sessions where id=${sessao}`);
+ await esperarLock(pidB,pidA);await a`commit`;
+ assert.equal((await pendente).error,undefined);assert.equal(await contar(),1);
+ await negar(resultado(criar(b)));assert.equal(await contar(),1);
+ console.log('PASS cadastro anterior preservado; revogação bloqueia novos cadastros');
+} finally {
+ await Promise.allSettled([a.unsafe('rollback'),b.unsafe('rollback')]);
+ await Promise.all([admin.end(),a.end(),b.end()]);
+}
