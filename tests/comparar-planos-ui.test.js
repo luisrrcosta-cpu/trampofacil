@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+test('comparador local apresenta escolhas, limpa resultados e não faz chamadas externas',{timeout:25000},async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:320,height:812}});page.setDefaultTimeout(5000);
+ const requisicoes=[],erros=[];page.on('pageerror',e=>erros.push(e.message));
+ const permitidos=new Set(['comparar-planos.html','comparar-planos.css','comparar-planos-ui.js','simulacao-planos-profissionais.js']);
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url()),nome=u.pathname.slice(1);requisicoes.push(u.href);
+  assert.equal(u.origin,'https://comparador-teste.invalid');assert.ok(permitidos.has(nome));
+  return route.fulfill({contentType:nome.endsWith('.js')?'text/javascript':nome.endsWith('.css')?'text/css':'text/html',body:await readFile(new URL('../'+nome,import.meta.url),'utf8')});
+ });
+ await page.goto('https://comparador-teste.invalid/comparar-planos.html');
+ assert.match(await page.locator('.aviso').textContent(),/poderá escolher/);
+ await page.getByRole('button',{name:'Comparar custos',exact:true}).click();
+ await page.locator('#resultado-planos').waitFor({state:'visible'});
+ assert.match(await page.locator('#custo-comissao').textContent(),/100,00/);assert.match(await page.locator('#custo-assinatura').textContent(),/49,90/);
+ assert.match(await page.locator('#comparacao-planos').textContent(),/assinatura.*50,10/);
+ await page.locator('#base-planos').fill('300,00');assert.equal(await page.locator('#resultado-planos').isVisible(),false);
+ await page.getByRole('button',{name:'Comparar custos',exact:true}).click();assert.match(await page.locator('#comparacao-planos').textContent(),/comissão.*19,90/);
+ await page.locator('#base-planos').fill('499');await page.getByRole('button',{name:'Comparar custos',exact:true}).click();assert.match(await page.locator('#comparacao-planos').textContent(),/mesmo custo/);
+ await page.locator('#base-planos').fill('1e3');await page.getByRole('button',{name:'Comparar custos',exact:true}).click();
+ assert.equal(await page.locator('#resultado-planos').isVisible(),false);assert.match(await page.locator('#erro-planos').textContent(),/Confira/);
+ await page.getByRole('button',{name:'Restaurar valores'}).click();assert.equal(await page.locator('#base-planos').inputValue(),'1000,00');
+ await page.locator('#base-planos').fill('90071992547409,91');await page.locator('#taxa-planos').fill('100');await page.locator('#mensalidade-planos').fill('0');
+ await page.getByRole('button',{name:'Comparar custos',exact:true}).click();assert.match(await page.locator('#custo-comissao').textContent(),/90\.071\.992\.547\.409,91/);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(erros,[]);
+ assert.equal(new Set(requisicoes).size,4);assert.equal(requisicoes.length,4);
+ const csp=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');assert.match(csp,/connect-src 'none'/);assert.match(csp,/form-action 'none'/);
+ assert.equal(await page.getByRole('button',{name:/assinar|contratar|pagar/i}).count(),0);
+});

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Simular planos profissionais | TrampoFácil</title>
+<link rel="stylesheet" href="comparar-planos.css">
+<script type="module" src="./comparar-planos-ui.js"></script>
+</head>
+<body>
+<header><p>TrampoFácil · Ambiente de testes</p><h1>Compare os planos profissionais</h1></header>
+<main>
+<p class="aviso"><strong>Simulação, sem contratação ou cobrança.</strong> Depois dos primeiros seis meses, o profissional poderá escolher entre comissão de 10% e assinatura de R$ 49,90 mensais. A assinatura substituirá a comissão, não será somada a ela. As condições completas ainda estão em definição.</p>
+<form id="comparar-planos">
+<label for="base-planos">Base mensal dos serviços para simulação (R$)</label>
+<input id="base-planos" name="base" type="text" inputmode="decimal" autocomplete="off" maxlength="32" value="1000,00" required aria-describedby="ajuda-valores">
+<div class="campos">
+<div><label for="taxa-planos">Comissão simulada (%)</label><input id="taxa-planos" name="taxa" type="text" inputmode="decimal" autocomplete="off" maxlength="32" value="10" required></div>
+<div><label for="mensalidade-planos">Mensalidade simulada (R$)</label><input id="mensalidade-planos" name="mensalidade" type="text" inputmode="decimal" autocomplete="off" maxlength="32" value="49,90" required></div>
+</div>
+<p id="ajuda-valores">Use até duas casas decimais, sem separador de milhar. Você pode alterar os valores para comparar cenários; isso não muda tarifas ou seu cadastro.</p>
+<button type="submit">Comparar custos</button><button type="reset" class="secundario">Restaurar valores</button>
+<p id="erro-planos" role="alert"></p>
+</form>
+<section id="resultado-planos" aria-labelledby="titulo-planos" hidden>
+<h2 id="titulo-planos">Comparação do mês simulado</h2>
+<table><caption>Alternativas de custo para o profissional</caption><thead><tr><th scope="col">Modelo</th><th scope="col">Custo mensal</th></tr></thead><tbody>
+<tr><th scope="row">Comissão</th><td id="custo-comissao">—</td></tr>
+<tr><th scope="row">Assinatura</th><td id="custo-assinatura">—</td></tr>
+</tbody></table>
+<p id="comparacao-planos" role="status"></p>
+</section>
+<p>Valores brutos: taxas de pagamento, tributos, estornos e custos de atendimento não estão incluídos. A base da comissão real ainda será definida. O cálculo arredonda o agregado mensal informado; a cobrança por serviço poderá exigir regra própria.</p>
+<p>Esta tela não verifica os seis meses de cadastro, não escolhe seu plano e não garante quantidade de serviços ou ganhos. Os dados ficam apenas nesta página enquanto ela está aberta.</p>
+<a href="./index.html">Voltar ao aplicativo</a>
+</main>
+</body>
+</html>

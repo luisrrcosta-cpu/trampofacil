@@ -1182,3 +1182,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Próximo: fechar as regras comerciais pendentes antes de conectar qualquer simulação ao cadastro/plano; demais frentes independentes podem seguir sem implementar cobrança presumida. A questão de informação fiscal antes da contratação também permanece registrada no planejamento, sem afirmar que filtro já existe.
 
 - CI confirmada na fonte 28fa275704fa51d334c48dbbbc6edef4f2378f7d: geral/interface e regressões 47400324135 success, 377/377 e zero falhas; pacote 47400324172, financeiro 47400324152, central 47400324426, contratos 47400324177 e PostgreSQL 47400324214 também success. Nenhuma alteração de interface publicada ou integração de cobrança nesta entrega.
+
+
+## 04/12/2026 — comparador de planos na interface e adesão opcional confirmada
+
+- Retomada por d6efdcfb63e86e4a0e0137121efe8616962926df e documento de progresso. Decisão respondida pelo proprietário nesta etapa: depois dos seis meses, o profissional poderá escolher continuar nos 10% ou pagar R$ 49,90 mensais. Plano comercial e pendências financeiras atualizados; nenhuma transição obrigatória ou automática.
+- Única entrega de interface: comparar-planos.html/css/ui.js, usando o comparador puro já testado. Campos de base mensal, percentual e mensalidade editáveis para cenários, inicialmente com 10% e R$ 49,90; não alteram tarifas nem cadastro. Mensagem explícita de simulação sem contratação/cobrança, escolha opcional, custos não incluídos, base a definir e ausência de avaliação dos seis meses.
+- Entrada em vírgula ou ponto com até duas casas, sem milhares/símbolos/expoentes; conversão para inteiros e limites seguros com BigInt. Formatação monetária preserva centavos inclusive nos valores máximos. Resultados são limpos ao editar, restaurar ou sair da página. CSP connect-src none e form-action none; nenhum token, configuração de API, persistência ou comunicação externa.
+- Link na seção Simulação de pagamento abre em outra aba com noopener/noreferrer, preservando a sessão em memória do aplicativo. Empacotamento inclui página, CSS, módulo da tela e comparador; ainda sem API de assinatura ou botão de adesão.
+- Dois testes locais novos de valores aprovados e sintaxe validada. Teste Chromium com rede interceptada cobre custos, igualdade, erros, edição, restauração, precisão máxima, armazenamento vazio, CSP, tela móvel e ausência de chamadas externas/cobrança. Resultado CI ainda a confirmar; não houve execução de navegador local.
+- Próximo: concluir testes e publicar somente na mesma prévia privada. Cobranças, produção, dados, políticas e operadores preservados. Regras de base/taxas/datas/cancelamento ainda precisam ser fechadas antes de implementar adesão efetiva.
