@@ -62,6 +62,18 @@ test('voltar do cadastro pede confirmação apenas com dados e preserva formulá
  assert.equal(await page.locator('#profissional select[name="tipo_prestador"]').inputValue(),'');
  assert.equal(await page.getByLabel('Descrição do serviço (opcional)',{exact:true}).inputValue(),'');
  assert.equal(await page.locator('#contador-perfil-profissional').textContent(),'0/1000 caracteres');
+ // A declaração isolada conta como edição; vazia/desmarcada não conta.
+ const declaracao=page.locator('#profissional [name="emite_nota_fiscal"]');
+ await declaracao.check();aceitar=false;
+ const antes=dialogos;
+ await page.locator('#profissional').getByRole('button',{name:'Voltar',exact:true}).click();
+ assert.equal(dialogos,antes+1);assert.equal(await declaracao.isChecked(),true);
+ aceitar=true;await page.locator('#profissional').getByRole('button',{name:'Voltar',exact:true}).click();
+ await page.getByRole('button',{name:'Sou Profissional',exact:true}).click();
+ assert.equal(await declaracao.isChecked(),false);
+ const depois=dialogos;
+ await page.locator('#profissional').getByRole('button',{name:'Voltar',exact:true}).click();
+ assert.equal(dialogos,depois);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
  assert.equal(externas,0);
 });

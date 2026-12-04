@@ -257,6 +257,7 @@ for (const botao of document.querySelectorAll('[data-pagina]')) {
     if (secao.id === 'solicitacoes' && typeof confirmarSaidaPropostas === 'function' && !confirmarSaidaPropostas()) return;
     const formulario = secao.querySelector('[data-cadastro], #form-solicitacao');
     const preenchido = formulario && Array.from(formulario.querySelectorAll('input,textarea,select')).some(campo => {
+      if (campo.type === 'checkbox') return campo.checked !== campo.defaultChecked;
       if (campo.tagName === 'SELECT') {
         const padrao = Array.from(campo.options).findIndex(opcao => opcao.defaultSelected);
         return campo.selectedIndex !== (padrao < 0 ? 0 : padrao);
