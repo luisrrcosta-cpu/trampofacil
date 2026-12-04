@@ -26,7 +26,7 @@ test('fotos: prepara JPEG, salva, revisa, exibe e remove sem expor o original ou
     const caminho=url.pathname.split('/fotos-profissionais/')[1];const bytes=req.postDataBuffer();
     assert.equal(req.headers()['content-type'],'image/jpeg');assert.equal(req.headers()['x-upsert'],'false');assert.equal(req.headers().authorization,'Bearer sessao-dono');
     assert.ok(bytes.length>0&&bytes.length<=262144);assert.equal(bytes[0],255);assert.equal(bytes[1],216);assert.ok(!url.pathname.includes('original.png'));
-    arquivos.set(caminho,bytes);envios.push(caminho);return route.fulfill({json:{Key:caminho}});
+    arquivos.set(caminho,bytes);envios.push(caminho);return route.fulfill({status:400,json:{statusCode:'409',error:'Duplicate',message:'The resource already exists'}});
    }
    if(req.method()==='DELETE'){
     const caminhos=req.postDataJSON().prefixes;limpezas.push(...caminhos);

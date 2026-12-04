@@ -116,7 +116,9 @@ async function alterarFotoProfissional(remover=false){
   if(!remover&&!tentativaFoto.enviada){
    const r=await controleSessao.requisitar(token=>requisitarStorage('object/'+bucketFotos+'/'+caminho,{metodo:'POST',body:fotoEscolhida,tipo:'image/jpeg',token}));
    if(!atual())return;if(r.status===401){exigirNovoLogin('perfil');return;}
-   if(!r.ok&&r.status!==409)throw new Error();tentativaFoto.enviada=true;
+   let duplicada=r.status===409;
+   if(!r.ok&&!duplicada&&r.status===400){const erro=await r.json().catch(()=>null);duplicada=erro?.error==='Duplicate'&&String(erro?.statusCode)==='409';}
+   if(!atual())return;if(!r.ok&&!duplicada)throw new Error();tentativaFoto.enviada=true;
   }
   const filtros=new URLSearchParams({usuario_id:'eq.'+perfil.usuario,foto_path:antigo===null?'is.null':'eq.'+antigo,select:'usuario_id,foto_path'});
   const r=await controleSessao.requisitar(token=>enviar('/rest/v1/profissionais?'+filtros,{foto_path:caminho},token,'return=representation','PATCH'));
