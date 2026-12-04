@@ -766,8 +766,8 @@ label input,label select,label textarea{font-weight:400}
 <p role="status" id="status-central">Área restrita.</p>
 <div id="indicadores-central" hidden><p>Chamados carregados: <span id="total-central">—</span> · Urgentes: <span id="urgentes-central">—</span> · Aguardando profissional: <span id="aguardando-central">—</span> · Maior espera: <span id="espera-central">—</span></p></div>
 <div class="central-tabela"><table id="fila-central" hidden><caption>Chamados aguardando atendimento, urgentes primeiro</caption><thead><tr><th>Prioridade</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th>Recebido em</th></tr></thead><tbody id="chamados-central"></tbody></table></div>
-<nav id="paginacao-central" aria-label="Paginação da fila" hidden></nav>
-<p>A consulta mostra até 20 chamados. Os indicadores consideram somente essa página.</p>
+<nav id="paginacao-central" aria-label="Paginação da fila" hidden><button type="button" id="anterior-fila-central" disabled>Anterior</button><p id="pagina-fila-central" aria-live="polite"></p><button type="button" id="proxima-fila-central" disabled>Próxima</button></nav>
+<p>Cada página mostra até 20 chamados. Os indicadores consideram somente essa página. A fila pode mudar durante a navegação; Atualizar fila reinicia na primeira página.</p>
 <button type="button" data-pagina="inicio">Página inicial</button>
 </section>
 </main>
@@ -791,6 +791,7 @@ label input,label select,label textarea{font-weight:400}
 <script src="painel-central-integracao.js" defer></script>
 </body>
 </html>
+
 
 
 

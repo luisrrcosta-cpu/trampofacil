@@ -14,9 +14,9 @@ export function criarClienteFilaCentral(controleSessao,config,obterOrigem,transp
    body:JSON.stringify(payload),credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),
   });
  });
- return async()=>{
+ return async(pagina=0)=>{
   if(!permitido())throw new Error('Central indisponível nesta origem.');
-  const dados=await consulta();
+  const dados=await consulta(pagina);
   const campos='bairro,categoria,criado_em,estado,id,urgencia';
   if(!dados.every(c=>c && typeof c==='object' && !Array.isArray(c) && Object.keys(c).sort().join(',')===campos &&
    typeof c.id==='string' && uuid.test(c.id) && ['eletricista','encanador','chaveiro','manutencao-residencial'].includes(c.categoria) &&
@@ -27,3 +27,4 @@ export function criarClienteFilaCentral(controleSessao,config,obterOrigem,transp
   return dados;
  };
 }
+

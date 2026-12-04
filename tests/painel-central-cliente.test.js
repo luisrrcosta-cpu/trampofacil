@@ -8,7 +8,7 @@ const linha={id:'11111111-1111-4111-8111-111111111111',categoria:'eletricista',u
 test('cliente fila envia somente paginação ao endpoint exato sem cookies, cache ou redirects',async()=>{
  const c=criarClienteFilaCentral(controle,config,()=>origem,async(url,op)=>{
   assert.equal(url,config.url+'/rest/v1/rpc/central_consultar_fila');assert.equal(op.method,'POST');
-  assert.deepEqual(JSON.parse(op.body),{p_limite:20,p_offset:0});
+  assert.deepEqual(JSON.parse(op.body),{p_limite:21,p_offset:0});
   assert.equal(op.headers.Authorization,'Bearer token-ficticio');assert.equal(op.headers.apikey,config.chavePublicavel);
   assert.equal(op.credentials,'omit');assert.equal(op.redirect,'error');assert.equal(op.cache,'no-store');assert.ok(op.signal);
   return {ok:true,json:async()=>[linha]};
@@ -22,7 +22,8 @@ test('cliente fila bloqueia outras origens e configuração de produção antes 
 });
 test('cliente fila recusa acesso negado, dados excessivos e payload inesperado',async()=>{
  await assert.rejects(criarClienteFilaCentral(controle,config,()=>origem,async()=>({ok:false,status:403}))(),/não autorizada/);
- for(const dados of [[{...linha,telefone:'nao-expor'}],[{...linha,id:'invalido'}],[{...linha,estado:'concluido'}],[{...linha,bairro:'\nCentro'}],[{...linha,criado_em:'invalido'}],[linha,linha],Array(21).fill(linha)]){
+ for(const dados of [[{...linha,telefone:'nao-expor'}],[{...linha,id:'invalido'}],[{...linha,estado:'concluido'}],[{...linha,bairro:'\nCentro'}],[{...linha,criado_em:'invalido'}],[linha,linha],Array(22).fill(linha)]){
   await assert.rejects(criarClienteFilaCentral(controle,config,()=>origem,async()=>({ok:true,json:async()=>dados}))(),/inválida/);
  }
 });
+
