@@ -195,7 +195,7 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <h2 id="titulo-como-funciona">Como funciona o TrampoFácil</h2>
 <h3>Para contratar um serviço</h3>
 <ol>
-<li>Em “Buscar profissionais”, informe o serviço e a cidade. Abra “Solicitar serviço” no perfil escolhido.</li>
+<li>Em “Buscar profissionais”, informe o serviço e a cidade. Se precisar de nota fiscal, marque “Necessito de nota fiscal” antes de escolher: os resultados serão filtrados pelos profissionais que declararam emitir para os serviços anunciados. Abra “Solicitar serviço” no perfil escolhido.</li>
 <li>Entre na sua conta e complete seu cadastro de cliente. Descreva o que precisa, a região aproximada e o prazo desejado.</li>
 <li>Acompanhe em “Minhas solicitações”. Quando receber um orçamento, confira o valor e use o histórico e as mensagens para combinar os detalhes.</li>
 <li>Aceite o orçamento quando estiver de acordo. Depois da entrega, confira o serviço antes de confirmar a conclusão.</li>
@@ -210,7 +210,7 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <h3>Antes de combinar</h3>
 <p>Use as mensagens do pedido para combinar o que será feito, materiais, local e prazo. Evite colocar documentos e endereço completo na descrição inicial.</p>
 <p>Pagamentos online ainda não estão disponíveis. Aceitar uma proposta registra o orçamento combinado e não realiza cobrança. O simulador mostra uma estimativa, sem movimentar dinheiro.</p>
-<p>O pedido de nota fiscal pode ser acompanhado pelo aplicativo. A emissão e a entrega são combinadas com o profissional; o TrampoFácil não emite nem verifica o documento.</p>
+<p>Ao solicitar o serviço com o filtro “Necessito de nota fiscal”, essa exigência será incluída na descrição enviada antes do orçamento. O pedido de nota fiscal pode ser acompanhado pelo aplicativo. A emissão e a entrega são combinadas com o profissional; o TrampoFácil não emite nem verifica o documento.</p>
 <h3>Dúvidas durante a contratação</h3>
 <details class="ajuda-duvida">
 <summary>O que significa cada etapa do serviço?</summary>
@@ -673,12 +673,12 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <section id="nova-solicitacao" class="card" hidden>
 <h2>Solicitar serviço</h2>
 <p id="profissional-escolhido"></p>
-<p id="exigencia-nota-pedido" hidden>Nota fiscal necessária: esta exigência será enviada ao profissional junto com o pedido, antes do orçamento.</p>
+<p id="exigencia-nota-pedido" hidden>Nota fiscal necessária: esta exigência será enviada ao profissional junto com o pedido, antes do orçamento. Confirme com ele as condições de emissão e entrega antes de aceitar a proposta. Este pedido não confirma que a nota já foi emitida.</p>
 <form id="form-solicitacao" method="post">
 <label for="modelo-solicitacao">Modelo de pedido (opcional)</label><select id="modelo-solicitacao"><option value="">Escrever do zero</option><option value="reparo">Reparo ou manutenção</option><option value="instalacao">Instalação</option><option value="reforma">Obra ou reforma</option><option value="limpeza">Limpeza ou organização</option><option value="outro">Outro serviço</option></select>
 <label>Título<input name="titulo" minlength="3" maxlength="120" required></label>
 <label>Descrição<textarea name="descricao" minlength="10" maxlength="3000" aria-describedby="ajuda-descricao" required></textarea></label>
-<p id="ajuda-descricao">Explique o serviço, o local aproximado e quando precisa. Não informe endereço completo nem dados pessoais. <span id="contador-descricao">0/3000 caracteres</span></p>
+<p id="ajuda-descricao">Explique o serviço, o local aproximado e quando precisa. Não informe endereço completo nem dados pessoais. Escreva pelo menos 10 caracteres. O limite total é de 3.000 caracteres e inclui o texto da exigência de nota fiscal, quando selecionada. <span id="contador-descricao">0/3000 caracteres</span></p>
 <button type="submit">Enviar solicitação</button>
 </form>
 <p id="status-envio" role="status"></p>

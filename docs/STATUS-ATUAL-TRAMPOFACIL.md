@@ -1351,3 +1351,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Financeiro 47447544777, contratos 47447544788, central 47447544811, PostgreSQL 47447544825 e preparação do pacote 47447544848 concluídos com success.
 - Revisão desta etapa encerrada com uma correção comprovada; não representa auditoria integral nem validação de produção. Publicação continua pendente no mesmo Sites privado, aguardando recuperação do acesso pelo suporte. Produção, dados e bloqueio dos pagamentos reais preservados.
 - Próxima tarefa independente de publicação: conferir textos e orientações do fluxo de contratação, começando pela apresentação do limite e exigência fiscal no formulário; não ativar cobrança nem ampliar o escopo para regras financeiras sem necessidade.
+
+## 04/12/2026 — orientações da contratação e nota fiscal
+
+- Último commit consultado a091159fab082d144b5f9df8528bea83218d5a96. Única tarefa: conferir textos e orientações da contratação, iniciando pelo limite da descrição e exigência fiscal.
+- Ajuda “Como funciona” agora orienta marcar “Necessito de nota fiscal” antes de escolher, explica o filtro por declaração do profissional e que a exigência vai ao prestador antes do orçamento.
+- Formulário esclarece o mínimo de 10 caracteres, o limite total de 3.000 incluindo o texto fiscal reservado e orienta confirmar as condições de emissão/entrega antes do aceite. A exigência registrada não é uma nota já emitida. Mantida a informação de que a plataforma não emite nem verifica o documento.
+- Alteração apenas de conteúdo textual em index.html, sem novo fluxo, regra fiscal, promessa de conformidade, JavaScript, CSS, API, SQL, valores ou autenticação. Não foi necessário criar testes que espelhem os novos textos; executar verificações existentes e preparação da interface.
+- CI pendente. Produção/dados e bloqueio de pagamentos reais preservados. Publicação permanece dependente de recuperar o acesso ao mesmo Sites privado.
