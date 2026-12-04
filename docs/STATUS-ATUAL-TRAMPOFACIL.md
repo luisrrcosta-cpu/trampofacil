@@ -1343,3 +1343,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Única correção: contador inclui o prefixo e informa sua inclusão; maxlength reserva esse espaço quando há exigência de nota e volta a 3.000 na próxima seleção sem o filtro. O mesmo prefixo é compartilhado com a montagem do envio; não se remove a exigência nem se trunca o texto digitado. Validação final de 3.000 continua mantida.
 - Regressão Chromium do perfil público ampliada: preencher exatamente o espaço restante, conferir contador/maxlength e enviar uma descrição final de exatamente 3.000; nova seleção sem nota restaura o limite e não herda a exigência.
 - Sintaxe dos dois arquivos conferida. CI pendente. Nenhuma migração, mudança de API, produção, dados, assinaturas ou pagamentos. Site não publicado; encaminhamento ao suporte especializado confirmado pelo usuário em captura, com retorno previsto na mesma conversa e por e-mail, sem garantia de prazo.
+
+### Validação concluída do limite com nota fiscal
+
+- Código d0d3408134c2c9cf64a17239b62332f589c8fe11. CI 47447544770 / job 145440733004: 394 testes aprovados, zero falhas, incluindo o envio no limite e restauração do contador sem nota no Chromium.
+- Verificação isolada adicional da função do contador: reserva de prefixo, total final 3.000 e troca sem nota aprovados. Sintaxe dos dois arquivos aprovada.
+- Financeiro 47447544777, contratos 47447544788, central 47447544811, PostgreSQL 47447544825 e preparação do pacote 47447544848 concluídos com success.
+- Revisão desta etapa encerrada com uma correção comprovada; não representa auditoria integral nem validação de produção. Publicação continua pendente no mesmo Sites privado, aguardando recuperação do acesso pelo suporte. Produção, dados e bloqueio dos pagamentos reais preservados.
+- Próxima tarefa independente de publicação: conferir textos e orientações do fluxo de contratação, começando pela apresentação do limite e exigência fiscal no formulário; não ativar cobrança nem ampliar o escopo para regras financeiras sem necessidade.
