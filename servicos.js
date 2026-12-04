@@ -132,6 +132,7 @@ elemento('limpar-filtros-solicitacoes').addEventListener('click', () => {
 elemento('menu-servicos').hidden = !integrado;
 
 function iniciarSessao(sessao) {
+  if(typeof limparPerfilPublico==='function')limparPerfilPublico();
   if(typeof limparFotosSessao==='function')limparFotosSessao();
   // Uma expiração conserva o preenchimento só para a conta que o iniciou.
   if (sessao && titularPedido && titularPedido !== sessao.usuario) {
@@ -183,6 +184,16 @@ function botaoAcao(rotulo, acao) {
   botao.type = 'button';
   botao.addEventListener('click', acao);
   return botao;
+}
+
+function selecionarProfissional(profissional,necessitaNota=false) {
+  if(ocupado)return;
+  profissionalEscolhido={...profissional,necessita_nota_fiscal:necessitaNota===true};
+  elemento('exigencia-nota-pedido').hidden=!profissionalEscolhido.necessita_nota_fiscal;
+  titularPedido=sessaoServicos?.usuario;tentativa=undefined;formularioPedido.reset();
+  atualizarContadorDescricaoPedido();elemento('status-envio').textContent='';
+  elemento('profissional-escolhido').textContent=`${profissional.nome} · ${profissional.servico}`;
+  proteger('nova-solicitacao');
 }
 
 async function procurar(filtros, pagina) {
@@ -267,18 +278,9 @@ async function procurar(filtros, pagina) {
           card.append(descricao);
         }
       }
-      card.append(botaoAcao('Solicitar serviço', () => {
-        if (ocupado) return;
-        profissionalEscolhido = {...profissional, necessita_nota_fiscal:filtrosAtuais.necessita_nota_fiscal};
-        elemento('exigencia-nota-pedido').hidden = !profissionalEscolhido.necessita_nota_fiscal;
-        titularPedido = sessaoServicos?.usuario;
-        tentativa = undefined;
-        formularioPedido.reset();
-        atualizarContadorDescricaoPedido();
-        elemento('status-envio').textContent = '';
-        elemento('profissional-escolhido').textContent = `${profissional.nome} · ${profissional.servico}`;
-        proteger('nova-solicitacao');
-      }));
+      const verPerfil=botaoAcao('Ver perfil',()=>abrirPerfilPublico(profissional.id,filtrosAtuais.necessita_nota_fiscal,verPerfil));
+      verPerfil.className='voltar';
+      card.append(verPerfil,botaoAcao('Solicitar serviço',()=>selecionarProfissional(profissional,filtrosAtuais.necessita_nota_fiscal)));
       listaBusca.append(card);
       if(typeof registrarFotoCatalogo==='function')registrarFotoCatalogo(card,profissional.id);
     }
@@ -1271,6 +1273,7 @@ function abrirNegociacao(pedido) {
   }
   abrirConversa(pedido.id,'Olá! Gostaria de negociar este orçamento. Podemos conversar sobre o valor e os detalhes do serviço?');
 }
+
 
 
 

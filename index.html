@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-sRlPIzedCyOuwP5oin9I8rGk6czT3H37ET5frBQmn5E='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-wlDo2hnM/6YJUTTHKS4DuhufDIXMN63wMjNsKLm8d+c='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrampoFácil</title>
@@ -145,6 +145,7 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 }
 @media screen{.profissional-foto{display:block;flex:0 0 64px;width:64px;height:64px;object-fit:cover;border-radius:16px;border:1px solid #d6e1ed}#foto-profissional{margin:20px 0;padding-top:16px;border-top:1px solid #d6e1ed}#foto-profissional-previa .profissional-foto{width:128px;height:128px}#foto-profissional-arquivo{padding:10px;min-width:0}#foto-profissional-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(max-width:420px){.profissional-cabecalho .profissional-foto{flex-basis:52px;width:52px;height:52px}}}
 @media screen{.galeria-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.galeria-item{margin:0;padding:12px;min-width:0;border:1px solid #d6e1ed;border-radius:14px}.galeria-item figcaption{padding:10px 0;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}.galeria-imagem .profissional-foto{width:100%;height:180px;object-fit:contain;background:#f4f7fb}.galeria-catalogo{margin-top:16px}.galeria-catalogo summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:700;color:#12345b;overflow-wrap:anywhere}#galeria-profissional{margin:24px 0;padding-top:16px;border-top:1px solid #d6e1ed}#galeria-previa .profissional-foto{width:180px;height:180px;max-width:100%;object-fit:contain}#galeria-arquivo{padding:10px;min-width:0}#galeria-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(min-width:540px){.galeria-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}}
+@media screen{.perfil-publico-apresentacao{display:flex;align-items:center;gap:18px;margin:22px 0}.perfil-publico-apresentacao>div{min-width:0;flex:1}.perfil-publico-apresentacao .profissional-iniciais,.perfil-publico-apresentacao .profissional-foto{width:96px;height:96px;flex:0 0 96px;border-radius:20px}.perfil-publico-apresentacao h3{font-size:24px;line-height:1.25;margin:0 0 8px}.perfil-publico-apresentacao p{margin:6px 0}.perfil-publico-servico{font-weight:700;color:#8d3800}.perfil-publico-descricao{white-space:pre-wrap;overflow-wrap:anywhere}.perfil-publico-fiscal{border-left:3px solid #ff7900;border-radius:10px;background:#fff0df;color:#713000;padding:14px}#solicitar-perfil-publico{background:#c64c00;border-color:#c64c00}#perfil-publico-conteudo .galeria-catalogo{border-top:1px solid #d6e1ed;padding-top:10px}@media(max-width:420px){.perfil-publico-apresentacao{gap:12px;align-items:flex-start}.perfil-publico-apresentacao .profissional-iniciais,.perfil-publico-apresentacao .profissional-foto{width:72px;height:72px;flex-basis:72px;border-radius:16px}.perfil-publico-apresentacao h3{font-size:22px}}}
 </style>
 </head>
 <body>
@@ -638,6 +639,14 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <button class="voltar" type="button" data-pagina="inicio">Página inicial</button>
 </section>
 
+<section id="perfil-publico" class="card" hidden>
+<h2>Perfil profissional</h2>
+<div id="perfil-publico-conteudo"></div>
+<p id="nota-perfil-publico" class="perfil-publico-fiscal" hidden>Necessito de nota fiscal: esta exigência será mantida no seu pedido.</p>
+<p id="status-perfil-publico" role="status" aria-live="polite"></p>
+<button id="solicitar-perfil-publico" type="button" disabled>Solicitar serviço</button>
+<button id="voltar-perfil-publico" class="voltar" type="button">Voltar à busca</button>
+</section>
 <section id="entrar" class="card" hidden>
 <h2>Entrar na conta</h2>
 <form id="form-entrar" method="post">
@@ -884,9 +893,11 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <script src="fotos-profissionais.js" defer></script>
 <script src="galeria-modelo.js" defer></script>
 <script src="galeria-profissionais.js" defer></script>
+<script src="perfil-publico.js" defer></script>
 <script src="painel-central-integracao.js" defer></script>
 </body>
 </html>
+
 
 
 
