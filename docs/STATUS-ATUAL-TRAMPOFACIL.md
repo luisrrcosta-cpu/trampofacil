@@ -1180,3 +1180,5 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Quatro testes locais aprovados: cenários 0/300/499/1000/5000 reais, igualdade, meio centavo, valores grandes, entradas inválidas e ausência de mudança de estado. CI geral deste commit ainda a confirmar.
 - Produção, dados, segurança, planos de usuários e bloqueio de pagamentos reais preservados. Nenhuma publicação ou cobrança. Conta de operador da central segue pendente de confirmação explícita de e-mail; não foi inferida.
 - Próximo: fechar as regras comerciais pendentes antes de conectar qualquer simulação ao cadastro/plano; demais frentes independentes podem seguir sem implementar cobrança presumida. A questão de informação fiscal antes da contratação também permanece registrada no planejamento, sem afirmar que filtro já existe.
+
+- CI confirmada na fonte 28fa275704fa51d334c48dbbbc6edef4f2378f7d: geral/interface e regressões 47400324135 success, 377/377 e zero falhas; pacote 47400324172, financeiro 47400324152, central 47400324426, contratos 47400324177 e PostgreSQL 47400324214 também success. Nenhuma alteração de interface publicada ou integração de cobrança nesta entrega.
