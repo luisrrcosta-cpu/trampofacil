@@ -1051,3 +1051,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 
 - Verificação remota: RLS ativa nas três tabelas; SELECT negado a anon, authenticated e service_role; EXECUTE negado aos três papéis nas três funções, todas security invoker.
 - Preparado candidato central-criar-chamado para entrada manual por operador ativo; ainda não aplicado nem testado.
+
+
+## 04/12/2026 — sessão obrigatória na entrada manual da central
+
+- Retomada pelo último commit a6d7c55ad3e5abe6d9f3f5493cb72db1ac1fe1c3 e pelo documento de progresso. A API contratual já avançou em outras etapas; nenhum candidato antigo desta conversa foi reaplicado.
+- Única tarefa executada: reforçar autenticação do candidato privado central-criar-chamado-candidato.sql antes da camada RPC. Além do operador ativo derivado de auth.uid(), exige role authenticated, usuário não anônimo, exp numérico vigente e session_id válido existente em auth.sessions para o mesmo usuário. Considera not_after e revalida tempo após aguardar lock do operador. Ordem: sessão FOR SHARE, operador FOR UPDATE.
+- Teste local PGlite aprovado (1 cenário integrado com múltiplas verificações): cadastro válido e trim, anonimato, role inválida, exp ausente/expirado/tipo incorreto, sessão inválida/inexistente/alheia/revogada/expirada, operador inativo e acesso negado a anon/authenticated/service_role. Uma única linha persistida no banco descartável; tentativas rejeitadas não criam chamados. Verificação de sintaxe JS aprovada.
+- Não foi testada concorrência em conexões PostgreSQL independentes nesta entrega. Nenhum SQL aplicado remotamente, endpoint exposto, operador provisionado, publicação ou movimentação financeira. Produção e dados hospedados preservados; pagamentos reais continuam bloqueados.
+- Próximo: validar concorrência (revogação e expiração durante espera) e integrar autorização RPC autenticada com provisionamento controlado; ainda não há endpoint ativo do painel. O reforço de sessão desta entrega abrange criação manual; consulta/transição privadas ainda precisam da mesma revisão antes de exposição.
