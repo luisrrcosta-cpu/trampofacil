@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {criarConsultaCentral} from '../painel-central-acesso.js';
+test('consulta usa token da sessão e paginação limitada',async()=>{
+ const controle={requisitar:fn=>fn('token-ficticio')};
+ const consulta=criarConsultaCentral(controle,async(token,args)=>{
+ assert.equal(token,'token-ficticio');assert.deepEqual(args,{p_limite:20,p_offset:0});
+ return {ok:true,json:async()=>[{estado:'novo'}]};
+ });
+ assert.deepEqual(await consulta(),[{estado:'novo'}]);
+});
+test('consulta falha fechada sem sessão, acesso negado ou resposta inválida',async()=>{
+ const semSessao={requisitar:async()=>{throw new Error('Sem sessão')}};
+ await assert.rejects(criarConsultaCentral(semSessao,()=>assert.fail('não deve chamar transporte'))(),/Sem sessão/);
+ const controle={requisitar:fn=>fn('teste')};
+ await assert.rejects(criarConsultaCentral(controle,async()=>({ok:false,json:()=>assert.fail()}))(),/não autorizada/);
+ for(const dados of [{},Array(21).fill({})]) await assert.rejects(criarConsultaCentral(controle,async()=>({ok:true,json:async()=>dados}))(),/Resposta inválida/);
+});
