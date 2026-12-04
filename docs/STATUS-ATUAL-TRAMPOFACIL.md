@@ -1071,3 +1071,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Próximo após CI aprovada: revisar autenticação das consultas/transições e camada RPC antes da integração do painel. Não ativar o candidato de criação somente porque a suíte de concorrência passou.
 
 - Resultado CI confirmado na fonte 1c11f03cdcc3868065caa102a50b79f8462e4750: central 47358828193 aprovada, com os cinco PASS verificados nos logs do job 145130504595. Geral/interface e regressões 47358828172, financeiro 47358828069, concorrência PostgreSQL anterior 47358828132 e contratos 47358828213 também concluíram success. Nenhuma alteração funcional adicional após os testes; este registro apenas consolida a evidência.
+
+
+## 04/12/2026 — sessão vigente nas consultas e transições da central
+
+- Única pendência executada após 0652a5208b09a747ad2eb8949d057d92a151baa5: revisão da autenticação dos candidatos privados consultar_fila e transitar_autorizado. Exigem role authenticated, is_anonymous=false, exp numérico vigente, session_id existente para auth.uid() e not_after válido, mantendo operador ativo sob lock e identidade fora do payload.
+- Ordem de locks: sessão FOR SHARE, operador FOR UPDATE; na transição, chamado FOR UPDATE antes da última validação temporal. Sessão expirada durante espera no operador ou chamado não autoriza alteração. Revoke explícito inclui service_role. A função interna transitar permanece privada e sem alteração de concessões; não foi exposta ao cliente.
+- Oito testes locais aprovados: criação existente, consulta com paginação/prioridade e transição/auditoria, com casos negativos de autenticação e papéis comuns, além de cinco guardas de isolamento da suíte PostgreSQL. Sintaxe do script concorrente validada.
+- Suíte PostgreSQL da central ampliada com nove disputas adicionais (revogação, desativação, exp e not_after nas duas operações, e exp durante espera no chamado) e fluxo válido com auditoria única. Resultado CI deste commit ainda a confirmar; não confundir execução local PGlite com concorrência real.
+- Nenhuma migração aplicada, acesso público concedido, operador provisionado, publicação, exclusão ou pagamento real. Banco hospedado, produção e bloqueio financeiro preservados. Candidatos revistos continuam não aplicados.
+- Próximo após CI: camada RPC autenticada e provisionamento controlado da central, com testes antes da integração do painel.

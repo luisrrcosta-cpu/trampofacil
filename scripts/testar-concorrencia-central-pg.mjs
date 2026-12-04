@@ -19,7 +19,7 @@ try {
  create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;`);
- for(const nome of ['central-chamados','central-operadores','central-criar-chamado'])
+ for(const nome of ['central-chamados','central-historico','central-transicao','central-operadores','central-transicao-autorizada','central-consulta','central-criar-chamado'])
   await admin.unsafe(await readFile(new URL('../supabase/homologacao/'+nome+'-candidato.sql',import.meta.url),'utf8'));
  const operador=randomUUID(),sessao=randomUUID();
  await admin`insert into auth.users values(${operador})`;
@@ -84,6 +84,60 @@ try {
  assert.equal((await pendente).error,undefined);assert.equal(await contar(),1);
  await negar(resultado(criar(b)));assert.equal(await contar(),1);
  console.log('PASS cadastro anterior preservado; revogação bloqueia novos cadastros');
+
+ // Consulta e transição usam o mesmo ciclo de autorização sob contenção real.
+ await admin`insert into auth.sessions values(${sessao},${operador},null)`;
+ const chamado=(await admin`select id from central_atendimento.chamados limit 1`)[0].id;
+ const consultar=c=>c`select * from central_atendimento.consultar_fila(20,0)`;
+ const transitar=c=>c`select central_atendimento.transitar_autorizado(${chamado},'novo','aguardando_profissional')`;
+ const inalterado=async()=>{
+  assert.equal((await admin`select estado from central_atendimento.chamados where id=${chamado}`)[0].estado,'novo');
+  assert.equal((await admin`select count(*)::int n from central_atendimento.historico`)[0].n,0);
+ };
+ for(const [nome,operacao] of [['consulta',consultar],['transição',transitar]]){
+  await entrar(b);
+  await a`begin`;await a`delete from auth.sessions where id=${sessao}`;
+  pendente=resultado(operacao(b));await esperarLock(pidB,pidA);await a`commit`;
+  await negar(pendente);await inalterado();
+  console.log('PASS '+nome+' recusada após revogação concorrente');
+  await admin`insert into auth.sessions values(${sessao},${operador},null)`;
+
+  await a`begin`;await a`update central_atendimento.operadores set ativo=false where usuario_id=${operador}`;
+  pendente=resultado(operacao(b));await esperarLock(pidB,pidA);await a`commit`;
+  await negar(pendente);await inalterado();
+  console.log('PASS '+nome+' recusada após desativação concorrente');
+  await admin`update central_atendimento.operadores set ativo=true where usuario_id=${operador}`;
+
+  exp=Math.floor(Date.now()/1000)+2;await entrar(b,{exp});
+  await a`begin`;await a`select usuario_id from central_atendimento.operadores where usuario_id=${operador} for update`;
+  pendente=resultado(operacao(b));await esperarLock(pidB,pidA);
+  await new Promise(r=>setTimeout(r,Math.max(0,exp*1000-Date.now()+50)));await a`commit`;
+  await negar(pendente);await inalterado();
+  console.log('PASS '+nome+' recusada se token expira aguardando operador');
+  await entrar(b);
+
+  const fimSessao=new Date(Date.now()+2000);
+  await admin`update auth.sessions set not_after=${fimSessao} where id=${sessao}`;
+  await a`begin`;await a`select usuario_id from central_atendimento.operadores where usuario_id=${operador} for update`;
+  pendente=resultado(operacao(b));await esperarLock(pidB,pidA);
+  await new Promise(r=>setTimeout(r,Math.max(0,fimSessao.getTime()-Date.now()+50)));await a`commit`;
+  await negar(pendente);await inalterado();
+  console.log('PASS '+nome+' recusada se sessão expira aguardando operador');
+  await admin`update auth.sessions set not_after=null where id=${sessao}`;
+ }
+ // Também há uma segunda espera possível na transição: a própria linha do chamado.
+ exp=Math.floor(Date.now()/1000)+2;await entrar(b,{exp});
+ await a`begin`;await a`select id from central_atendimento.chamados where id=${chamado} for update`;
+ pendente=resultado(transitar(b));await esperarLock(pidB,pidA);
+ await new Promise(r=>setTimeout(r,Math.max(0,exp*1000-Date.now()+50)));await a`commit`;
+ await negar(pendente);await inalterado();
+ console.log('PASS transição recusada se token expira aguardando chamado');
+ await entrar(b);await transitar(b);
+ assert.equal((await consultar(b)).length,1);
+ assert.equal((await admin`select operador_id from central_atendimento.historico`)[0].operador_id,operador);
+ assert.equal((await admin`select count(*)::int n from central_atendimento.historico`)[0].n,1);
+ console.log('PASS consulta e transição válidas mantêm fila e auditoria');
+
 } finally {
  await Promise.allSettled([a.unsafe('rollback'),b.unsafe('rollback')]);
  await Promise.all([admin.end(),a.end(),b.end()]);
