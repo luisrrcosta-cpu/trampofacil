@@ -1095,3 +1095,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Próximo após CI: preparar migração de homologação com dependências revisadas e provisionamento controlado antes de conectar o painel; manter produção e pagamentos reais bloqueados.
 
 - CI confirmada na fonte f7ab0bcd0a2afecc657e9dd7ebf1c615aed0e66c: central 47360964210 success, com os três novos PASS RPC confirmados no job 145138029205; geral/interface e regressões 47360963972, financeiro 47360963983, concorrência PostgreSQL 47360964068 e contratos 47360964050 também success. Nenhuma mudança funcional após a validação; somente registro dos resultados.
+
+
+## 04/12/2026 — migração de atualização da central preparada
+
+- Única pendência executada sobre adaf4e4b747ae33f33767d30e0679aaac9e89d5a: preparar a migração de homologação das funções revisadas e dos wrappers RPC. Supabase CLI 2.81.3 instalado temporariamente, comandos descobertos via --help; migration new gerou supabase/migrations/20261204152531_central_rpc_autenticada_homologacao.sql. Nenhum vínculo remoto ou db push executado.
+- Upgrade exige proprietário postgres, tabelas da base privada, auth.sessions, transitar interno e RLS habilitado. Substitui funções preservando identidade/dependências, revoga acesso direto também a service_role e mantém apenas EXECUTE dos wrappers para authenticated com validação de sessão/operador. Não contém cadastro, ativação ou modificação de operadores, chamados ou histórico. A base central_privada_base documentada como aplicada anteriormente é pré-requisito; esta migração não inicializa sozinha um banco vazio.
+- Treze testes locais aprovados. Novos cenários aplicam/reaplicam o upgrade sobre base descartável com dados, comparam chamados/histórico/operadores integralmente, verificam OID estável, autorização e grants, e comprovam falha sem RLS/base sem instalar RPC parcialmente. Ativação de operador ocorre somente no fixture local, nunca em ambiente hospedado.
+- Suíte PostgreSQL da central passou a carregar o arquivo de migração sobre o núcleo privado antes de executar todas as disputas e testes RPC. CI deste commit ainda a confirmar.
+- Nenhuma aplicação remota, leitura de dados de usuários, provisionamento, publicação, exclusão ou pagamento. Produção, dados hospedados e bloqueios financeiros preservados.
+- Próximo após CI: comparar dependências e privilégios reais somente na homologação, aplicar a migração validada e verificar grants/advisors antes de qualquer provisionamento de identidade confirmada ou conexão do painel. Não habilitar operadores automaticamente nem presumir identidade por e-mail conhecido de outra integração.

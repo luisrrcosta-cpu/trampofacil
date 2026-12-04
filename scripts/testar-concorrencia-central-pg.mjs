@@ -19,8 +19,10 @@ try {
  create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;`);
- for(const nome of ['central-chamados','central-historico','central-transicao','central-operadores','central-transicao-autorizada','central-consulta','central-criar-chamado','central-rpc'])
+ for(const nome of ['central-chamados','central-historico','central-transicao','central-operadores'])
   await admin.unsafe(await readFile(new URL('../supabase/homologacao/'+nome+'-candidato.sql',import.meta.url),'utf8'));
+ await admin.unsafe(await readFile(new URL('../supabase/migrations/20261204152531_central_rpc_autenticada_homologacao.sql',import.meta.url),'utf8'));
+ console.log('PASS upgrade da central instalado sobre base privada descartável');
  const operador=randomUUID(),sessao=randomUUID();
  await admin`insert into auth.users values(${operador})`;
  await admin`insert into auth.sessions values(${sessao},${operador},null)`;
