@@ -17,3 +17,7 @@ button:disabled{opacity:.5}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #d97706;outline-offset:3px}
 @media(max-width:600px){th,td{padding:.5rem;white-space:nowrap}}
+
+#indicadores-central{margin-bottom:1rem;background:#f4f7fb}
+#indicadores-central dl{display:grid;grid-template-columns:1fr auto;gap:.65rem;margin:0}
+#indicadores-central dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
