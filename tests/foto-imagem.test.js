@@ -18,3 +18,8 @@ test('foto: JPEG tem dimensões conferidas por segmento, incluindo metadados ini
  const truncado=b.slice(0,26);assert.throws(()=>dimensoesFoto(truncado,'image/jpeg'));
  b[12]=255;b[13]=255;assert.throws(()=>dimensoesFoto(b,'image/jpeg'));
 });
+
+test('foto recebida: rejeita dimensões acima do limite de exibição antes de decodificar',async()=>{
+ await assert.rejects(prepararFoto(new Blob([png(513,100)],{type:'image/png'}),512),/Dimensões/);
+ await assert.rejects(prepararFoto(new Blob([png(100,513)],{type:'image/png'}),512),/Dimensões/);
+});

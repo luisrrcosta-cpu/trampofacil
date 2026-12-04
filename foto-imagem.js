@@ -28,12 +28,14 @@ export function dimensoesFoto(bytes, tipo) {
 }
 
 // A recodificação não conserva EXIF, nome original, animações ou transparência.
-export async function prepararFoto(arquivo) {
+export async function prepararFoto(arquivo,limiteLado=4096) {
+  if(!Number.isInteger(limiteLado)||limiteLado<1||limiteLado>4096)throw new Error('Limite de imagem inválido.');
   if(!(arquivo instanceof Blob)||arquivo.size<24||arquivo.size>MAX_ORIGINAL||!['image/jpeg','image/png'].includes(arquivo.type))throw new Error('Escolha uma foto JPEG ou PNG de até 5 MB.');
-  const bytes=new Uint8Array(await arquivo.arrayBuffer());dimensoesFoto(bytes,arquivo.type);
+  const bytes=new Uint8Array(await arquivo.arrayBuffer());const dimensoes=dimensoesFoto(bytes,arquivo.type);
+  if(dimensoes.largura>limiteLado||dimensoes.altura>limiteLado)throw new Error('Dimensões da imagem inválidas.');
   const bitmap=await createImageBitmap(arquivo);
   try{
-    if(bitmap.width<1||bitmap.height<1||bitmap.width>4096||bitmap.height>4096)throw new Error('Dimensões da imagem inválidas.');
+    if(bitmap.width<1||bitmap.height<1||bitmap.width>limiteLado||bitmap.height>limiteLado)throw new Error('Dimensões da imagem inválidas.');
     const escala=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
     const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*escala));canvas.height=Math.max(1,Math.round(bitmap.height*escala));
     const contexto=canvas.getContext('2d');if(!contexto)throw new Error('Não foi possível preparar a foto.');

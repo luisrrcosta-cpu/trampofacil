@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-LXgKcgJyg0ZTVblFIHe4yyYeOase20nTqUBeYqbZfhg='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-sRlPIzedCyOuwP5oin9I8rGk6czT3H37ET5frBQmn5E='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrampoFácil</title>
@@ -144,6 +144,7 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
  @media(forced-colors:active){.categoria-icone{color:ButtonText}.profissional-iniciais{border:1px solid CanvasText}}
 }
 @media screen{.profissional-foto{display:block;flex:0 0 64px;width:64px;height:64px;object-fit:cover;border-radius:16px;border:1px solid #d6e1ed}#foto-profissional{margin:20px 0;padding-top:16px;border-top:1px solid #d6e1ed}#foto-profissional-previa .profissional-foto{width:128px;height:128px}#foto-profissional-arquivo{padding:10px;min-width:0}#foto-profissional-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(max-width:420px){.profissional-cabecalho .profissional-foto{flex-basis:52px;width:52px;height:52px}}}
+@media screen{.galeria-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.galeria-item{margin:0;padding:12px;min-width:0;border:1px solid #d6e1ed;border-radius:14px}.galeria-item figcaption{padding:10px 0;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}.galeria-imagem .profissional-foto{width:100%;height:180px;object-fit:contain;background:#f4f7fb}.galeria-catalogo{margin-top:16px}.galeria-catalogo summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:700;color:#12345b;overflow-wrap:anywhere}#galeria-profissional{margin:24px 0;padding-top:16px;border-top:1px solid #d6e1ed}#galeria-previa .profissional-foto{width:180px;height:180px;max-width:100%;object-fit:contain}#galeria-arquivo{padding:10px;min-width:0}#galeria-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(min-width:540px){.galeria-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}}
 </style>
 </head>
 <body>
@@ -767,6 +768,20 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <button id="remover-foto-profissional" type="button" class="voltar" hidden>Remover foto</button>
 <p id="status-foto-profissional" role="status" aria-live="polite"></p>
 </div>
+<div id="galeria-profissional" hidden>
+<h3>Galeria de trabalhos</h3>
+<p>Envie apenas seus trabalhos e imagens que você tem autorização para mostrar. Evite rostos de clientes, endereços, placas e documentos. A galeria aparece na busca após análise do perfil.</p>
+<p id="galeria-contagem" aria-live="polite"></p>
+<div id="galeria-salva" class="galeria-grade"></div>
+<label for="galeria-arquivo">Escolher imagem do trabalho</label>
+<input id="galeria-arquivo" type="file" accept="image/jpeg,image/png" aria-describedby="ajuda-galeria">
+<p id="ajuda-galeria">Até seis imagens. Cada original pode ter até 5 MB e 4096 × 4096 pixels; será convertido para JPEG de até 512 pixels e 256 KB, sem conservar os metadados originais.</p>
+<div id="galeria-previa"></div>
+<label for="galeria-legenda">Descrição do novo trabalho</label>
+<input id="galeria-legenda" type="text" minlength="2" maxlength="120" placeholder="Ex.: Pintura de parede interna">
+<button id="salvar-trabalho" type="button" disabled>Adicionar trabalho</button>
+<p id="status-galeria-profissional" role="status" aria-live="polite"></p>
+</div>
 <div id="disponibilidade-profissional" hidden>
 <h3>Disponibilidade para novos pedidos</h3>
 <p id="status-disponibilidade-profissional"></p>
@@ -867,9 +882,12 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <script src="pagamentos.js" defer></script>
 <script src="perfil.js" defer></script>
 <script src="fotos-profissionais.js" defer></script>
+<script src="galeria-modelo.js" defer></script>
+<script src="galeria-profissionais.js" defer></script>
 <script src="painel-central-integracao.js" defer></script>
 </body>
 </html>
+
 
 
 

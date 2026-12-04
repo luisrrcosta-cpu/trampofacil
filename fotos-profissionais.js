@@ -17,7 +17,7 @@ function limparFotoProfissional(){
  const area=elemento('foto-profissional');area.hidden=true;
  elemento('foto-profissional-arquivo').value='';elemento('foto-profissional-previa').replaceChildren();elemento('status-foto-profissional').textContent='';
 }
-function limparFotosSessao(){limparFotoProfissional();for(const item of urlsFotos)revogarFoto(item);}
+function limparFotosSessao(){if(typeof limparGaleriaProfissional==='function')limparGaleriaProfissional();limparFotoProfissional();for(const item of urlsFotos)revogarFoto(item);}
 window.addEventListener('pagehide',limparFotosSessao);
 async function requisitarStorage(caminho,{metodo='GET',body,tipo='application/json',token}={}){
  if(!integrado)throw new Error('Integração indisponível.');
@@ -44,15 +44,17 @@ async function baixarFoto(caminho,ancora,alt,{token,atual,substituir}={}){
  const limite=262144;
  if(Number(r.headers.get('Content-Length'))>limite)return false;
  const blob=await r.blob();if(blob.size>limite)return false;
- const imagem=await imagemFoto();const normalizada=await imagem.prepararFoto(blob);
+ const imagem=await imagemFoto();const normalizada=await imagem.prepararFoto(blob,512);
  return mostrarImagemFoto(normalizada,ancora,alt,atual,substituir);
 }
 async function registrarFotoCatalogo(card,id){
  const versao=versaoFotos;const atual=()=>versaoFotos===versao&&card.isConnected;
  try{
-  const r=await enviar('/rest/v1/catalogo_profissionais?'+new URLSearchParams({id:'eq.'+id,select:'foto_path',limit:'1'}),undefined,undefined,undefined,'GET');
+  const r=await enviar('/rest/v1/catalogo_profissionais?'+new URLSearchParams({id:'eq.'+id,select:'foto_path,galeria',limit:'1'}),undefined,undefined,undefined,'GET');
   if(!r.ok||!atual())return;
-  const linhas=await r.json();if(!atual()||!Array.isArray(linhas)||linhas.length!==1||!fotoCaminhoValido(linhas[0]?.foto_path,id))return;
+  const linhas=await r.json();if(!atual()||!Array.isArray(linhas)||linhas.length!==1)return;
+  if(typeof registrarGaleriaCatalogo==='function')registrarGaleriaCatalogo(card,linhas[0]?.galeria??[],id,atual);
+  if(!fotoCaminhoValido(linhas[0]?.foto_path,id))return;
   const ancora=card.querySelector('.profissional-iniciais');
   if(ancora)await baixarFoto(linhas[0].foto_path,ancora,'Foto de perfil de '+card.querySelector('h3').textContent,{atual,substituir:true});
  }catch{/* A apresentação por iniciais permanece disponível. */}
@@ -140,3 +142,4 @@ async function alterarFotoProfissional(remover=false){
 }
 elemento('salvar-foto-profissional').addEventListener('click',()=>alterarFotoProfissional());
 elemento('remover-foto-profissional').addEventListener('click',()=>alterarFotoProfissional(true));
+
