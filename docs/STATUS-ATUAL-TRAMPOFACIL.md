@@ -1327,3 +1327,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Mostrar/bloquear sincronizam somente estado visual da navegação. Não altera autenticação, RLS, APIs, banco, arquivos, assinaturas ou pagamentos. Dados privados continuam sujeitos aos controles já implementados.
 - Sintaxe JS, IDs e hash CSP conferidos localmente. Novo teste Chromium cobre três larguras, toque/texto ampliado, rodapé e impressão, login, edição de cadastro/foto, proposta sem envio, alternância sem recarga, restauração de mensagem pelo próprio usuário e não exposição para outra conta participante do mesmo pedido. CI completa ainda pendente.
 - Novo script incluído no pacote e allowlist sem retirar verificações. Próximo: concluir CI e registrar resultado; depois publicar as entregas integradas do visual aprovado somente no mesmo Sites privado, quando o acesso de edição voltar. Produção e bloqueio de pagamentos reais preservados.
+
+### Validação concluída da navegação
+
+- Código salvo no commit a3d36cf0cf314f86da206dccd32787628044acb4, na branch codex/v16-seguranca-integracoes.
+- CI 47431323756, job 145385070634: 394 testes aprovados, zero falhas, incluindo o novo teste Chromium da barra, login, propostas e isolamento dos rascunhos por usuário/pedido.
+- Preparação 47431323708, financeiro 47431323816, PostgreSQL 47431323946, central 47431323674, cadastro inclusivo 47431323726 e contratos 47431323808: todos success.
+- Artefato 15892478358, trampofacil-previa-homologacao, não expirado na consulta; digest sha256:290771c24bbf42702f1ba6114f571556576ad98c4ec7e32cecbb5d460fb23d2e.
+- Reconsulta ao mesmo Sites appgprj_6afeee187e488191b1c58ef23f6f0a98: ativo, mas current_user_role e access_mode continuam null. Nenhuma audiência, fonte de hospedagem ou publicação alterada. Navegação pronta no código e pacote; ainda não disponível no site publicado.
+- Tarefa concluída. Próxima pendência é publicar as entregas integradas do visual aprovado no mesmo Sites privado após recuperação do acesso de edição. Não criar cópia nem ampliar audiência para contornar o bloqueio. Nenhuma alteração de produção, dados ou pagamentos reais nesta etapa.
