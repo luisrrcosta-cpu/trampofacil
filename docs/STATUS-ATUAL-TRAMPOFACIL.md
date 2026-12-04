@@ -1048,3 +1048,6 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 ## 04/12/2026 — implantação privada da central
 - Migração central_privada_base aplicada com sucesso exclusivamente no projeto asdszqtpydiowgerxwee, reunindo os seis candidatos SQL e revogando também service_role nos objetos privados.
 - Sem operadores provisionados, sem endpoint público e sem alteração de produção. Próximo: revisar autorização de acesso e provisionamento controlado antes da integração do painel.
+
+- Verificação remota: RLS ativa nas três tabelas; SELECT negado a anon, authenticated e service_role; EXECUTE negado aos três papéis nas três funções, todas security invoker.
+- Preparado candidato central-criar-chamado para entrada manual por operador ativo; ainda não aplicado nem testado.
