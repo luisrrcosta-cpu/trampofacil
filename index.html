@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-wlDo2hnM/6YJUTTHKS4DuhufDIXMN63wMjNsKLm8d+c='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-7yCTuSd1MiA0j+7+YE1vPRwxFdsw6urKV/Gwb1dfU7w='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrampoFácil</title>
@@ -146,6 +146,8 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 @media screen{.profissional-foto{display:block;flex:0 0 64px;width:64px;height:64px;object-fit:cover;border-radius:16px;border:1px solid #d6e1ed}#foto-profissional{margin:20px 0;padding-top:16px;border-top:1px solid #d6e1ed}#foto-profissional-previa .profissional-foto{width:128px;height:128px}#foto-profissional-arquivo{padding:10px;min-width:0}#foto-profissional-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(max-width:420px){.profissional-cabecalho .profissional-foto{flex-basis:52px;width:52px;height:52px}}}
 @media screen{.galeria-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.galeria-item{margin:0;padding:12px;min-width:0;border:1px solid #d6e1ed;border-radius:14px}.galeria-item figcaption{padding:10px 0;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}.galeria-imagem .profissional-foto{width:100%;height:180px;object-fit:contain;background:#f4f7fb}.galeria-catalogo{margin-top:16px}.galeria-catalogo summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:700;color:#12345b;overflow-wrap:anywhere}#galeria-profissional{margin:24px 0;padding-top:16px;border-top:1px solid #d6e1ed}#galeria-previa .profissional-foto{width:180px;height:180px;max-width:100%;object-fit:contain}#galeria-arquivo{padding:10px;min-width:0}#galeria-arquivo::file-selector-button{padding:10px;border:1px solid #94a8bd;border-radius:8px;background:#edf3f9;color:#12345b;margin-right:8px;font:inherit}@media(min-width:540px){.galeria-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}}
 @media screen{.perfil-publico-apresentacao{display:flex;align-items:center;gap:18px;margin:22px 0}.perfil-publico-apresentacao>div{min-width:0;flex:1}.perfil-publico-apresentacao .profissional-iniciais,.perfil-publico-apresentacao .profissional-foto{width:96px;height:96px;flex:0 0 96px;border-radius:20px}.perfil-publico-apresentacao h3{font-size:24px;line-height:1.25;margin:0 0 8px}.perfil-publico-apresentacao p{margin:6px 0}.perfil-publico-servico{font-weight:700;color:#8d3800}.perfil-publico-descricao{white-space:pre-wrap;overflow-wrap:anywhere}.perfil-publico-fiscal{border-left:3px solid #ff7900;border-radius:10px;background:#fff0df;color:#713000;padding:14px}#solicitar-perfil-publico{background:#c64c00;border-color:#c64c00}#perfil-publico-conteudo .galeria-catalogo{border-top:1px solid #d6e1ed;padding-top:10px}@media(max-width:420px){.perfil-publico-apresentacao{gap:12px;align-items:flex-start}.perfil-publico-apresentacao .profissional-iniciais,.perfil-publico-apresentacao .profissional-foto{width:72px;height:72px;flex-basis:72px;border-radius:16px}.perfil-publico-apresentacao h3{font-size:22px}}}
+@media screen{html{scroll-padding-bottom:calc(var(--altura-navegacao,0px) + 20px)}body.com-navegacao-principal main :is(button,input,textarea,select,summary){scroll-margin-bottom:calc(var(--altura-navegacao,0px) + 12px)}body.com-navegacao-principal{padding-bottom:calc(var(--altura-navegacao,88px) + 20px)}#navegacao-principal{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,660px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;border:1px solid #d6e1ed;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #12345b10}#navegacao-principal button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:64px;margin:0;padding:6px 2px;background:#fff;border:2px solid transparent;border-radius:12px;color:#42556b;font-size:14px;font-weight:400;line-height:1.35}#navegacao-principal button[aria-current="true"]{background:#fff0df;border-color:#b74700;color:#713000;font-weight:700}#navegacao-principal svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#navegacao-principal button:focus-visible{outline:3px solid #1c65a4;outline-offset:-3px}#ajuda-navegacao-mensagens{background:#edf3f9;border-left:3px solid #12345b;border-radius:10px;padding:14px;color:#12345b}@media(forced-colors:active){#navegacao-principal button[aria-current="true"]{border-color:CanvasText}}}
+@media print{#navegacao-principal{display:none!important}}
 </style>
 </head>
 <body>
@@ -154,6 +156,12 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <h1>TrampoFácil</h1>
 <p>Conectando você ao profissional certo.</p>
 </header>
+<nav id="navegacao-principal" aria-label="Navegação principal" hidden>
+<button type="button" data-navegacao="inicio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Início</span></button>
+<button type="button" data-navegacao="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/></svg><span>Pedidos</span></button>
+<button type="button" data-navegacao="mensagens"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11a9 9 0 0 1-9 9H4l-2 2 1-7a9 9 0 1 1 18-4z"/><path d="M7 10h10m-10 4h6"/></svg><span>Mensagens</span></button>
+<button type="button" data-navegacao="perfil"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3z"/></svg><span>Perfil</span></button>
+</nav>
 <main>
 <p id="status-conexao" role="status" aria-live="polite"></p>
 <aside id="aviso-homologacao" class="card" hidden aria-label="Ambiente de testes">
@@ -680,6 +688,7 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <section id="solicitacoes" class="card" hidden>
 <p id="aviso-pagamentos">Pagamentos online ainda não estão disponíveis. Aceitar uma proposta registra o orçamento combinado e não realiza cobrança.</p>
 <h2>Minhas solicitações</h2>
+<p id="ajuda-navegacao-mensagens" role="status" aria-live="polite" hidden></p>
 <p id="resumo-solicitacoes" aria-label="Resumo das solicitações carregadas"></p>
 <label>Buscar nas solicitações carregadas<input id="busca-solicitacoes" type="search" maxlength="120" placeholder="Título ou descrição" aria-describedby="escopo-busca-solicitacoes"></label>
 <label for="direcao-solicitacoes">Tipo de solicitação</label><select id="direcao-solicitacoes"><option value="todas">Enviadas e recebidas</option><option value="enviada">Enviadas por mim</option><option value="recebida">Recebidas por mim</option></select>
@@ -895,8 +904,10 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <script src="galeria-profissionais.js" defer></script>
 <script src="perfil-publico.js" defer></script>
 <script src="painel-central-integracao.js" defer></script>
+<script src="navegacao-principal.js" defer></script>
 </body>
 </html>
+
 
 
 

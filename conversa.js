@@ -404,8 +404,7 @@ formularioMensagem.addEventListener('submit', async (evento) => {
 });
 
 elemento('atualizar-conversa').addEventListener('click', carregarConversa);
-elemento('voltar-solicitacoes').addEventListener('click', () => {
-  if (ocupado) return;
+function guardarRascunhoConversaNavegacao() {
   const pedidoRetorno = pedidoEmConversa;
   const rascunho = sessaoServicos && pedidoEmConversa && formularioMensagem.elements.texto.value
     ? {usuario:sessaoServicos.usuario, pedido:pedidoEmConversa,
@@ -414,6 +413,12 @@ elemento('voltar-solicitacoes').addEventListener('click', () => {
   limparConversa();
   rascunhoConversa = rascunho;
   pedidoEmConversa = undefined;
-  return retornarParaSolicitacoes(pedidoRetorno);
+  return pedidoRetorno;
+}
+
+elemento('voltar-solicitacoes').addEventListener('click', () => {
+  if(ocupado)return;
+  return retornarParaSolicitacoes(guardarRascunhoConversaNavegacao());
 });
+
 

@@ -59,6 +59,7 @@ function mostrar(id) {
   titulo.tabIndex = -1;
   titulo.focus();
   window.scrollTo(0, 0);
+  if(typeof atualizarNavegacaoPrincipal==='function')atualizarNavegacaoPrincipal();
 }
 
 function bloquear(secao, estado) {
@@ -66,6 +67,7 @@ function bloquear(secao, estado) {
   for (const campo of secao.querySelectorAll('input, textarea, select, button')) {
     campo.disabled = estado;
   }
+  if(typeof atualizarNavegacaoPrincipal==='function')atualizarNavegacaoPrincipal();
 }
 
 function resultado(titulo, mensagem) {
@@ -288,5 +290,6 @@ document.querySelector('#voltar-cadastro').addEventListener('click', () => {
   campoCodigo.disabled = false;
   mostrar(tipo);
 });
+
 
 
