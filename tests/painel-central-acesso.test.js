@@ -16,3 +16,12 @@ test('consulta falha fechada sem sessão, acesso negado ou resposta inválida',a
  await assert.rejects(criarConsultaCentral(controle,async()=>({ok:false,json:()=>assert.fail()}))(),/não autorizada/);
  for(const dados of [{},Array(21).fill({})]) await assert.rejects(criarConsultaCentral(controle,async()=>({ok:true,json:async()=>dados}))(),/Resposta inválida/);
 });
+
+
+test('consulta preserva status de expiração sem ler mensagem ou dados da resposta negada',async()=>{
+ const controle={requisitar:fn=>fn('teste')};
+ for(const status of [401,403,500]){
+  const consulta=criarConsultaCentral(controle,async()=>({ok:false,status,json:()=>assert.fail('não ler corpo negado')}));
+  await assert.rejects(consulta(),erro=>erro.status===status && erro.message==='Consulta não autorizada ou indisponível');
+ }
+});

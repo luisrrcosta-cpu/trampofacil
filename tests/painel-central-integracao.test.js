@@ -10,7 +10,7 @@ test('painel integrado usa sessão compartilhada, limpa acessos negados e descar
  const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(async()=>{liberar?.();await browser.close();});
  const page=await browser.newPage({viewport:{width:375,height:812}});page.setDefaultTimeout(5000);
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
- let modo='ok',chamadas=0,liberar,avisar;
+ let modo='ok',chamadas=0,liberar,avisar,statusPendente=200;
  await page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
   if(u.origin===api){
@@ -19,8 +19,9 @@ test('painel integrado usa sessão compartilhada, limpa acessos negados e descar
    assert.match(req.headers().authorization,/^Bearer (conta-a|conta-b)$/);
    if(modo==='aguardar'){
     const fim=new Promise(r=>{liberar=r;});avisar();await fim;
-    return route.fulfill({json:[linha('Resposta da conta anterior')]});
+    return route.fulfill({status:statusPendente,json:statusPendente===401?{message:'expirada'}:[linha('Resposta da conta anterior')]});
    }
+   if(modo==='expirar')return route.fulfill({status:401,json:{message:'expirada'}});
    if(modo==='negar')return route.fulfill({status:403,json:{message:'Acesso negado'}});
    if(modo==='invalida')return route.fulfill({json:[{...linha('Centro'),telefone:'não-expor'}]});
    return route.fulfill({json:[linha('<img src=x onerror=alert(1)>')]});
@@ -44,6 +45,8 @@ test('painel integrado usa sessão compartilhada, limpa acessos negados e descar
  await page.waitForFunction(()=>document.querySelector('#status-central').textContent.includes('acesso negado'));
  assert.equal(await page.locator('#chamados-central tr').count(),0);
  assert.equal(await page.locator('#indicadores-central').isVisible(),false);
+ assert.equal(await page.locator('#central-atendimento').isVisible(),true);
+ assert.equal(await page.locator('#entrar').isVisible(),false);
  modo='invalida';await page.locator('#atualizar-fila-central').click();
  await page.waitForFunction(()=>document.querySelector('#status-central').textContent.includes('acesso negado'));
  assert.equal(await page.locator('#chamados-central tr').count(),0);
@@ -53,6 +56,22 @@ test('painel integrado usa sessão compartilhada, limpa acessos negados e descar
  liberar();await page.waitForTimeout(100);
  assert.equal(await page.locator('#chamados-central tr').count(),0);
  modo='ok';await page.locator('#atualizar-fila-central').click();
+ await page.waitForFunction(()=>document.querySelector('#chamados-central').children.length===1);
+ modo='aguardar';statusPendente=401;
+ const expiracaoAntiga=new Promise(r=>{avisar=r;});
+ await page.locator('#atualizar-fila-central').click();
+ await Promise.race([expiracaoAntiga,new Promise((_,reject)=>setTimeout(()=>reject(new Error('401 pendente não iniciado')),5000))]);
+ await page.evaluate(()=>iniciarSessao({token:'conta-a',usuario:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}));
+ liberar();await page.waitForTimeout(100);
+ assert.equal(await page.locator('#entrar').isVisible(),false);
+ assert.equal(await page.evaluate(()=>sessaoServicos.usuario),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+ modo='expirar';await page.locator('#atualizar-fila-central').click();
+ await page.waitForFunction(()=>!document.querySelector('#entrar').hidden);
+ assert.match(await page.locator('#status-login').textContent(),/sessão expirou/);
+ assert.equal(await page.locator('#chamados-central tr').count(),0);
+ assert.equal(await page.evaluate(()=>Boolean(sessaoServicos)),false);
+ const aposExpiracao=chamadas;await page.waitForTimeout(100);assert.equal(chamadas,aposExpiracao,'nenhuma repetição automática');
+ modo='ok';await page.evaluate(()=>{iniciarSessao({token:'conta-b',usuario:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'});proteger('central-atendimento');});
  await page.waitForFunction(()=>document.querySelector('#chamados-central').children.length===1);
  await page.evaluate(()=>iniciarSessao(undefined));
  assert.equal(await page.locator('#chamados-central tr').count(),0);
@@ -64,3 +83,4 @@ test('painel integrado usa sessão compartilhada, limpa acessos negados e descar
  await page.evaluate(async()=>{iniciarSessao({token:'conta-a',usuario:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'});await carregarFilaCentral();});
  assert.equal(await page.locator('#abrir-central-atendimento').isVisible(),false);assert.equal(chamadas,total);
 });
+

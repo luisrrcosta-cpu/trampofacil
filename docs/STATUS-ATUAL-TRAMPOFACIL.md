@@ -1142,3 +1142,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - O fluxo de operador válido, acesso negado e limpeza entre sessões continuam comprovados pelos 369 testes da fonte e cenários Chromium interceptados. Nesta publicação, verificação ao vivo limitada ao bloqueio sem login; não declarar central operacional para conta ainda não autorizada. Nenhum teste novo do código inalterado ou alteração de banco era necessário.
 - Produção, dados, políticas e bloqueios financeiros preservados. Nenhuma conta de operador habilitada, mensagem enviada, contrato aceito ou cobrança real.
 - Próximo: confirmar explicitamente a conta de homologação que receberá autorização de operador antes do provisionamento. O acesso do proprietário ao Site via ChatGPT não prova qual usuário do Supabase deve operar a central; não inferir a conta por outra integração. Enquanto essa identidade não estiver confirmada, manter operadores vazios e avançar somente em tarefas independentes.
+
+
+## 04/12/2026 — recuperação de sessão expirada na central
+
+- Conta de operador continua não confirmada pelo proprietário; nenhum provisionamento autorizado por inferência. Única tarefa independente executada após 8de9d68a77b5784449fb2710ea6c655053dbebbe: recuperação do painel após 401 da consulta.
+- Adaptador conserva o status HTTP sem ler/exibir o corpo de respostas negadas. A integração encaminha 401 da sessão ainda atual para exigirNovoLogin('central-atendimento'), reutilizando a limpeza global de sessão e o fluxo de entrada existente. 403 permanece acesso negado, sem forçar reautenticação nem tentar obter privilégio. Não envia OTP, renova token ou repete consultas automaticamente.
+- Identidade da sessão capturada é conferida antes de encerrar o acesso: um 401 atrasado da conta anterior não pode desconectar a conta nova. Controle de sessão e controlador continuam descartando resultados obsoletos e limpando a fila.
+- Seis testes locais de cliente/adaptador aprovados e sintaxe JS validada. Teste Chromium ampliado para 401 atual, 401 atrasado depois de troca de conta, ausência de repetição automática, retorno à central com sessão nova e distinção de 403. Chromium local segue indisponível; resultado CI ainda a confirmar.
+- Nenhuma alteração de banco, política, operador ou fluxo financeiro. Produção e pagamentos reais preservados. Próximo: concluir CI e atualizar a mesma prévia privada com o ajuste, mantendo a confirmação do e-mail de operador pendente.

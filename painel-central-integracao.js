@@ -20,8 +20,15 @@ async function carregarFilaCentral(){
   const [cliente,controlador]=await modulosFilaCentral;
   if(versao!==versaoFilaCentral||atual!==sessaoServicos)return;
   if(!controladorFilaCentral){
-   controladorFilaCentral=controlador.criarControladorCentral(document,
-    cliente.criarClienteFilaCentral(controleSessao,config,()=>location.origin));
+   const consultar=cliente.criarClienteFilaCentral(controleSessao,config,()=>location.origin);
+   controladorFilaCentral=controlador.criarControladorCentral(document,async sessao=>{
+    try{return await consultar();}
+    catch(erro){
+     // Uma resposta antiga não pode encerrar a sessão de outra conta.
+     if(erro.status===401 && sessao===sessaoServicos)exigirNovoLogin('central-atendimento');
+     throw erro;
+    }
+   });
    controladorFilaCentral.trocarSessao(atual);
   }
   await controladorFilaCentral.carregar();
@@ -40,3 +47,4 @@ window.addEventListener('pagehide',()=>trocarSessaoFilaCentral(null));
 // Voltar pelo histórico não restaura a fila administrativa de uma página em cache.
 window.addEventListener('pageshow',evento=>{if(evento.persisted)trocarSessaoFilaCentral(sessaoServicos);});
 trocarSessaoFilaCentral(sessaoServicos);
+
