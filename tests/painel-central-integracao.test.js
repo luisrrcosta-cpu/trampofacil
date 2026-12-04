@@ -6,8 +6,8 @@ const origem='https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site';
 const api='https://asdszqtpydiowgerxwee.supabase.co';
 const linha=bairro=>({id:'11111111-1111-4111-8111-111111111111',categoria:'eletricista',urgencia:'urgente',estado:'novo',bairro,criado_em:'2026-12-04T12:00:00Z'});
 
-test('painel integrado usa sessão compartilhada, limpa acessos negados e descarta respostas de outra conta',async t=>{
- const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+test('painel integrado usa sessão compartilhada, limpa acessos negados e descarta respostas de outra conta',{timeout:25000},async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(async()=>{liberar?.();await browser.close();});
  const page=await browser.newPage({viewport:{width:375,height:812}});page.setDefaultTimeout(5000);
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  let modo='ok',chamadas=0,liberar,avisar;
@@ -48,7 +48,7 @@ test('painel integrado usa sessão compartilhada, limpa acessos negados e descar
  await page.waitForFunction(()=>document.querySelector('#status-central').textContent.includes('acesso negado'));
  assert.equal(await page.locator('#chamados-central tr').count(),0);
  modo='aguardar';const iniciada=new Promise(r=>{avisar=r;});
- await page.locator('#atualizar-fila-central').click();await iniciada;
+ await page.locator('#atualizar-fila-central').click();await Promise.race([iniciada,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Consulta pendente não iniciada')),5000))]);
  await page.evaluate(()=>iniciarSessao({token:'conta-b',usuario:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'}));
  liberar();await page.waitForTimeout(100);
  assert.equal(await page.locator('#chamados-central tr').count(),0);
