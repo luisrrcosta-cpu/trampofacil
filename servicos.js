@@ -150,6 +150,7 @@ function iniciarSessao(sessao) {
   trocarSessaoConversa(sessao, sessaoServicos?.usuario);
   sessaoServicos = sessao;
   controleSessao.alterar(sessao);
+  if (typeof trocarSessaoFilaCentral === 'function') trocarSessaoFilaCentral(sessao);
   bloquear(elemento('nova-solicitacao'), false);
   elemento('sair').hidden = !sessao;
   versaoBusca++;
@@ -468,6 +469,7 @@ function proteger(destino) {
   if (destino === 'conversa') carregarConversa();
   if (destino === 'perfil') carregarPerfil();
   if (destino === 'revisao') carregarRevisao();
+  if (destino === 'central-atendimento' && typeof carregarFilaCentral === 'function') carregarFilaCentral();
   if (destino === 'reclamacoes-admin') carregarReclamacoesAdmin();
   if (destino === 'avisos-atendimento') carregarAvisosAtendimento();
 }
@@ -1256,3 +1258,4 @@ function abrirNegociacao(pedido) {
   }
   abrirConversa(pedido.id,'Olá! Gostaria de negociar este orçamento. Podemos conversar sobre o valor e os detalhes do serviço?');
 }
+

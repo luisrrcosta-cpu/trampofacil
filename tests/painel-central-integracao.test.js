@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+const origem='https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site';
+const api='https://asdszqtpydiowgerxwee.supabase.co';
+const linha=bairro=>({id:'11111111-1111-4111-8111-111111111111',categoria:'eletricista',urgencia:'urgente',estado:'novo',bairro,criado_em:'2026-12-04T12:00:00Z'});
+
+test('painel integrado usa sessão compartilhada, limpa acessos negados e descarta respostas de outra conta',async t=>{
+ const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:812}});page.setDefaultTimeout(5000);
+ const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ let modo='ok',chamadas=0,liberar,avisar;
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.origin===api){
+   assert.equal(u.pathname,'/rest/v1/rpc/central_consultar_fila');
+   chamadas++;assert.deepEqual(req.postDataJSON(),{p_limite:20,p_offset:0});
+   assert.match(req.headers().authorization,/^Bearer (conta-a|conta-b)$/);
+   if(modo==='aguardar'){
+    const fim=new Promise(r=>{liberar=r;});avisar();await fim;
+    return route.fulfill({json:[linha('Resposta da conta anterior')]});
+   }
+   if(modo==='negar')return route.fulfill({status:403,json:{message:'Acesso negado'}});
+   if(modo==='invalida')return route.fulfill({json:[{...linha('Centro'),telefone:'não-expor'}]});
+   return route.fulfill({json:[linha('<img src=x onerror=alert(1)>')]});
+  }
+  if(u.origin===origem||u.origin==='https://externo.invalid'){
+   const nome=u.pathname==='/'?'index.html':u.pathname.slice(1);
+   if(!/^[a-z0-9-]+\.(js|html)$/.test(nome))return route.fulfill({status:404,body:''});
+   try{return await route.fulfill({contentType:nome.endsWith('.js')?'text/javascript':'text/html',body:await readFile(new URL('../'+nome,import.meta.url),'utf8')});}
+   catch{return route.fulfill({status:404,body:''});}
+  }
+  throw new Error('Tráfego externo inesperado: '+u.origin);
+ });
+ await page.goto(origem);await page.waitForFunction(()=>typeof carregarFilaCentral==='function');
+ await page.evaluate(()=>iniciarSessao({token:'conta-a',usuario:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}));
+ await page.locator('#abrir-central-atendimento').click();
+ await page.waitForFunction(()=>document.querySelector('#chamados-central').children.length===1);
+ assert.equal(await page.locator('#chamados-central td').nth(2).textContent(),'<img src=x onerror=alert(1)>');
+ assert.equal(await page.locator('#chamados-central img').count(),0);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ modo='negar';await page.locator('#atualizar-fila-central').click();
+ await page.waitForFunction(()=>document.querySelector('#status-central').textContent.includes('acesso negado'));
+ assert.equal(await page.locator('#chamados-central tr').count(),0);
+ assert.equal(await page.locator('#indicadores-central').isVisible(),false);
+ modo='invalida';await page.locator('#atualizar-fila-central').click();
+ await page.waitForFunction(()=>document.querySelector('#status-central').textContent.includes('acesso negado'));
+ assert.equal(await page.locator('#chamados-central tr').count(),0);
+ modo='aguardar';const iniciada=new Promise(r=>{avisar=r;});
+ await page.locator('#atualizar-fila-central').click();await iniciada;
+ await page.evaluate(()=>iniciarSessao({token:'conta-b',usuario:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'}));
+ liberar();await page.waitForTimeout(100);
+ assert.equal(await page.locator('#chamados-central tr').count(),0);
+ modo='ok';await page.locator('#atualizar-fila-central').click();
+ await page.waitForFunction(()=>document.querySelector('#chamados-central').children.length===1);
+ await page.evaluate(()=>iniciarSessao(undefined));
+ assert.equal(await page.locator('#chamados-central tr').count(),0);
+ const total=chamadas;await page.locator('#atualizar-fila-central').click();assert.equal(chamadas,total);
+ assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+ assert.deepEqual(erros,[]);
+ // Origem não permitida não oferece entrada nem consulta mesmo com sessão em memória.
+ await page.goto('https://externo.invalid');await page.waitForFunction(()=>typeof carregarFilaCentral==='function');
+ await page.evaluate(async()=>{iniciarSessao({token:'conta-a',usuario:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'});await carregarFilaCentral();});
+ assert.equal(await page.locator('#abrir-central-atendimento').isVisible(),false);assert.equal(chamadas,total);
+});

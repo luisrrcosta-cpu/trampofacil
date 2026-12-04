@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-At+fUQkCtuUgrWTFPLszXulZB23TcVIGex00VO2Yg4c='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-Q26aBMxoG61WnBEVdqFWZZS3Lh8ce2VAGsgfjUwFxug='; connect-src https://asdszqtpydiowgerxwee.supabase.co; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>TrampoFácil</title>
@@ -85,6 +85,7 @@ label input,label select,label textarea{font-weight:400}
 .contrato-confirmacao{display:flex;align-items:flex-start;gap:10px;font-weight:400}
 .contrato-confirmacao input{width:auto;flex:0 0 auto;margin:4px 0;padding:0}
 @media print{@page{margin:15mm}body{background:#fff;color:#111;font-size:11pt}main{max-width:none;margin:0;padding:0}h1,h2,h3{color:#12345b;break-after:avoid}p{line-height:1.35}.contrato-impressao-hash{overflow-wrap:anywhere;word-break:break-all}.contrato-impressao-json,.contrato-impressao-minuta pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-family:monospace;font-size:8pt}.contrato-impressao-json,.contrato-impressao-minuta{break-before:page}.contrato-impressao-aceites{break-before:page}}
+.central-tabela{overflow-x:auto}#fila-central{min-width:600px}#fila-central td{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -108,6 +109,7 @@ label input,label select,label textarea{font-weight:400}
 <button type="button" data-pagina="catalogo">Buscar profissionais</button>
 <button type="button" id="abrir-perfil">Meu cadastro</button>
 <button type="button" id="abrir-solicitacoes">Minhas solicitações</button>
+<button type="button" id="abrir-central-atendimento" hidden>Central de atendimento</button>
 <button type="button" id="abrir-revisao">Área de revisão de profissionais</button>
 <button type="button" id="abrir-avisos-atendimento">Meus avisos</button>
 <button type="button" id="abrir-reclamacoes-admin">Reclamações de serviços</button>
@@ -757,6 +759,17 @@ label input,label select,label textarea{font-weight:400}
 <button type="button" id="mais-avisos-atendimento" hidden>Ver avisos anteriores</button>
 <button type="button" data-pagina="inicio">Página inicial</button>
 </section>
+<section id="central-atendimento" class="card" hidden>
+<h2>Central de atendimento</h2>
+<p>Área restrita aos operadores autorizados.</p>
+<button type="button" id="atualizar-fila-central">Atualizar fila</button>
+<p role="status" id="status-central">Área restrita.</p>
+<div id="indicadores-central" hidden><p>Chamados carregados: <span id="total-central">—</span> · Urgentes: <span id="urgentes-central">—</span> · Aguardando profissional: <span id="aguardando-central">—</span> · Maior espera: <span id="espera-central">—</span></p></div>
+<div class="central-tabela"><table id="fila-central" hidden><caption>Chamados aguardando atendimento, urgentes primeiro</caption><thead><tr><th>Prioridade</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th>Recebido em</th></tr></thead><tbody id="chamados-central"></tbody></table></div>
+<nav id="paginacao-central" aria-label="Paginação da fila" hidden></nav>
+<p>A consulta mostra até 20 chamados. Os indicadores consideram somente essa página.</p>
+<button type="button" data-pagina="inicio">Página inicial</button>
+</section>
 </main>
 <footer><p>© 2026 TrampoFácil</p><p>Lançamento inicial em São João da Boa Vista/SP e região.</p><p><a href="https://www.instagram.com/trampofacil.digital/" target="_blank" rel="noopener noreferrer">Instagram oficial: @trampofacil.digital</a></p></footer>
 <script src="config.js" defer></script>
@@ -775,7 +788,9 @@ label input,label select,label textarea{font-weight:400}
 <script src="simulador.js" defer></script>
 <script src="pagamentos.js" defer></script>
 <script src="perfil.js" defer></script>
+<script src="painel-central-integracao.js" defer></script>
 </body>
 </html>
+
 
 
