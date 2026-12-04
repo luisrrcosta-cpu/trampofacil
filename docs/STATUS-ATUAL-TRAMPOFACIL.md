@@ -1336,3 +1336,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Artefato 15892478358, trampofacil-previa-homologacao, não expirado na consulta; digest sha256:290771c24bbf42702f1ba6114f571556576ad98c4ec7e32cecbb5d460fb23d2e.
 - Reconsulta ao mesmo Sites appgprj_6afeee187e488191b1c58ef23f6f0a98: ativo, mas current_user_role e access_mode continuam null. Nenhuma audiência, fonte de hospedagem ou publicação alterada. Navegação pronta no código e pacote; ainda não disponível no site publicado.
 - Tarefa concluída. Próxima pendência é publicar as entregas integradas do visual aprovado no mesmo Sites privado após recuperação do acesso de edição. Não criar cópia nem ampliar audiência para contornar o bloqueio. Nenhuma alteração de produção, dados ou pagamentos reais nesta etapa.
+
+## 04/12/2026 — revisão do limite da descrição na contratação com nota fiscal
+
+- Retomada pelo commit bb4cfb4284489e5544995cf6a60094e9ea9e1b00. Após autorização para revisão da contratação enquanto a publicação está bloqueada, identificado problema concreto: a descrição permite 3.000 caracteres digitados, mas o prefixo da exigência de nota fiscal só era contado na validação do envio. O cliente podia atingir o limite indicado e ter o pedido recusado.
+- Única correção: contador inclui o prefixo e informa sua inclusão; maxlength reserva esse espaço quando há exigência de nota e volta a 3.000 na próxima seleção sem o filtro. O mesmo prefixo é compartilhado com a montagem do envio; não se remove a exigência nem se trunca o texto digitado. Validação final de 3.000 continua mantida.
+- Regressão Chromium do perfil público ampliada: preencher exatamente o espaço restante, conferir contador/maxlength e enviar uma descrição final de exatamente 3.000; nova seleção sem nota restaura o limite e não herda a exigência.
+- Sintaxe dos dois arquivos conferida. CI pendente. Nenhuma migração, mudança de API, produção, dados, assinaturas ou pagamentos. Site não publicado; encaminhamento ao suporte especializado confirmado pelo usuário em captura, com retorno previsto na mesma conversa e por e-mail, sem garantia de prazo.

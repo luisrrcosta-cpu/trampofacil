@@ -20,8 +20,14 @@ const formularioCodigo = elemento('form-codigo');
 const formularioPedido = elemento('form-solicitacao');
 const campoDescricaoPedido = formularioPedido.elements.descricao;
 const contadorDescricaoPedido = elemento('contador-descricao');
+const exigenciaNotaDescricaoPedido = 'Necessito de nota fiscal para este serviço. Confirmar emissão e condições no orçamento.\n\n';
+function prefixoDescricaoPedido() {
+  return profissionalEscolhido?.necessita_nota_fiscal ? exigenciaNotaDescricaoPedido : '';
+}
 function atualizarContadorDescricaoPedido() {
-  contadorDescricaoPedido.textContent = `${campoDescricaoPedido.value.length}/3000 caracteres`;
+  const reservados = prefixoDescricaoPedido().length;
+  campoDescricaoPedido.maxLength = 3000 - reservados;
+  contadorDescricaoPedido.textContent = `${campoDescricaoPedido.value.length + reservados}/3000 caracteres${reservados ? ' (incluindo a exigência de nota fiscal)' : ''}`;
 }
 campoDescricaoPedido.addEventListener('input', atualizarContadorDescricaoPedido);
 const modelosSolicitacao = Object.freeze({
@@ -630,7 +636,7 @@ formularioPedido.addEventListener('submit', async (evento) => {
   if (ocupado || !sessaoServicos || !profissionalEscolhido) return;
   const titulo = formularioPedido.elements.titulo.value.trim();
   const descricaoDigitada = formularioPedido.elements.descricao.value.trim();
-  const descricao = (profissionalEscolhido.necessita_nota_fiscal ? 'Necessito de nota fiscal para este serviço. Confirmar emissão e condições no orçamento.\n\n' : '') + descricaoDigitada;
+  const descricao = prefixoDescricaoPedido() + descricaoDigitada;
   const secao = elemento('nova-solicitacao');
   const status = elemento('status-envio');
   if (titulo.length < 3 || titulo.length > 120 || descricaoDigitada.length < 10 || descricao.length > 3000) {

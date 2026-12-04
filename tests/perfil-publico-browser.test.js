@@ -64,7 +64,18 @@ test('perfil público: dados limitados, volta à busca, respostas antigas e pedi
  assert.equal(await page.evaluate(()=>profissionalEscolhido.necessita_nota_fiscal),true);
  await page.evaluate(usuario=>{iniciarSessao({token:'sessao-cliente',usuario});proteger('nova-solicitacao');},uid);
  assert.equal(await page.locator('#exigencia-nota-pedido').isVisible(),true);
- await page.locator('#form-solicitacao [name="titulo"]').fill('Solicitação de teste');await page.locator('#form-solicitacao [name="descricao"]').fill('Preciso de manutenção em casa.');await page.getByRole('button',{name:'Enviar solicitação',exact:true}).click();
- await page.locator('#solicitacoes').waitFor({state:'visible'});assert.equal(pedidos.length,1);assert.match(pedidos[0].descricao,/^Necessito de nota fiscal/);
+ const descricaoPedido=page.locator('#form-solicitacao [name="descricao"]');
+ const prefixo='Necessito de nota fiscal para este serviço. Confirmar emissão e condições no orçamento.\n\n';
+ assert.equal(await descricaoPedido.getAttribute('maxlength'),String(3000-prefixo.length));
+ await page.locator('#form-solicitacao [name="titulo"]').fill('Solicitação de teste');
+ await descricaoPedido.fill('a'.repeat(3000-prefixo.length));
+ assert.equal(await page.locator('#contador-descricao').textContent(),'3000/3000 caracteres (incluindo a exigência de nota fiscal)');await page.getByRole('button',{name:'Enviar solicitação',exact:true}).click();
+ await page.locator('#solicitacoes').waitFor({state:'visible'});assert.equal(pedidos.length,1);assert.match(pedidos[0].descricao,/^Necessito de nota fiscal/);assert.equal(pedidos[0].descricao.length,3000);
+ // Um novo pedido sem o filtro recupera todo o espaço e não herda a exigência.
+ await page.evaluate(p=>selecionarProfissional(p,false),p);
+ assert.equal(await descricaoPedido.getAttribute('maxlength'),'3000');
+ assert.equal(await descricaoPedido.inputValue(),'');
+ assert.equal(await page.locator('#contador-descricao').textContent(),'0/3000 caracteres');
+ assert.equal(await page.locator('#exigencia-nota-pedido').isVisible(),false);
  assert.ok(selecoes.every(x=>x==='id,nome,cidade,servico,descricao,especialidades,emite_nota_fiscal,foto_path,galeria'));assert.deepEqual(erros,[]);
 });
