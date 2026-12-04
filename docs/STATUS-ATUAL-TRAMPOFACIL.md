@@ -1043,3 +1043,8 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - 59dffa2: quatro rotinas CI aprovadas.
 - 4c62f65: testes do adaptador de consulta; validação CI pendente.
 - Indicadores estilizados e seis arquivos do painel incluídos no pacote de homologação, ainda sem endpoint ativo. Próximo: revisar autorização RPC e executar testes integrados antes de publicar.
+
+
+## 04/12/2026 — implantação privada da central
+- Migração central_privada_base aplicada com sucesso exclusivamente no projeto asdszqtpydiowgerxwee, reunindo os seis candidatos SQL e revogando também service_role nos objetos privados.
+- Sem operadores provisionados, sem endpoint público e sem alteração de produção. Próximo: revisar autorização de acesso e provisionamento controlado antes da integração do painel.
