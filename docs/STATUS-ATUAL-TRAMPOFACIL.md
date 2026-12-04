@@ -1037,3 +1037,9 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - d53f735: controlador descarta respostas obsoletas e limpa dados na troca de sessão.
 - 59dffa2: testes de troca de conta, logout e falha; três rotinas CI aprovadas, geral em execução na consulta.
 - painel-central-acesso.js: adaptador para controleSessao.requisitar existente, transporte injetado, sem endpoint ativo. Próximo: testar adaptador e revisar camada RPC autenticada. Sem implantação remota.
+
+
+## 04/12/2026 — pacote da central
+- 59dffa2: quatro rotinas CI aprovadas.
+- 4c62f65: testes do adaptador de consulta; validação CI pendente.
+- Indicadores estilizados e seis arquivos do painel incluídos no pacote de homologação, ainda sem endpoint ativo. Próximo: revisar autorização RPC e executar testes integrados antes de publicar.
