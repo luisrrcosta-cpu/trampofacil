@@ -17,7 +17,7 @@ test('fotos: prepara JPEG, salva, revisa, exibe e remove sem expor o original ou
  const page=await browser.newPage({viewport:{width:320,height:900}});page.setDefaultTimeout(7000);page.on('dialog',d=>d.accept());
  const erros=[];page.on('pageerror',e=>erros.push(e.message));
  const uid='00000000-0000-4000-8000-000000000001',pid='00000000-0000-4000-8000-000000000002',revisor='00000000-0000-4000-8000-000000000004';
- const p={id:pid,usuario_id:uid,nome:'João Teste',telefone:'19999999999',cidade:'São João',servico:'Eletricista',descricao:'Serviço fictício',tipo_prestador:'pessoa_fisica',tipo_atividade:'regular',especialidades:[],publicado:false,pausado:false,emite_nota_fiscal:false,foto_path:null};
+ const p={id:pid,usuario_id:uid,nome:'João Teste',telefone:'19999999999',cidade:'São João',servico:'Eletricista',descricao:'Serviço fictício',tipo_prestador:'pessoa_fisica',tipo_atividade:'regular',especialidades:[],publicado:false,pausado:false,emite_nota_fiscal:false,foto_path:null,foto_objeto_id:null};
  const arquivos=new Map(),envios=[],alteracoes=[],limpezas=[],rotas=[];let falharFoto=false,aprovacoes=0;
  await page.route('https://asdszqtpydiowgerxwee.supabase.co/**',async route=>{
   const req=route.request(),url=new URL(req.url());rotas.push(url.pathname);
@@ -41,13 +41,13 @@ test('fotos: prepara JPEG, salva, revisa, exibe e remove sem expor o original ou
     const dados=req.postDataJSON();alteracoes.push(dados);
     const esperado=url.searchParams.get('foto_path');
     if(esperado!==(p.foto_path?'eq.'+p.foto_path:'is.null'))return route.fulfill({json:[]});
-    Object.assign(p,dados,{publicado:false});return route.fulfill({json:[{usuario_id:uid,foto_path:p.foto_path}]});
+    Object.assign(p,dados,{publicado:false,foto_objeto_id:dados.foto_path?'00000000-0000-4000-8000-000000000010':null});return route.fulfill({json:[{usuario_id:uid,foto_path:p.foto_path}]});
    }
    return route.fulfill({json:[p]});
   }
   if(url.pathname==='/rest/v1/catalogo_profissionais')return route.fulfill({json:p.publicado?[{foto_path:p.foto_path}]:[]});
   if(url.pathname==='/rest/v1/rpc/buscar_profissionais')return route.fulfill({json:[{id:pid,nome:p.nome,cidade:p.cidade,servico:p.servico,descricao:p.descricao}]});
-  if(url.pathname==='/rest/v1/rpc/listar_perfis_revisao')return route.fulfill({json:[{usuario_id:uid,solicitado_em:'2026-12-04T12:00:00Z',perfil:{nome:p.nome,cidade:p.cidade,servico:p.servico,descricao:p.descricao,tipo_prestador:p.tipo_prestador,tipo_atividade:p.tipo_atividade,...(p.foto_path?{foto_path:p.foto_path}:{})}}]});
+  if(url.pathname==='/rest/v1/rpc/listar_perfis_revisao')return route.fulfill({json:[{usuario_id:uid,solicitado_em:'2026-12-04T12:00:00Z',perfil:{nome:p.nome,cidade:p.cidade,servico:p.servico,descricao:p.descricao,tipo_prestador:p.tipo_prestador,tipo_atividade:p.tipo_atividade,...(p.foto_path?{foto_path:p.foto_path,foto_objeto_id:p.foto_objeto_id}:{})}}]});
   if(url.pathname==='/rest/v1/rpc/aprovar_perfil_administrativo'){aprovacoes++;assert.equal(req.postDataJSON().esperado.foto_path,p.foto_path);p.publicado=true;return route.fulfill({json:1});}
   return route.fulfill({json:[]});
  });

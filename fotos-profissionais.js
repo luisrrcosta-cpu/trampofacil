@@ -120,7 +120,7 @@ async function alterarFotoProfissional(remover=false){
    if(!r.ok&&!duplicada&&r.status===400){const erro=await r.json().catch(()=>null);duplicada=erro?.error==='Duplicate'&&String(erro?.statusCode)==='409';}
    if(!atual())return;if(!r.ok&&!duplicada)throw new Error();tentativaFoto.enviada=true;
   }
-  const filtros=new URLSearchParams({usuario_id:'eq.'+perfil.usuario,foto_path:antigo===null?'is.null':'eq.'+antigo,select:'usuario_id,foto_path'});
+  const filtros=new URLSearchParams({usuario_id:'eq.'+perfil.usuario,foto_path:antigo===null?'is.null':'eq.'+antigo,foto_objeto_id:perfil.foto_objeto_id?'eq.'+perfil.foto_objeto_id:'is.null',select:'usuario_id,foto_path'});
   const r=await controleSessao.requisitar(token=>enviar('/rest/v1/profissionais?'+filtros,{foto_path:caminho},token,'return=representation','PATCH'));
   if(!atual())return;if(r.status===401){exigirNovoLogin('perfil');return;}if(!r.ok)throw new Error();
   const linhas=await r.json();if(!atual())return;

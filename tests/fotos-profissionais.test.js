@@ -30,7 +30,7 @@ test('fotos privadas: versões imutáveis, isolamento e acesso condicionado à p
  await db.exec(await readFile(new URL('../supabase/migrations/20261204193655_busca_nota_fiscal_homologacao.sql',import.meta.url),'utf8'));
  await db.exec(`create schema storage;grant usage on schema storage to anon,authenticated;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
- create table storage.objects(bucket_id text,name text,owner_id text,metadata jsonb,primary key(bucket_id,name));
+ create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,owner_id text,metadata jsonb,primary key(bucket_id,name));
  alter table storage.objects enable row level security;
  grant select on storage.objects to anon;grant select,insert,update,delete on storage.objects to authenticated;
  create function storage.allow_any_operation(ops text[]) returns boolean language sql stable as $$select current_setting('storage.operation',true)=any(ops)$$;`);
@@ -45,7 +45,7 @@ test('fotos privadas: versões imutáveis, isolamento e acesso condicionado à p
  await db.exec('reset role');const pid=(await db.query('select id from profissionais where usuario_id=$1',[id(1)])).rows[0].id;
  const path=pid+'/'+id(10)+'.jpg',other=pid+'/'+id(11)+'.jpg';
  const op=nome=>db.query("select set_config('storage.operation',$1,false)",[nome]);
- const upload=(nome,owner=id(1),meta={mimetype:'image/jpeg',size:1024})=>db.query('insert into storage.objects values($1,$2,$3,$4)', ['fotos-profissionais',nome,owner,meta]);
+ const upload=(nome,owner=id(1),meta={mimetype:'image/jpeg',size:1024})=>db.query('insert into storage.objects(bucket_id,name,owner_id,metadata) values($1,$2,$3,$4)', ['fotos-profissionais',nome,owner,meta]);
  const foto=nome=>db.query('update profissionais set foto_path=$1 where usuario_id=$2 returning foto_path,publicado',[nome,id(1)]);
  const ler=()=>db.query("select name from storage.objects where bucket_id='fotos-profissionais'");
  await entrar(4);const legado=(await fila()).find(x=>x.usuario_id===id(1)).perfil;
@@ -69,7 +69,11 @@ test('fotos privadas: versões imutáveis, isolamento e acesso condicionado à p
  await entrar(4);await assert.rejects(aprovar(rev),/Perfil mudou/);
  const nova=(await fila()).find(x=>x.usuario_id===id(1)).perfil;await aprovar(nova);
  await db.exec('reset role;set role anon');assert.deepEqual((await ler()).rows.map(x=>x.name),[other]);
+ // Mesmo caminho com outro objeto não herda a aprovação (simulação administrativa isolada).
+ await db.exec('reset role');await db.query('delete from storage.objects where name=$1',[other]);await upload(other);
+ await db.exec('set role anon');assert.equal((await ler()).rows.length,0,'identidade do objeto faz parte da aprovação');
  await entrar(1);await foto(null);assert.equal((await db.query('delete from storage.objects returning name')).rows.length,2,'titular limpa somente arquivos próprios sem referência');
  await db.exec('reset role;set role anon');assert.equal((await ler()).rows.length,0);
+ await entrar(1);await upload(path);await foto(path);await entrar(4);await assert.rejects(aprovar(rev),/Perfil mudou/);
  await db.exec('reset role');assert.equal((await db.query("select public from storage.buckets where id='fotos-profissionais'")).rows[0].public,false);
 });
