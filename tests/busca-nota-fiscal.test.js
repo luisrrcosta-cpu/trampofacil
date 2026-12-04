@@ -27,7 +27,7 @@ test('nota fiscal: declaração, revisão, RLS e filtro antes da paginação',as
  await db.query("insert into solicitacoes_analise_profissional values($1,'aguardando_analise',now()),($2,'aguardando_analise',now())",[id(1),id(2)]);
  for(const file of ['estrutura_interna_revisao_perfis.sql','painel_revisao_perfis.sql','orientacao_ajustes_perfil.sql','recusa_publicacao_perfil.sql'])await db.exec(await readFile(new URL('../supabase/homologacao/'+file,import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261127134954_especialidades_profissionais_homologacao.sql',import.meta.url),'utf8'));
- await db.exec(await readFile(new URL('../supabase/rascunhos/busca_nota_fiscal_homologacao.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261204193655_busca_nota_fiscal_homologacao.sql',import.meta.url),'utf8'));
  await db.exec(`create trigger reavaliar_publicacao before update on profissionais for each row execute function private.reavaliar_publicacao_profissional();create trigger sincronizar_catalogo after insert or update on profissionais for each row execute function private.sincronizar_catalogo();`);
  await db.query('insert into private.revisores_perfil(usuario_id) values($1)',[id(4)]);
  const entrar=async(n,anonymous=false)=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id(n),is_anonymous:anonymous})]);await db.exec('set role authenticated');};
