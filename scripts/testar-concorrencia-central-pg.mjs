@@ -19,7 +19,7 @@ try {
  create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;`);
- for(const nome of ['central-chamados','central-historico','central-transicao','central-operadores','central-transicao-autorizada','central-consulta','central-criar-chamado'])
+ for(const nome of ['central-chamados','central-historico','central-transicao','central-operadores','central-transicao-autorizada','central-consulta','central-criar-chamado','central-rpc'])
   await admin.unsafe(await readFile(new URL('../supabase/homologacao/'+nome+'-candidato.sql',import.meta.url),'utf8'));
  const operador=randomUUID(),sessao=randomUUID();
  await admin`insert into auth.users values(${operador})`;
@@ -137,6 +137,31 @@ try {
  assert.equal((await admin`select operador_id from central_atendimento.historico`)[0].operador_id,operador);
  assert.equal((await admin`select count(*)::int n from central_atendimento.historico`)[0].n,1);
  console.log('PASS consulta e transição válidas mantêm fila e auditoria');
+
+
+ // Os wrappers exercitam permissões reais do papel authenticated.
+ await b.unsafe('set role authenticated');
+ const consultaRpc=()=>b`select * from public.central_consultar_fila()`;
+ const transicaoRpc=()=>b`select public.central_transitar_chamado(${chamado},'aguardando_profissional','profissional_localizado')`;
+ await a`begin`;await a`delete from auth.sessions where id=${sessao}`;
+ pendente=resultado(consultaRpc());await esperarLock(pidB,pidA);await a`commit`;
+ await negar(pendente);
+ console.log('PASS RPC de consulta revalida revogação concorrente como authenticated');
+ await admin`insert into auth.sessions values(${sessao},${operador},null)`;
+ exp=Math.floor(Date.now()/1000)+2;await entrar(b,{exp});
+ await a`begin`;await a`select id from central_atendimento.chamados where id=${chamado} for update`;
+ pendente=resultado(transicaoRpc());await esperarLock(pidB,pidA);
+ await new Promise(r=>setTimeout(r,Math.max(0,exp*1000-Date.now()+50)));await a`commit`;
+ await negar(pendente);
+ assert.equal((await admin`select estado from central_atendimento.chamados where id=${chamado}`)[0].estado,'aguardando_profissional');
+ assert.equal((await admin`select count(*)::int n from central_atendimento.historico`)[0].n,1);
+ console.log('PASS RPC de transição recusa token expirado esperando chamado');
+ await entrar(b);
+ const novo=(await b`select public.central_criar_chamado('encanador','programado','Centro') id`)[0].id;
+ assert.ok(novo);await transicaoRpc();assert.equal((await consultaRpc()).length,1);
+ const direto=await resultado(b`select * from central_atendimento.chamados`);assert.equal(direto.error?.code,'42501');
+ assert.equal((await admin`select count(*)::int n from central_atendimento.historico where operador_id=${operador}`)[0].n,2);
+ console.log('PASS RPC authenticated funciona sem conceder acesso direto à central');
 
 } finally {
  await Promise.allSettled([a.unsafe('rollback'),b.unsafe('rollback')]);

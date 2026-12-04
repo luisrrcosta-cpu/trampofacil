@@ -1083,3 +1083,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Próximo após CI: camada RPC autenticada e provisionamento controlado da central, com testes antes da integração do painel.
 
 - CI confirmada na fonte 0502e61d20aaf1d5395f58b872ed18275a8ec7b3: central 47359631821 success, logs do job 145133375462 com 14 disputas aprovadas e fluxo válido/auditoria. Geral/interface e regressões 47359631811, financeiro 47359631815, PostgreSQL anterior 47359631882 e contratos 47359631883 também success. Este registro consolida a validação sem mudanças funcionais adicionais.
+
+
+## 04/12/2026 — camada RPC candidata da central
+
+- Próxima pendência sobre ff7f5015b0dbe76a559ededbfd52418065573ad5: wrappers public.central_criar_chamado, central_consultar_fila e central_transitar_chamado em supabase/homologacao/central-rpc-candidato.sql. SECURITY DEFINER com search_path vazio, nomes qualificados e apenas delegação às operações privadas com sessão/operador verificados. Somente authenticated recebe EXECUTE no candidato; anon, PUBLIC e service_role explicitamente revogados. Tabelas e funções internas continuam inacessíveis diretamente ao cliente.
+- Nenhum operador é provisionado. Antes de aplicar futuramente: confirmar em homologação as versões revisadas das três operações e os privilégios do proprietário das funções; gerar migração pelo CLI; provisionar somente identidade confirmada em cadastro privado por acesso administrativo confiável, sem user_metadata, senha compartilhada ou autoativação pelo painel. Não selecionar uma conta por inferência, nem abrir cadastro público de operadores. O provisionamento concreto e a migração seguem pendentes.
+- Onze testes locais aprovados, incluindo três novos cenários RPC com SET ROLE authenticated: fluxo válido e auditoria, negação a operador ausente/inativo, isolamento de tabelas/funções, falhas de sessão, anon e service_role e configurações SECURITY DEFINER/search_path. Falhas não criam chamados nem histórico indevido.
+- Script PostgreSQL ampliado com chamada RPC sob papel authenticated, disputa de revogação na consulta e expiração durante espera no chamado na transição, e fluxo positivo com acesso direto negado. CI do commit ainda a confirmar.
+- Candidato não aplicado: nenhum endpoint remoto ativado, operador criado em ambiente hospedado, publicação, alteração de produção, exclusão ou pagamento real. Integração do painel ainda não conectada à RPC. Não confundir código de acesso testado em banco descartável com disponibilidade no app hospedado.
+- Próximo após CI: preparar migração de homologação com dependências revisadas e provisionamento controlado antes de conectar o painel; manter produção e pagamentos reais bloqueados.
