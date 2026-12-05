@@ -1456,3 +1456,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Novo comissao-mao-obra-original.js puro: valores separados/inteiros explícitos, base original sem materiais/desconto, nenhum valor quando há estorno ou decisão de arredondamento necessária. Estorno positivo recusa cálculo; fração de centavo retorna comissaoCentavos=null e sinalização de pendência. Não calcula repasse ou tributo nem decide plano.
 - Quatro testes locais aprovados: exemplo aprovado, independência de materiais/desconto, precisão/fração de centavo, bloqueio de estorno e entradas inválidas/estrutura fechada. Módulo não conectado à UI, ao pacote público, banco/API/provedor. Comparador agregado existente preservado.
 - Documentação de regras, pendências e planejamento sincronizada; CI completa pendente. Sem migração, dado alterado, cobrança, publicação ou mudança de produção. Pagamentos reais continuam bloqueados.
+
+### Validação da comissão original concluída
+
+- Código d95b46b7349bbb3e48e62c779f619b2ba083bfb7. CI 47458185985 / job 145476842411: 409 testes aprovados, zero falhas, incluindo os quatro novos de comissão/base/limites e regressões existentes.
+- Preparação 47458185992, financeiro 47458186065, PostgreSQL 47458186098, contratos 47458185994 e central 47458186042: success.
+- Etapa encerrada com a parte confirmada implementada apenas como cálculo isolado: mão de obra original, sem materiais e sem redução por desconto. Nada conectado à cobrança ou aos pedidos reais; nenhuma migração, publicação ou alteração de dados/produção.
+- Próximas decisões necessárias: devolução parcial/total deve reduzir comissão? Quando fixar modelo por serviço, no aceite ou conclusão? Também falta arredondamento por serviço. O módulo recusa devolução e não fornece valor monetário inteiro quando depender de arredondamento; não escolher respostas por “continua”.
