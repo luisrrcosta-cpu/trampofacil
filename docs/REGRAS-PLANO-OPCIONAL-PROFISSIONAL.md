@@ -86,3 +86,7 @@ Após a pergunta explícita sobre devolver os R$ 200 ao cliente e os R$ 20 de co
 Essa decisão não define aprovação automática de reclamações, prazos legais, fonte dos recursos, taxas do provedor, devoluções parciais ou mecanismo técnico de estorno. O valor total da devolução do cliente e a restituição da comissão precisam de registros distintos na futura integração, sem duplicar crédito ao cliente. Não deduzir devolução integral do cliente apenas do valor de estorno da mão de obra quando houver materiais ou outros componentes.
 
 O módulo atual ainda recusa qualquer estorno: implementar a exceção de devolução integral em etapa própria, com evidência explícita e testes, mantendo pagamentos reais bloqueados. Devolução parcial e momento de fixação do plano continuam pendentes.
+
+## Exceção integral preparada em 05/12/2026
+
+simularComissaoDevolucaoIntegral preparada/testada isoladamente; não conectada a conta, UI, banco ou provedor. Exige cancelamento confirmado, devolução integral confirmada e total do cliente coerente incluindo materiais. Resultado zero de comissão, com sinalização de restituição já paga e valor pendente de conferência. Não executa reembolso. Veja docs/DEVOLUCAO-INTEGRAL-COMISSAO.md. Referências anteriores à futura implementação dessa exceção descrevem o estado antes desta etapa.

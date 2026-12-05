@@ -1470,3 +1470,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Regras e documento da comissão atualizados; sem autorização de reembolso automático ou pagamento real. Devolução parcial, custos de processamento e momento de fixação do plano não foram definidos.
 - Mudança documental apenas; nenhum código, conta, dado, banco ou produção alterado. Última suíte de código mantém 409/409, sem nova execução por registro textual.
 - Próxima tarefa: preparar/testar no módulo isolado a exceção de devolução integral com confirmação explícita, sem inferir total do cliente apenas da parcela de mão de obra. Não executar estornos reais.
+
+## 05/12/2026 — exceção isolada para devolução integral confirmada
+
+- Último commit b4db6075bd93285ecdf3bc3749c49e442ac0fab0 e progresso consultados; única próxima tarefa registrada: preparar/testar comissão zerada em cancelamento com devolução integral, sem inferir total do cliente só da mão de obra.
+- Nova exportação simularComissaoDevolucaoIntegral no módulo isolado. Exige valores explícitos/centavos inteiros e confirmações booleanas; cenário fechado com total pago positivo igual a mão de obra menos desconto mais materiais, e total devolvido igual ao pago. Não modela parcelas, taxas extras ou desconto em materiais.
+- Resultado comissão zero, sem cobrança/estorno. Comissão já paga exige restituição e conferência do valor original; valor monetário de restituição não é inventado. Flag ou formato válido não comprova origem dos dados; futura integração precisa de autorização/evidência do servidor/provedor.
+- Cinco testes novos; nove testes locais aprovados. Cobrem materiais, devolução parcial/excedente, descontos, fração, confirmações ausentes, centavos inválidos, limites e preservação da recusa no cálculo anterior. CI completa pendente.
+- Documentação DEVOLUCAO-INTEGRAL-COMISSAO.md criada e regras sincronizadas. Não conectado à UI, conta, API ou provedor; nenhuma migração, produção, dado, contrato, plano ou compartilhamento alterado. Pagamentos reais seguem bloqueados. Não houve publicação.

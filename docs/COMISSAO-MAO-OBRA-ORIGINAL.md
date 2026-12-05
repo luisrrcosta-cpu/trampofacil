@@ -42,3 +42,7 @@ Após a pergunta explícita sobre devolver os R$ 200 ao cliente e os R$ 20 de co
 Essa decisão não define aprovação automática de reclamações, prazos legais, fonte dos recursos, taxas do provedor, devoluções parciais ou mecanismo técnico de estorno. O valor total da devolução do cliente e a restituição da comissão precisam de registros distintos na futura integração, sem duplicar crédito ao cliente. Não deduzir devolução integral do cliente apenas do valor de estorno da mão de obra quando houver materiais ou outros componentes.
 
 O módulo atual ainda recusa qualquer estorno: implementar a exceção de devolução integral em etapa própria, com evidência explícita e testes, mantendo pagamentos reais bloqueados. Devolução parcial e momento de fixação do plano continuam pendentes.
+
+## Implementação isolada da exceção integral — 05/12/2026
+
+A exceção antes descrita como próxima etapa foi preparada: exportação separada simularComissaoDevolucaoIntegral, com cancelamento e devolução integral explícitos e valores totais coerentes. Zera comissão e sinaliza restituição da comissão paga, sem determinar seu valor ou executar pagamento. A função anterior mantém recusa de estornos por parcela; devoluções parciais continuam pendentes. Escopo, restrições e evidências em docs/DEVOLUCAO-INTEGRAL-COMISSAO.md.
