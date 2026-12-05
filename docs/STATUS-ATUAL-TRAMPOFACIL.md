@@ -1375,3 +1375,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - comparar-planos.html agora tem prévia local com duas opções desmarcadas: continuar nos 10% ou mensalidade R$ 49,90 substituindo a comissão. Resultado é explicativo, sem adesão, elegibilidade, cobrança ou persistência. Limpar/sair/restaurar limpa a preferência; valores editáveis do comparador não mudam opções de referência.
 - JavaScript sem rede/API/armazenamento; CSP connect-src/form-action none mantida. Nenhum banco, migração, cadastro/plano real, contrato, operador, dado ou produção alterado. Pagamentos reais bloqueados.
 - Teste existente do comparador ampliado para alternância, exclusividade sem seleção inicial, limpeza, pagehide e três larguras, mantendo proibição de rede/armazenamento e botões de pagamento. Sintaxe JS/teste aprovada; CI pendente.
+
+### Respostas comerciais confirmadas durante a etapa
+
+- Seis meses a partir do cadastro do profissional.
+- Troca imediata após confirmar a primeira mensalidade.
+- Cancelamento conserva o uso até o fim do período já pago e depois retorna aos 10%.
+- As três respostas foram incorporadas ao documento de regras, planejamento e prévia. Os registros de “aguardando” acima descrevem o momento inicial, não o estado final.
+- A primeira versão 8b8ba1becc39b06a453998fcd3bd4b3ebab3573a passou 394/394 (CI 47452228796, job 145456662626); validar agora versão consolidada. Nenhuma resposta comercial autoriza cobranças reais.

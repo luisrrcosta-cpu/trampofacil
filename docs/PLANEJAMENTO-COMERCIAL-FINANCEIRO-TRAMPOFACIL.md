@@ -147,3 +147,5 @@ O módulo simulacao-planos-profissionais.js é puro e isolado, exige preço e ta
 Marco inicial confirmado: os seis meses contam do cadastro do profissional. As datas não devem ser inferidas do relógio do navegador nem do cadastro de cliente. Ver detalhamento em `docs/REGRAS-PLANO-OPCIONAL-PROFISSIONAL.md`. A tela comparar-planos.html permite experimentar uma preferência local, sem salvar adesão, consultar elegibilidade ou efetuar cobrança. O marco do cadastro não resolve sozinho meses/dias, datas históricas, troca ou cancelamento.
 
 Decisão posterior nesta etapa: troca para mensalidade imediatamente após confirmar a primeira mensalidade. Não é ativação financeira; confirmação deverá ser confiável e as regras de cancelamento/renovação ainda precisam ser definidas.
+
+Cancelamento confirmado pelo proprietário nesta etapa: usar a mensalidade até o fim do período já pago e depois voltar aos 10%. Ainda detalhar data de corte da renovação, ciclo e enquadramento de serviços sem retroatividade. Nenhuma operação financeira ativada.

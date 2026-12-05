@@ -11,12 +11,12 @@ Estado: preparação comercial e técnica, sem contratação ou cobrança. Atual
 | Depois de seis meses | Profissional escolhe continuar nos 10% ou aderir a R$ 49,90 mensais em substituição à comissão. Sem migração obrigatória. |
 | Operação atual | Pagamentos reais bloqueados. Decisão comercial não autoriza cobrança, recorrência ou alteração de contas. |
 
-## Decisões solicitadas e ainda pendentes
+## Decisões complementares confirmadas
 
 | Tema | Alternativas apresentadas ao proprietário | Estado |
 | --- | --- | --- |
 | Início da troca | Imediatamente após confirmar a primeira mensalidade. | Confirmado pelo proprietário; não ativado. |
-| Cancelamento | Usar até fim do período pago e depois voltar aos 10%; ou voltar imediatamente, com devolução a definir. | Aguardando resposta; nenhuma aplicada. |
+| Cancelamento | Usar até o fim do período já pago e depois voltar aos 10%. | Confirmado pelo proprietário; não ativado. |
 
 O início imediato foi confirmado pelo proprietário nesta conversa, após as primeiras alterações desta etapa. Confirmação de mensalidade será um evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos. O ciclo de renovação e o horário/fuso ainda precisam ser definidos.
 
@@ -26,7 +26,7 @@ O início imediato foi confirmado pelo proprietário nesta conversa, após as pr
 - Origem confiável da data do primeiro cadastro profissional; conversão cliente/profissional, contas antigas, exclusão/retorno, pausas e duplicidades. Não preencher datas históricas fictícias nem conceder elegibilidade por data informada pelo navegador.
 - Base dos 10%: serviço, materiais, descontos, conclusão/recebimento, etapas, estornos e arredondamento por operação. Taxas e tributos não foram absorvidos automaticamente pela mensalidade.
 - Escopo temporal da troca: marco que vincula cada nova contratação e regra de contratos já aceitos. Não recalcular retroativamente serviços ou dívidas nesta prévia.
-- Renovação, consentimento expresso, lembretes, vencimento, falha de pagamento, inadimplência, reativação e devolução. Não interpretar silêncio como escolha ou consentimento.
+- Cancelamento confirmado: manter o modelo mensal até o fim do período já pago e então retornar aos 10%. Detalhar solicitação de cancelamento, corte de renovação, data final e serviços afetados. Renovação, consentimento expresso, lembretes, vencimento, falha de pagamento, inadimplência, reativação e devolução ainda precisam de regras. Não interpretar silêncio como escolha ou consentimento.
 - Efeito sobre pedidos em aberto, mensagens, histórico e reclamações. Não apagar registros ou bloquear direitos/acompanhamento por cancelamento de plano.
 - Requisitos contábeis, contratuais e capacidade do provedor antes de lançamento. Este documento não determina obrigações legais.
 
