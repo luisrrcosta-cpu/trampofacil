@@ -64,23 +64,30 @@ no Supabase foi feita neste lote: a função remota continua na versão 2 anteri
 Faltam SMTP/login real, chamada autenticada remota, credenciais PagBank sandbox
 e integração financeira completa. A main e o banco de produção não foram alterados.
 
+## Prévia local sem banco
+
+Na raiz do repositório, execute `node scripts/previa-local.mjs` e abra
+[127.0.0.1:8000](http://127.0.0.1:8000). Para usar outra porta, acrescente
+o número ao comando, por exemplo `node scripts/previa-local.mjs 8010`.
+Encerre com Ctrl+C.
+
+Use esta prévia para revisar telas e simulações locais. O servidor escuta
+somente no computador em que foi iniciado, entrega apenas arquivos da interface
+e substitui a configuração do banco na resposta, sem editar o `config.js`.
+As páginas também bloqueiam conexões de API no navegador. O link externo do
+Instagram continua disponível por clique; esta prévia não é um pacote para
+publicação nem um ensaio de login, contratação remota ou checkout.
+
+Validação do servidor local: `node --test tests/previa-local.test.js`.
+
 ## Ambiente conectado de testes
 
-`config.js` usa exclusivamente o projeto Supabase `TrampoFacil-Homologacao`,
-com chave publicável. A aplicação mostra um aviso de testes e permite consultar
-seu catálogo público. Use somente dados fictícios. O catálogo começa vazio.
-`ambiente.js` recusa qualquer projeto diferente do projeto de homologação permitido.
-Para executar sem conexão, defina `window.TRAMPOFACIL_SUPABASE = null`.
-
-Cadastro e login permanecem bloqueados por `autenticacaoPronta: false` até
-verificar os modelos e a entrega dos códigos de e-mail. Essa restrição também
-existe no transporte HTTP. Não desabilitar a confirmação de e-mail para contornar
-problemas de envio. O modelo em português e o procedimento estão em
-[supabase/homologacao/README.md](supabase/homologacao/README.md).
-
-Para abrir localmente, sirva a pasta com
-`python3 -m http.server 8000 --bind 127.0.0.1` e acesse `http://127.0.0.1:8000`.
-Nenhum token de usuário é persistido em localStorage ou sessionStorage.
+O `config.js` versionado aponta exclusivamente para o projeto
+`TrampoFacil-Homologacao`, com uma chave publicável. O login com código foi
+validado e habilitado apenas na homologação privada, conforme registro acima.
+Use somente dados fictícios em ensaios autorizados. A prévia local não grava
+nesse projeto, e a liberação do login não autoriza pagamentos reais.
+O procedimento de e-mail está no [guia de homologação](supabase/homologacao/README.md).
 
 ## Fluxos preparados
 
