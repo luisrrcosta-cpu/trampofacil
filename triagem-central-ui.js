@@ -6,20 +6,37 @@ const link = document.getElementById('link-whatsapp');
 function limparLink(){ link.hidden = true; link.removeAttribute('href'); }
 const form = document.getElementById('triagem');
 const resultado = document.getElementById('resultado');
-form.addEventListener('input', () => { resultado.textContent = ''; limparLink(); });
+const bairro = document.getElementById('bairro');
+function limparErroBairro() {
+  bairro.removeAttribute('aria-invalid');
+  bairro.removeAttribute('aria-errormessage');
+}
+form.addEventListener('input', () => {
+  resultado.textContent = '';
+  limparErroBairro();
+  limparLink();
+});
 form.addEventListener('submit', event => {
   event.preventDefault();
   limparLink();
+  limparErroBairro();
   try {
     const triagem = prepararTriagem({
       categoria: document.getElementById('categoria').value,
       urgencia: document.getElementById('urgencia').value,
-      bairro: document.getElementById('bairro').value
+      bairro: bairro.value
     });
     const destino = linkCentral(triagem);
     if (destino) { link.href = destino; link.hidden = false; }
     resultado.textContent = [triagem.categoria, triagem.urgencia, triagem.bairro, triagem.cidade, triagem.aviso].join(' — ');
-  } catch {
+  } catch (erro) {
+    if (erro?.code === 'APENAS_BAIRRO') {
+      resultado.textContent = erro.message;
+      bairro.setAttribute('aria-invalid', 'true');
+      bairro.setAttribute('aria-errormessage', 'resultado');
+      bairro.focus();
+      return;
+    }
     resultado.textContent = 'Confira os campos. Nenhuma solicitação foi enviada.';
   }
 });
