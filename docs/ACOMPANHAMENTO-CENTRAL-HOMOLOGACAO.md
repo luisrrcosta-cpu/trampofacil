@@ -27,3 +27,18 @@ O teste cobre uma alteração desatualizada, a conclusão com perda de resposta 
 e recuperação da situação pela consulta, sem repetir a escrita. Antes de ativar na prévia,
 revisar a implantação da leitura candidata e confirmar a conta de operador de homologação.
 Nada foi aplicado a um banco remoto nem publicado.
+
+## Consulta por protocolo
+
+O operador pode colar o protocolo completo para consultar exatamente um chamado,
+independentemente de ele estar aberto ou encerrado. O resultado é apenas
+informativo e não muda a situação nem a seleção da fila. A busca aceita o
+identificador exato, distingue resultado vazio de indisponibilidade e limpa o
+campo e os dados exibidos ao retirar a autorização ou trocar de conta. Nada é
+gravado no navegador.
+
+A função somente de leitura em
+`supabase/homologacao/central-protocolo-candidato.sql` usa a mesma autorização
+da fila e retorna os mesmos campos operacionais; é candidata independente e
+não foi aplicada. A busca permanece condicionada à configuração experimental
+de acompanhamento da central.

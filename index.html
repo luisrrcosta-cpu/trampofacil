@@ -891,6 +891,14 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <section id="acompanhamento-central" aria-labelledby="titulo-acompanhamento-central" hidden>
 <h3 id="titulo-acompanhamento-central">Acompanhamento de chamados</h3>
 <p>A mudança registra somente a situação interna. Não avisa clientes, não confirma contratação nem movimenta pagamentos.</p>
+<form id="form-protocolo-central">
+<label>Protocolo do chamado<input name="protocolo" type="text" required maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="ajuda-protocolo-central"></label>
+<p id="ajuda-protocolo-central">Cole o protocolo completo para consultar um chamado, aberto ou encerrado.</p>
+<button type="submit">Buscar por protocolo</button>
+<button type="button" id="limpar-protocolo-central">Limpar busca</button>
+</form>
+<p role="status" id="status-protocolo-central"></p>
+<div id="resultado-protocolo-central"></div>
 <label>Grupo de chamados<select id="grupo-acompanhamento-central"><option value="abertos">Em aberto</option><option value="encerrados">Encerrados</option></select></label>
 <button type="button" id="atualizar-acompanhamento-central">Consultar acompanhamento</button>
 <p role="status" id="status-acompanhamento-central"></p>
