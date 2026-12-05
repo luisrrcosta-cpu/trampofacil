@@ -1435,3 +1435,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Funções sem relógio do aparelho, conta, rede, banco/provedor e cobrancaHabilitada=false. Não importadas pela UI nem ligadas à API, sem configuração de recorrência. No futuro, evidência do período pago e recebimento do cancelamento devem vir do servidor; corrida com provedor exige transação/conciliação, não resolvida pelo módulo puro.
 - Cinco testes novos; 11 testes locais aprovados incluindo cálculos/datas anteriores. Cobrem meses curtos/bissexto, fronteiras de milissegundos, offsets, vários intervalos, horário inválido, ciclo incompatível e cancelamento antes/exatamente/depois do limite. CI completa pendente.
 - Nenhum serviço, contrato, comissão, repasse, usuário ou plano real alterado. Nenhuma migração, chamada ao provedor, cobrança, publicação ou alteração de produção. Dados e pagamentos reais preservados/bloqueados.
+
+### Validação do ciclo e cancelamento concluída
+
+- Código 951bbae79122cd780794fbcea970114c1b204ba8. CI 47455940484 / job 145469298521: 405 testes aprovados, zero falhas, incluindo os cinco novos testes do ciclo/cancelamento e regressões existentes.
+- Preparação 47455940544, financeiro 47455940577, contratos 47455940531, PostgreSQL 47455940444 e central 47455940505: success.
+- Decisões de 30 dias completos e cancelamento até o instante da renovação confirmadas/documentadas; funções permanecem simulações isoladas. Nenhuma assinatura, plano, cobrança ou período pago real foi criado/alterado. Sem migração remota, publicação ou alteração de produção.
+- Próxima definição comercial pendente: base da comissão de 10% e tratamento de materiais/descontos/estornos, além de quando cada serviço recebe a regra do plano sem retroatividade. Não aplicar percentuais presumidos a transações reais. Inadimplência, conciliação/concorrência com provedor e origem histórica continuam pendentes para futura integração financeira.
