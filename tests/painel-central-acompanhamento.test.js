@@ -116,7 +116,7 @@ test('painel acompanha até a conclusão, recupera estado desatualizado e não r
   }
   const painel=page.locator('#acompanhamento-central');
   const botao=nome=>painel.getByRole('button',{name:nome,exact:true});
-  const situacao=nome=>painel.getByText('Situação: '+nome+' · Urgente',{exact:true}).waitFor();
+  const situacao=nome=>painel.locator('#itens-acompanhamento-central').getByText('Situação: '+nome+' · Urgente',{exact:true}).waitFor();
   await abrir(outraConta,'sem-acesso');
   await page.getByText('Consulta indisponível ou acesso negado.',{exact:true}).waitFor();
   assert.equal(await painel.isVisible(),false);
