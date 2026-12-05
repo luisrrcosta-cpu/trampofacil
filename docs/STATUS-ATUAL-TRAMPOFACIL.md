@@ -1478,3 +1478,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Resultado comissão zero, sem cobrança/estorno. Comissão já paga exige restituição e conferência do valor original; valor monetário de restituição não é inventado. Flag ou formato válido não comprova origem dos dados; futura integração precisa de autorização/evidência do servidor/provedor.
 - Cinco testes novos; nove testes locais aprovados. Cobrem materiais, devolução parcial/excedente, descontos, fração, confirmações ausentes, centavos inválidos, limites e preservação da recusa no cálculo anterior. CI completa pendente.
 - Documentação DEVOLUCAO-INTEGRAL-COMISSAO.md criada e regras sincronizadas. Não conectado à UI, conta, API ou provedor; nenhuma migração, produção, dado, contrato, plano ou compartilhamento alterado. Pagamentos reais seguem bloqueados. Não houve publicação.
+
+### Validação da exceção integral concluída
+
+- Código 001e1c8b960c93e948735d486c6e45e0de95cb1c. CI 47514661823 / job 145657429950: 414 testes aprovados, zero falhas, incluindo os cinco novos e regressões existentes.
+- Preparação 47514661774, financeiro 47514661817, contratos 47514661778, PostgreSQL 47514661790 e central 47514661813: success.
+- Próxima tarefa registrada foi executada somente como simulação isolada: cancelamento/devolução integral confirmados e coerentes zeram comissão e sinalizam restituição já paga, sem valor presumido ou estorno. Sem migração, mudança de produção, dados, usuário ou publicação. Pagamentos reais permanecem bloqueados.
+- Próximas decisões ainda necessárias: devolução parcial, arredondamento por serviço e momento em que o serviço fixa o modelo (aceite ou conclusão). Não decidir por “continua”, não aplicar a pedidos existentes nem conectar à cobrança real enquanto pendentes.
