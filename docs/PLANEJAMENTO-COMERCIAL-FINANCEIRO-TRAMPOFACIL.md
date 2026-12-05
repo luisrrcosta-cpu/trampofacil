@@ -151,3 +151,5 @@ Decisão posterior nesta etapa: troca para mensalidade imediatamente após confi
 Cancelamento confirmado pelo proprietário nesta etapa: usar a mensalidade até o fim do período já pago e depois voltar aos 10%. Ainda detalhar data de corte da renovação, ciclo e enquadramento de serviços sem retroatividade. Nenhuma operação financeira ativada.
 
 Contagem confirmada nesta etapa: seis meses de calendário a partir do cadastro profissional; dia inexistente é ajustado ao último dia do mês de destino. Fuso, instante de liberação e evidência histórica ainda pendentes. Módulo de datas isolado e sem cobrança em janela-plano-profissional.js; detalhes em docs/REGRAS-PLANO-OPCIONAL-PROFISSIONAL.md.
+
+Liberação após seis meses: às 00h do dia de destino pelo horário de Brasília (America/Sao_Paulo), confirmado pelo proprietário. Conferência de criado_em feita somente em homologação e leitura; data protegida para papéis comuns, mas histórico privilegiado não comprovado. Módulo de instantes segue isolado, sem adesão ou cobrança. Detalhes em docs/CONFERENCIA-DATA-CADASTRO-PLANO-PROFISSIONAL.md.

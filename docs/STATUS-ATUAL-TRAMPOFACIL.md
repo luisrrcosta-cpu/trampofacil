@@ -1408,3 +1408,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Preparação 47453638197, financeiro 47453638030, contratos 47453638026, PostgreSQL 47453638384 e central 47453638227: success.
 - Etapa concluída: regra de calendário confirmada, cálculo isolado e origem candidata documentada/testada sem alterar banco hospedado ou calcular elegibilidade de contas reais. Não houve publicação nem cobrança.
 - Próxima decisão necessária para integrar elegibilidade: fuso e instante de liberação no dia de destino (mesmo horário do cadastro versus início/fim do dia). Em paralelo, conferir origem histórica e permissões atuais exclusivamente na homologação antes de usar criado_em. Não preencher nulos nem tocar produção. Ciclo de renovação/corte de cancelamento, base e taxas continuam pendentes.
+
+## 04/12/2026 — horário de Brasília e conferência da data em homologação
+
+- Retomada pelo último commit f11f3fdfa944e35780da6dbbebf87624e341f14d e progresso. Proprietário confirmou liberação da escolha às 00h do dia de destino, pelo horário de Brasília, após seis meses de calendário.
+- Projeto asdszqtpydiowgerxwee confirmado TrampoFacil-Homologacao/ACTIVE_HEALTHY/PG17.12. Somente leituras em transações READ ONLY/ROLLBACK: criado_em timestamptz default now(), anulável; RLS ativa; anon/authenticated sem INSERT/UPDATE dessa coluna; consulta do titular sob RLS e restrição contra sessão anônima. Cinco funções de trigger inspecionadas, sem atribuição de criado_em.
+- Consulta agregada: um perfil, zero datas nulas, infinitas ou futuras. Sem dados individuais, novos usuários, operações de escrita ou produção. Estado atual não prova origem histórica nem ausência de edição administrativa/importação; não conceder plano real com essa evidência isolada.
+- Script reexecutável auditar-data-cadastro-profissional.sql validado em homologação e relatório CONFERENCIA-DATA-CADASTRO-PLANO-PROFISSIONAL.md registram escopo/limites.
+- Nova exportação isolada simularJanelaInstantesPlanoProfissional converte timestamps estritos com fuso explícito em datas civis America/Sao_Paulo e aplica os seis meses. Sem UTC-3 fixo, relógio do navegador, banco, API ou cobrança. Não ligada à interface/conta; retorna cobrancaHabilitada=false. Prévia textual e regras sincronizadas.
+- Seis testes locais aprovados, três novos: borda de meia-noite, equivalência UTC/offset, data de Brasília diferente de UTC, fim de mês/bissexto, rejeição de datas/horários inválidos e referência anterior. CI completa pendente.
+- Produção, dados, segurança e bloqueio de pagamentos reais preservados. Nenhuma migração ou publicação no Sites.

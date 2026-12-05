@@ -18,11 +18,11 @@ Estado: preparação comercial e técnica, sem contratação ou cobrança. Atual
 | Início da troca | Imediatamente após confirmar a primeira mensalidade. | Confirmado pelo proprietário; não ativado. |
 | Cancelamento | Usar até o fim do período já pago e depois voltar aos 10%. | Confirmado pelo proprietário; não ativado. |
 
-O início imediato foi confirmado pelo proprietário nesta conversa, após as primeiras alterações desta etapa. Confirmação de mensalidade será um evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos. O ciclo de renovação e o horário/fuso ainda precisam ser definidos.
+O início imediato foi confirmado pelo proprietário nesta conversa, após as primeiras alterações desta etapa. Confirmação de mensalidade será um evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos. Liberação confirmada às 00h do dia de destino, pelo horário de Brasília; ciclo de renovação ainda precisa ser definido.
 
 ## Outras definições obrigatórias antes da implementação financeira
 
-- Duração confirmada: seis meses de calendário; se o dia original não existir no mês de destino, usar o último dia desse mês. Fuso e horário exato de liberação ainda precisam ser definidos.
+- Duração confirmada: seis meses de calendário; se o dia original não existir no mês de destino, usar o último dia desse mês. Liberação às 00h do dia de destino pelo horário de Brasília (America/Sao_Paulo), confirmada pelo proprietário.
 - Origem confiável da data do primeiro cadastro profissional; conversão cliente/profissional, contas antigas, exclusão/retorno, pausas e duplicidades. Não preencher datas históricas fictícias nem conceder elegibilidade por data informada pelo navegador.
 - Base dos 10%: serviço, materiais, descontos, conclusão/recebimento, etapas, estornos e arredondamento por operação. Taxas e tributos não foram absorvidos automaticamente pela mensalidade.
 - Escopo temporal da troca: marco que vincula cada nova contratação e regra de contratos já aceitos. Não recalcular retroativamente serviços ou dívidas nesta prévia.
@@ -42,7 +42,7 @@ Apresentar elegibilidade calculada pelo servidor, preço, base/taxas, data de in
 
 ## Contagem de calendário e origem da data — 04/12/2026
 
-Decisão do proprietário nesta etapa: seis meses de calendário, com ajuste para o último dia do mês de destino quando necessário. Exemplos: 10/01/2026 → 10/07/2026; 31/08/2026 → 28/02/2027; 31/08/2023 → 29/02/2024. A referência anterior ao cadastro é recusada; no dia civil de destino, a simulação indica que o prazo foi atingido. Isso não define o instante de liberação real.
+Decisão do proprietário nesta etapa: seis meses de calendário, com ajuste para o último dia do mês de destino quando necessário. Exemplos: 10/01/2026 → 10/07/2026; 31/08/2026 → 28/02/2027; 31/08/2023 → 29/02/2024. A referência anterior ao cadastro é recusada; no dia civil de destino, a simulação indica que o prazo foi atingido. Decisão posterior confirmada: liberar a escolha às 00h do dia de destino, pelo horário de Brasília. Não é ativação automática.
 
 ### Evidências versionadas, não auditoria do banco hospedado
 
@@ -59,4 +59,8 @@ Datas inexistentes, referência anterior, formatos/timestamps ambíguos e estour
 
 ### Pendências após esta etapa
 
-Definir fuso e horário exato de liberação, comportamento de nulos/históricos e exclusão/retorno. Depois definir ciclo de renovação e corte do cancelamento. Nenhuma dessas decisões é inferida pelo módulo; nenhuma migração ou cobrança foi ativada.
+Fuso/horário confirmados: 00h no horário de Brasília. Ainda definir comportamento de nulos/históricos e exclusão/retorno. Depois definir ciclo de renovação e corte do cancelamento. Nenhuma dessas decisões é inferida pelo módulo; nenhuma migração ou cobrança foi ativada.
+
+## Conferência da homologação e instante de liberação
+
+Conferência atual realizada somente em leitura: RLS ativa, criado_em default now() e sem escrita por anon/authenticated; um perfil com data preenchida, finita e não futura. Não prova origem histórica ou ausência de alterações privilegiadas. Evidências, limites e cálculo isolado por instantes documentados em docs/CONFERENCIA-DATA-CADASTRO-PLANO-PROFISSIONAL.md. A escolha será liberada às 00h de Brasília no dia em que completar seis meses, mas nenhuma conta ganhou elegibilidade real nesta etapa.

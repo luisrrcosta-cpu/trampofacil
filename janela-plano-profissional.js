@@ -16,3 +16,31 @@ export function simularJanelaPlanoProfissional({dataCadastroProfissional,dataRef
  const inicioEscolha=[String(ano).padStart(4,'0'),String(mes).padStart(2,'0'),String(dia).padStart(2,'0')].join('-');
  return Object.freeze({inicioEscolha,atingiuSeisMesesNaSimulacao:dataReferencia>=inicioEscolha,cobrancaHabilitada:false});
 }
+
+function lerInstanteComFuso(valor){
+ if(typeof valor!=='string')throw new TypeError('Instante com fuso obrigatório.');
+ const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(valor);
+ if(!m)throw new TypeError('Instante com fuso obrigatório.');
+ lerDataCivil(m[1]);
+ if(Number(m[2])>23||Number(m[3])>59||Number(m[4])>59)throw new RangeError('Horário inválido.');
+ if(m[5]!=='Z'){
+  const horas=Number(m[5].slice(1,3)),minutos=Number(m[5].slice(4));
+  if(horas>14||minutos>59||horas===14&&minutos!==0)throw new RangeError('Fuso inválido.');
+ }
+ const ms=Date.parse(valor);if(!Number.isFinite(ms))throw new RangeError('Instante inválido.');return ms;
+}
+const calendarioBrasilia=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit',era:'short'});
+function dataCivilBrasilia(ms){
+ const partes=Object.fromEntries(calendarioBrasilia.formatToParts(ms).map(p=>[p.type,p.value]));
+ if(partes.era!=='AD')throw new RangeError('Data fora do intervalo suportado.');
+ const data=partes.year.padStart(4,'0')+'-'+partes.month+'-'+partes.day;lerDataCivil(data);return data;
+}
+// Os instantes devem vir de evidências e relógio confiáveis do servidor na futura integração.
+// Aceitar o formato aqui não autentica a origem: esta função só faz uma simulação isolada.
+export function simularJanelaInstantesPlanoProfissional({cadastroProfissionalEm,referenciaServidorEm}={}){
+ const cadastro=lerInstanteComFuso(cadastroProfissionalEm),referencia=lerInstanteComFuso(referenciaServidorEm);
+ if(referencia<cadastro)throw new RangeError('Referência anterior ao cadastro.');
+ const dataCadastroProfissional=dataCivilBrasilia(cadastro),dataReferencia=dataCivilBrasilia(referencia);
+ return Object.freeze({...simularJanelaPlanoProfissional({dataCadastroProfissional,dataReferencia}),
+  dataCadastroProfissional,dataReferencia,fuso:'America/Sao_Paulo',horarioLiberacao:'00:00'});
+}

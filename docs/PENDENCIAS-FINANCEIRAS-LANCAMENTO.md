@@ -27,3 +27,5 @@ Atualização posterior: início da troca confirmado como imediato após confirm
 Cancelamento confirmado posteriormente: uso até o fim do período já pago e retorno aos 10% depois. Marco inicial (cadastro) e início imediato após confirmação da primeira mensalidade também confirmados. Pendem duração exata, datas confiáveis, ciclos, base, taxas, contratos anteriores e inadimplência; não há cobrança autorizada.
 
 Contagem definida: seis meses de calendário, com último dia do mês quando faltar o dia original. Data candidata: profissionais.criado_em gerada no banco, protegida pela migração versionada e testada isoladamente. Ainda conferir origem histórica, permissões reais, nulos, fuso e instante de liberação antes de usar financeiramente. Nenhuma elegibilidade real ou cobrança foi liberada.
+
+Horário definido: escolha disponível às 00h de Brasília no dia em que completar seis meses de calendário. Proteções atuais de criado_em conferidas em homologação, sem alteração de dados; origem histórica ainda não comprovada. Renovação/ciclo, inadimplência, base, taxas e contratos anteriores continuam pendentes. Não habilitar cobranças reais.
