@@ -4,19 +4,46 @@ const origem = 'https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site'
 const api = 'https://asdszqtpydiowgerxwee.supabase.co';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem, fetcher = fetch, gerar = () => crypto.randomUUID()) {
+export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem, fetcher = fetch, gerar = () => crypto.randomUUID(), copiar = valor => navigator.clipboard.writeText(valor)) {
   const form = doc.getElementById('form-cadastro-central');
   const status = doc.getElementById('status-cadastro-central');
   const botao = form.querySelector('button');
+  const painelProtocolo = doc.getElementById('painel-copia-protocolo-central');
+  const campoProtocolo = doc.getElementById('protocolo-registrado-central');
+  const botaoCopiar = doc.getElementById('copiar-protocolo-central');
+  const statusCopia = doc.getElementById('status-copia-protocolo-central');
   const campos = ['categoria','urgencia','bairro'].map(nome => form.elements.namedItem(nome));
   let sessao, pendente, emCurso = false, filaAutorizada = false;
+  let protocolo, versaoCopia = 0;
   const permitido = () => config?.centralCadastroIdempotente === true && config.ambiente === 'homologacao'
     && config.url === api && config.autenticacaoPronta === true && obterOrigem() === origem
     && typeof config.chavePublicavel === 'string' && /^sb_publishable_[A-Za-z0-9_-]{1,450}$/.test(config.chavePublicavel);
 
+  function limparProtocolo() {
+    versaoCopia++;
+    protocolo = undefined;
+    if (campoProtocolo) campoProtocolo.value = '';
+    if (statusCopia) statusCopia.textContent = '';
+  }
+  botaoCopiar?.addEventListener('click', async () => {
+    if (form.hidden || !filaAutorizada || !permitido() || !protocolo) return;
+    const valor = protocolo;
+    const versao = ++versaoCopia;
+    try {
+      await copiar(valor);
+      if (versao === versaoCopia && !form.hidden && statusCopia) statusCopia.textContent = 'Protocolo copiado.';
+    } catch {
+      if (versao !== versaoCopia || form.hidden) return;
+      campoProtocolo?.focus();
+      campoProtocolo?.select();
+      if (statusCopia) statusCopia.textContent = 'Selecione e copie o código no campo acima.';
+    }
+  });
+
   function atualizar() {
     form.hidden = !(sessao && filaAutorizada && permitido());
     status.hidden = form.hidden;
+    if (painelProtocolo) painelProtocolo.hidden = form.hidden || !protocolo;
     campos.forEach(c => { c.disabled = emCurso || !!pendente; });
     botao.disabled = emCurso;
     botao.textContent = pendente && !emCurso ? 'Conferir ou reenviar o mesmo chamado' : 'Registrar chamado';
@@ -26,6 +53,7 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
     pendente = undefined;
     emCurso = false;
     filaAutorizada = false;
+    limparProtocolo();
     form.reset();
     status.textContent = '';
     atualizar();
@@ -33,6 +61,10 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
   function autorizarFila(atual, autorizada) {
     if (atual !== sessao) return;
     filaAutorizada = autorizada;
+    if (!autorizada) {
+      limparProtocolo();
+      status.textContent = '';
+    }
     atualizar();
   }
 
@@ -53,6 +85,7 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
       }
     }
     const operacao = pendente;
+    limparProtocolo();
     emCurso = true;
     status.textContent = 'Registrando chamado…';
     atualizar();
@@ -69,7 +102,11 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
       if (typeof id !== 'string' || !uuid.test(id)) throw new Error('Resposta inválida');
       pendente = undefined;
       form.reset();
-      status.textContent = 'Chamado registrado. Protocolo: '+id+'. Atualize a fila para conferir.';
+      if (filaAutorizada && permitido()) {
+        protocolo = id;
+        if (campoProtocolo) campoProtocolo.value = id;
+        status.textContent = 'Chamado registrado. Protocolo: '+id+'. Atualize a fila para conferir.';
+      }
     } catch {
       if (sessao !== atual || pendente !== operacao) return;
       status.textContent = 'Não foi possível confirmar. Mantenha esta tela aberta e reenvie o mesmo chamado para evitar duplicata.';

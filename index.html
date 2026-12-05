@@ -884,6 +884,12 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <button type="submit">Registrar chamado</button>
 </form>
 <p role="status" id="status-cadastro-central" hidden></p>
+<div id="painel-copia-protocolo-central" hidden>
+<label for="protocolo-registrado-central">Protocolo registrado</label>
+<input id="protocolo-registrado-central" type="text" readonly autocomplete="off" spellcheck="false">
+<button type="button" id="copiar-protocolo-central">Copiar protocolo</button>
+<p role="status" id="status-copia-protocolo-central"></p>
+</div>
 <div id="indicadores-central" hidden><p>Chamados carregados: <span id="total-central">—</span> · Urgentes: <span id="urgentes-central">—</span> · Aguardando profissional: <span id="aguardando-central">—</span> · Maior espera: <span id="espera-central">—</span></p></div>
 <div class="central-tabela"><table id="fila-central" hidden><caption>Chamados aguardando atendimento, urgentes primeiro</caption><thead><tr><th>Prioridade</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th>Recebido em</th></tr></thead><tbody id="chamados-central"></tbody></table></div>
 <nav id="paginacao-central" aria-label="Paginação da fila" hidden><button type="button" id="anterior-fila-central" disabled>Anterior</button><p id="pagina-fila-central" aria-live="polite"></p><button type="button" id="proxima-fila-central" disabled>Próxima</button></nav>
