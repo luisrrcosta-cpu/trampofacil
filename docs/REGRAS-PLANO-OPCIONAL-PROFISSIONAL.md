@@ -74,3 +74,7 @@ Especificação, limites, casos de fronteira e pendências em docs/CICLO-RENOVAC
 ## Base de comissão confirmada
 
 Decisão expressa do proprietário: somente mão de obra. Materiais não compõem a base dos 10%. Exemplo sem ajustes: mão de obra R$ 200 + materiais R$ 100 → base de R$ 200 e comissão aritmética de R$ 20, sem cobrança. Descontos/devoluções e momento de vinculação do modelo ao serviço ainda aguardam resposta. Não aplicar a pedidos antigos sem separação confiável nem recalcular pagamentos/contratos existentes.
+
+## Desconto na mão de obra: comissão original confirmada
+
+Proprietário respondeu R$ 20 de comissão no exemplo de mão de obra original R$ 200 com desconto de R$ 20. Regra registrada: desconto não reduz a base dos 10%. Materiais continuam excluídos. Devoluções, arredondamento por serviço e momento de vinculação do plano ainda pendem. Preparação isolada em comissao-mao-obra-original.js, com limites e exemplos em docs/COMISSAO-MAO-OBRA-ORIGINAL.md; sem ligação com pedidos reais.

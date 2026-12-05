@@ -1449,3 +1449,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Regras e pendências sincronizadas. Permanecem aguardando decisão: efeito de descontos/devoluções e momento de fixação do modelo por serviço (aceite versus conclusão). Perguntas reenviadas com a base de mão de obra já confirmada.
 - Alteração somente documental, conferida por leitura das substituições; sem código financeiro, nova simulação, banco, produção, dados ou cobrança. A última suíte de código continua 405/405, sem nova execução por esta mudança textual.
 - Próxima ação depende das duas respostas pendentes para preparar cálculo isolado sem presumir remuneração ou retroatividade.
+
+## 04/12/2026 — comissão da mão de obra original apesar de desconto
+
+- Último commit 2819a04dd70a6a6d9094d5afc05cb90aabdada95 e progresso consultados. Proprietário respondeu “20” no exemplo R$ 200 de mão de obra com desconto R$ 20: manter 10% sobre mão de obra original. Materiais já estavam excluídos. Devolução e fixação de plano não foram inferidas de pedidos para continuar.
+- Novo comissao-mao-obra-original.js puro: valores separados/inteiros explícitos, base original sem materiais/desconto, nenhum valor quando há estorno ou decisão de arredondamento necessária. Estorno positivo recusa cálculo; fração de centavo retorna comissaoCentavos=null e sinalização de pendência. Não calcula repasse ou tributo nem decide plano.
+- Quatro testes locais aprovados: exemplo aprovado, independência de materiais/desconto, precisão/fração de centavo, bloqueio de estorno e entradas inválidas/estrutura fechada. Módulo não conectado à UI, ao pacote público, banco/API/provedor. Comparador agregado existente preservado.
+- Documentação de regras, pendências e planejamento sincronizada; CI completa pendente. Sem migração, dado alterado, cobrança, publicação ou mudança de produção. Pagamentos reais continuam bloqueados.

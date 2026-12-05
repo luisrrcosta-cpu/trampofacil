@@ -33,3 +33,5 @@ Horário definido: escolha disponível às 00h de Brasília no dia em que comple
 Ciclo/corte confirmados: 30 dias completos desde confirmação inicial; cancelamento até o instante da renovação, sem antecedência mínima, conserva período pago e impede próxima renovação. Ainda definir inadimplência, atraso, reativação, base/taxas, conciliação e tratamento de concorrência com provedor. Nenhuma cobrança autorizada ou implementada.
 
 Base da comissão confirmada pelo proprietário: somente mão de obra, excluindo materiais. Descontos/devoluções e momento de fixação do modelo por serviço continuam pendentes; não ativar ou recalcular cobranças reais.
+
+Desconto definido: comissão sobre mão de obra original antes do desconto. Exemplo aprovado R$ 200 menos R$ 20 de desconto mantém R$ 20 de comissão. Devolução não foi decidida e não pode herdar essa regra automaticamente. Fração de centavo e momento de fixar plano também pendentes. Simulação isolada recusa estorno e não cobra.
