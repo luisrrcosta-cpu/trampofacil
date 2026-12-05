@@ -39,7 +39,7 @@ previaEscolha.addEventListener('change',()=>{
  resultadoEscolha.textContent=escolhido==='comissao'
   ?'Prévia: continuar nos 10%. A base da comissão ainda será definida. Nenhuma mudança ou cobrança foi realizada.'
   :escolhido==='mensalidade'
-   ?'Prévia: R$ 49,90 mensais em substituição à comissão. Data de início e condições completas ainda pendentes. Nenhuma assinatura foi ativada.'
+   ?'Prévia: R$ 49,90 mensais em substituição à comissão. Início previsto imediatamente após a confirmação da primeira mensalidade; condições completas ainda pendentes. Nenhuma assinatura foi ativada.'
    :'Nenhum modelo selecionado nesta prévia.';
 });
 previaEscolha.addEventListener('reset',limparEscolha);

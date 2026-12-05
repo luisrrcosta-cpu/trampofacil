@@ -21,3 +21,5 @@ Contratos/aceites de ensaio não confirmam pagamento e não autorizam repasse. O
 ## Detalhamento do plano opcional — 04/12/2026
 
 Marco inicial dos seis meses confirmado pelo proprietário: cadastro do profissional. Data confiável e duração em meses/dias ainda pendentes. Início de troca e cancelamento foram perguntados, sem resposta confirmada até este registro. Regras e limites em `docs/REGRAS-PLANO-OPCIONAL-PROFISSIONAL.md`. Prévia local da escolha preparada sem adesão, persistência, cálculo de elegibilidade ou cobrança. Demais pendências financeiras e bloqueios permanecem.
+
+Atualização posterior: início da troca confirmado como imediato após confirmação da primeira mensalidade. Cancelamento ainda sem resposta confirmada. Nenhuma cobrança ou troca real foi realizada.

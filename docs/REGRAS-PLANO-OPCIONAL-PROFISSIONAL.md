@@ -15,10 +15,10 @@ Estado: preparação comercial e técnica, sem contratação ou cobrança. Atual
 
 | Tema | Alternativas apresentadas ao proprietário | Estado |
 | --- | --- | --- |
-| Início da troca | Próximo mês após confirmar a primeira mensalidade; ou imediatamente após confirmar a primeira mensalidade. | Aguardando resposta; nenhuma aplicada. |
+| Início da troca | Imediatamente após confirmar a primeira mensalidade. | Confirmado pelo proprietário; não ativado. |
 | Cancelamento | Usar até fim do período pago e depois voltar aos 10%; ou voltar imediatamente, com devolução a definir. | Aguardando resposta; nenhuma aplicada. |
 
-A expressão “próximo mês” ainda precisará ser traduzida em dia, horário/fuso e ciclo explícitos caso escolhida. Confirmação de mensalidade seria evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos.
+O início imediato foi confirmado pelo proprietário nesta conversa, após as primeiras alterações desta etapa. Confirmação de mensalidade será um evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos. O ciclo de renovação e o horário/fuso ainda precisam ser definidos.
 
 ## Outras definições obrigatórias antes da implementação financeira
 
