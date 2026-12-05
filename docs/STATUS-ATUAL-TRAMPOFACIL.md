@@ -1401,3 +1401,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Três testes locais aprovados: bordas/calendário/bissextos, datas inválidas/referência anterior/limite de ano e proteção da data de cadastro com PGlite/migração existente. CI completa pendente.
 - Regras documentam limites da evidência: não houve inspeção do banco hospedado, dados históricos ou privilégios atuais. Data nula, importada/alterada ou sem origem comprovada não pode liberar automaticamente o plano. Não inventar data histórica, executar migração ou ativar dinheiro para testar.
 - Nenhuma produção, dado, usuário, plano real ou compartilhamento alterado. Pagamentos reais bloqueados; publicação ainda depende do mesmo Sites privado.
+
+### Validação da contagem de calendário concluída
+
+- Código a96cfad9ae9cd084b853718bbfa26bed8940c55f. CI 47453638193, job 145461472629: 397 testes aprovados, zero falhas. Inclui os três testes novos e regressões de interface/finanças/sessão existentes.
+- Preparação 47453638197, financeiro 47453638030, contratos 47453638026, PostgreSQL 47453638384 e central 47453638227: success.
+- Etapa concluída: regra de calendário confirmada, cálculo isolado e origem candidata documentada/testada sem alterar banco hospedado ou calcular elegibilidade de contas reais. Não houve publicação nem cobrança.
+- Próxima decisão necessária para integrar elegibilidade: fuso e instante de liberação no dia de destino (mesmo horário do cadastro versus início/fim do dia). Em paralelo, conferir origem histórica e permissões atuais exclusivamente na homologação antes de usar criado_em. Não preencher nulos nem tocar produção. Ciclo de renovação/corte de cancelamento, base e taxas continuam pendentes.
