@@ -1,0 +1,41 @@
+# Plano opcional do profissional — regras e prévia
+
+Estado: preparação comercial e técnica, sem contratação ou cobrança. Atualização: 04/12/2026.
+
+## Decisões confirmadas pelo proprietário
+
+| Tema | Decisão |
+| --- | --- |
+| Período inicial | Comissão de 10% nos primeiros seis meses por profissional; base e aplicação financeira ainda dependem das definições abaixo. |
+| Marco inicial | Cadastro do profissional, confirmado nesta conversa. Não presumir cadastro de cliente nem publicação do perfil. |
+| Depois de seis meses | Profissional escolhe continuar nos 10% ou aderir a R$ 49,90 mensais em substituição à comissão. Sem migração obrigatória. |
+| Operação atual | Pagamentos reais bloqueados. Decisão comercial não autoriza cobrança, recorrência ou alteração de contas. |
+
+## Decisões solicitadas e ainda pendentes
+
+| Tema | Alternativas apresentadas ao proprietário | Estado |
+| --- | --- | --- |
+| Início da troca | Próximo mês após confirmar a primeira mensalidade; ou imediatamente após confirmar a primeira mensalidade. | Aguardando resposta; nenhuma aplicada. |
+| Cancelamento | Usar até fim do período pago e depois voltar aos 10%; ou voltar imediatamente, com devolução a definir. | Aguardando resposta; nenhuma aplicada. |
+
+A expressão “próximo mês” ainda precisará ser traduzida em dia, horário/fuso e ciclo explícitos caso escolhida. Confirmação de mensalidade seria evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos.
+
+## Outras definições obrigatórias antes da implementação financeira
+
+- Duração: seis meses de calendário ou quantidade de dias; final de mês, ano bissexto e fuso.
+- Origem confiável da data do primeiro cadastro profissional; conversão cliente/profissional, contas antigas, exclusão/retorno, pausas e duplicidades. Não preencher datas históricas fictícias nem conceder elegibilidade por data informada pelo navegador.
+- Base dos 10%: serviço, materiais, descontos, conclusão/recebimento, etapas, estornos e arredondamento por operação. Taxas e tributos não foram absorvidos automaticamente pela mensalidade.
+- Escopo temporal da troca: marco que vincula cada nova contratação e regra de contratos já aceitos. Não recalcular retroativamente serviços ou dívidas nesta prévia.
+- Renovação, consentimento expresso, lembretes, vencimento, falha de pagamento, inadimplência, reativação e devolução. Não interpretar silêncio como escolha ou consentimento.
+- Efeito sobre pedidos em aberto, mensagens, histórico e reclamações. Não apagar registros ou bloquear direitos/acompanhamento por cancelamento de plano.
+- Requisitos contábeis, contratuais e capacidade do provedor antes de lançamento. Este documento não determina obrigações legais.
+
+## Tela preparada nesta etapa
+
+Na página existente comparar-planos.html, seção “Experimente a escolha após seis meses”, as duas opções começam desmarcadas. Selecionar uma mostra uma explicação de prévia; não há botão de assinatura, pagamento ou ativação. Limpar escolha, sair da página ou restaurar sua sessão de navegação limpa a seleção. Não há rede, banco, cookie, armazenamento persistente nem ligação com cadastro.
+
+O comparador numérico continua separado: seus valores editáveis servem a cenários e não mudam o preço de referência exibido nas opções (10% e R$ 49,90). Nenhuma opção mais barata é selecionada automaticamente. CSP continua com connect-src 'none' e form-action 'none'.
+
+## Critérios para uma futura adesão real, não implementada
+
+Apresentar elegibilidade calculada pelo servidor, preço, base/taxas, data de início, renovação, cancelamento e versão das condições antes de solicitar confirmação explícita. Só implementar após decisões completas e autorização específica para pagamentos reais; manter segurança, idempotência e histórico da regra aceita por contratação. Esta etapa não cria tabelas, migrações, funções de cobrança ou webhook e não habilita pagamento.

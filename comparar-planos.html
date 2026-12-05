@@ -13,6 +13,20 @@
 <header><p>TrampoFácil · Ambiente de testes</p><h1>Compare os planos profissionais</h1></header>
 <main>
 <p class="aviso"><strong>Simulação, sem contratação ou cobrança.</strong> Depois dos primeiros seis meses, o profissional poderá escolher entre comissão de 10% e assinatura de R$ 49,90 mensais. A assinatura substituirá a comissão, não será somada a ela. As condições completas ainda estão em definição.</p>
+<section aria-labelledby="titulo-escolha-planos">
+<h2 id="titulo-escolha-planos">Experimente a escolha após seis meses</h2>
+<p>Os seis meses contam a partir do cadastro do profissional. Esta prévia não consulta sua conta nem calcula sua data de elegibilidade.</p>
+<p id="ajuda-escolha-planos">Escolha apenas para conhecer as alternativas. Nenhuma opção está pré-selecionada. Esta escolha não muda seu cadastro, não ativa assinatura e não autoriza cobrança.</p>
+<form id="previa-escolha-planos" aria-describedby="ajuda-escolha-planos">
+<fieldset><legend>Modelo para experimentar na prévia</legend>
+<label class="opcao-plano"><input type="radio" name="modelo" value="comissao"> Continuar na comissão de 10%</label>
+<label class="opcao-plano"><input type="radio" name="modelo" value="mensalidade"> Mensalidade de R$ 49,90 em substituição à comissão</label>
+</fieldset>
+<p id="resultado-escolha-planos" role="status" aria-live="polite">Nenhum modelo selecionado nesta prévia.</p>
+<button type="reset" class="secundario">Limpar escolha da prévia</button>
+</form>
+<p>As regras de início da mensalidade, renovação, cancelamento e inadimplência ainda precisam ser concluídas antes de qualquer contratação. Serviços anteriores não serão recalculados nesta prévia.</p>
+</section>
 <form id="comparar-planos">
 <label for="base-planos">Base mensal dos serviços para simulação (R$)</label>
 <input id="base-planos" name="base" type="text" inputmode="decimal" autocomplete="off" maxlength="32" value="1000,00" required aria-describedby="ajuda-valores">
@@ -33,7 +47,7 @@
 <p id="comparacao-planos" role="status"></p>
 </section>
 <p>Valores brutos: taxas de pagamento, tributos, estornos e custos de atendimento não estão incluídos. A base da comissão real ainda será definida. O cálculo arredonda o agregado mensal informado; a cobrança por serviço poderá exigir regra própria.</p>
-<p>Esta tela não verifica os seis meses de cadastro, não escolhe seu plano e não garante quantidade de serviços ou ganhos. Os dados ficam apenas nesta página enquanto ela está aberta.</p>
+<p>Esta tela não verifica os seis meses de cadastro, não altera seu plano e não garante quantidade de serviços ou ganhos. Os dados ficam apenas nesta página enquanto ela está aberta.</p>
 <a href="./index.html">Voltar ao aplicativo</a>
 </main>
 </body>

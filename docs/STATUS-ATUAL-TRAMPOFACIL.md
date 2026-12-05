@@ -1366,3 +1366,12 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Preparação 47449929772, financeiro 47449929729, contratos 47449929694, PostgreSQL 47449929720 e central 47449929773: success.
 - Tarefa de textos e orientações concluída. Nenhuma nova funcionalidade ou mudança de cobrança. Não foi publicada no Sites: o acesso de edição continua sendo a pendência já encaminhada ao suporte, sem evidência de recuperação nesta etapa.
 - Próxima pendência permanece publicar as entregas integradas no mesmo Sites privado após recuperação de acesso. Nenhum outro desenvolvimento foi iniciado automaticamente. Produção, dados, segurança e bloqueio dos pagamentos reais preservados.
+
+## 04/12/2026 — regras e prévia do plano opcional
+
+- Retomada pelo commit c3d713117f499a6d440cc1aecec088aa1c210f8a e progresso. Proprietário autorizou avançar no detalhamento do plano e tela de escolha enquanto publicação permanece bloqueada.
+- Confirmado nesta conversa: seis meses a partir do cadastro do profissional. Perguntas sobre início de troca e cancelamento ainda aguardam resposta; nenhuma alternativa presumida. Duração exata e origem confiável da data também precisam ser definidas.
+- Criado docs/REGRAS-PLANO-OPCIONAL-PROFISSIONAL.md com matriz de decisões, pendências e critérios para futura implementação. Planejamento comercial e pendências financeiras sincronizados; corrigida quebra literal de linha na tabela dos dois modelos.
+- comparar-planos.html agora tem prévia local com duas opções desmarcadas: continuar nos 10% ou mensalidade R$ 49,90 substituindo a comissão. Resultado é explicativo, sem adesão, elegibilidade, cobrança ou persistência. Limpar/sair/restaurar limpa a preferência; valores editáveis do comparador não mudam opções de referência.
+- JavaScript sem rede/API/armazenamento; CSP connect-src/form-action none mantida. Nenhum banco, migração, cadastro/plano real, contrato, operador, dado ou produção alterado. Pagamentos reais bloqueados.
+- Teste existente do comparador ampliado para alternância, exclusividade sem seleção inicial, limpeza, pagehide e três larguras, mantendo proibição de rede/armazenamento e botões de pagamento. Sintaxe JS/teste aprovada; CI pendente.

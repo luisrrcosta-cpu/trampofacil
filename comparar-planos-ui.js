@@ -30,3 +30,19 @@ form.addEventListener('submit',evento=>{
  }
 });
 window.addEventListener('pagehide',()=>{form.reset();limpar();});
+
+const previaEscolha=document.getElementById('previa-escolha-planos');
+const resultadoEscolha=document.getElementById('resultado-escolha-planos');
+function limparEscolha(){resultadoEscolha.textContent='Nenhum modelo selecionado nesta prévia.';}
+previaEscolha.addEventListener('change',()=>{
+ const escolhido=previaEscolha.querySelector('input[name="modelo"]:checked')?.value;
+ resultadoEscolha.textContent=escolhido==='comissao'
+  ?'Prévia: continuar nos 10%. A base da comissão ainda será definida. Nenhuma mudança ou cobrança foi realizada.'
+  :escolhido==='mensalidade'
+   ?'Prévia: R$ 49,90 mensais em substituição à comissão. Data de início e condições completas ainda pendentes. Nenhuma assinatura foi ativada.'
+   :'Nenhum modelo selecionado nesta prévia.';
+});
+previaEscolha.addEventListener('reset',limparEscolha);
+previaEscolha.addEventListener('submit',evento=>evento.preventDefault());
+window.addEventListener('pagehide',()=>{previaEscolha.reset();limparEscolha();});
+window.addEventListener('pageshow',evento=>{if(evento.persisted){previaEscolha.reset();limparEscolha();}});

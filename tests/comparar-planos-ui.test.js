@@ -14,6 +14,19 @@ test('comparador local apresenta escolhas, limpa resultados e não faz chamadas 
  });
  await page.goto('https://comparador-teste.invalid/comparar-planos.html');
  assert.match(await page.locator('.aviso').textContent(),/poderá escolher/);
+ assert.equal(await page.locator('#previa-escolha-planos input:checked').count(),0);
+ await page.getByRole('radio',{name:'Continuar na comissão de 10%',exact:true}).check();
+ assert.match(await page.locator('#resultado-escolha-planos').textContent(),/Prévia: continuar nos 10%/);
+ await page.getByRole('radio',{name:'Mensalidade de R$ 49,90 em substituição à comissão',exact:true}).check();
+ assert.equal(await page.locator('#previa-escolha-planos input:checked').count(),1);
+ assert.match(await page.locator('#resultado-escolha-planos').textContent(),/Nenhuma assinatura foi ativada/);
+ await page.getByRole('button',{name:'Limpar escolha da prévia',exact:true}).click();
+ assert.equal(await page.locator('#previa-escolha-planos input:checked').count(),0);
+ assert.match(await page.locator('#resultado-escolha-planos').textContent(),/Nenhum modelo selecionado/);
+ await page.getByRole('radio',{name:'Continuar na comissão de 10%',exact:true}).check();
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
+ assert.equal(await page.locator('#previa-escolha-planos input:checked').count(),0);
+ for(const width of [320,390,768]){await page.setViewportSize({width,height:812});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
  await page.getByRole('button',{name:'Comparar custos',exact:true}).click();
  await page.locator('#resultado-planos').waitFor({state:'visible'});
  assert.match(await page.locator('#custo-comissao').textContent(),/100,00/);assert.match(await page.locator('#custo-assinatura').textContent(),/49,90/);
