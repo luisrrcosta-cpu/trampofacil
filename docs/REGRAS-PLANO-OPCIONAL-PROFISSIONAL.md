@@ -22,7 +22,7 @@ O início imediato foi confirmado pelo proprietário nesta conversa, após as pr
 
 ## Outras definições obrigatórias antes da implementação financeira
 
-- Duração: seis meses de calendário ou quantidade de dias; final de mês, ano bissexto e fuso.
+- Duração confirmada: seis meses de calendário; se o dia original não existir no mês de destino, usar o último dia desse mês. Fuso e horário exato de liberação ainda precisam ser definidos.
 - Origem confiável da data do primeiro cadastro profissional; conversão cliente/profissional, contas antigas, exclusão/retorno, pausas e duplicidades. Não preencher datas históricas fictícias nem conceder elegibilidade por data informada pelo navegador.
 - Base dos 10%: serviço, materiais, descontos, conclusão/recebimento, etapas, estornos e arredondamento por operação. Taxas e tributos não foram absorvidos automaticamente pela mensalidade.
 - Escopo temporal da troca: marco que vincula cada nova contratação e regra de contratos já aceitos. Não recalcular retroativamente serviços ou dívidas nesta prévia.
@@ -39,3 +39,24 @@ O comparador numérico continua separado: seus valores editáveis servem a cená
 ## Critérios para uma futura adesão real, não implementada
 
 Apresentar elegibilidade calculada pelo servidor, preço, base/taxas, data de início, renovação, cancelamento e versão das condições antes de solicitar confirmação explícita. Só implementar após decisões completas e autorização específica para pagamentos reais; manter segurança, idempotência e histórico da regra aceita por contratação. Esta etapa não cria tabelas, migrações, funções de cobrança ou webhook e não habilita pagamento.
+
+## Contagem de calendário e origem da data — 04/12/2026
+
+Decisão do proprietário nesta etapa: seis meses de calendário, com ajuste para o último dia do mês de destino quando necessário. Exemplos: 10/01/2026 → 10/07/2026; 31/08/2026 → 28/02/2027; 31/08/2023 → 29/02/2024. A referência anterior ao cadastro é recusada; no dia civil de destino, a simulação indica que o prazo foi atingido. Isso não define o instante de liberação real.
+
+### Evidências versionadas, não auditoria do banco hospedado
+
+- `supabase/homologacao/bootstrap.sql`: `public.profissionais.criado_em` é timestamptz com default now(), mas é anulável. É candidato à data do registro profissional, não a data de Auth/cliente, aprovação, publicação ou primeiro serviço.
+- `supabase/migrations/20261118232831_restringir_escrita_de_perfis.sql`: revoga INSERT/UPDATE amplos e permite colunas explícitas; criado_em não é gravável por authenticated nessa migração. Teste isolado com essa migração impede data forjada em INSERT/UPDATE e preserva a data no upsert e na edição do titular.
+- `cadastro.js`: envio do perfil profissional omite criado_em e usa on_conflict=usuario_id com merge. Repetir cadastro/editar não deve reiniciar o período pelo caminho testado.
+- Não houve consulta de dados pessoais nem alteração do Supabase. Antes de usar a data financeiramente, conferir estrutura/permissões e origem histórica no ambiente alvo, incluindo alterações privilegiadas, importações e valores nulos. Default não prova toda a história do dado. Não restaurar, inventar ou retroagir datas para preencher lacunas.
+
+### Preparação isolada
+
+`janela-plano-profissional.js` exporta `simularJanelaPlanoProfissional({dataCadastroProfissional,dataReferencia})`, com duas datas civis estritas YYYY-MM-DD. Sem relógio local, conversão automática de timestamp, rede, armazenamento ou vínculo à conta. Retorna data de início, indicador explicitamente de simulação e cobrancaHabilitada=false. Não está conectado ao cadastro, ao comparador, ao pacote público ou ao provedor e não concede elegibilidade real.
+
+Datas inexistentes, referência anterior, formatos/timestamps ambíguos e estouro de ano são recusados. Datas válidas incluem anos bissextos; cálculo não depende do fuso da máquina. Uma futura integração deverá converter o instante confiável em data civil segundo fuso/horário aprovados, consultar o relógio do servidor e falhar de forma fechada em registros sem comprovação. Não aceitar datas enviadas pelo cliente como prova de elegibilidade.
+
+### Pendências após esta etapa
+
+Definir fuso e horário exato de liberação, comportamento de nulos/históricos e exclusão/retorno. Depois definir ciclo de renovação e corte do cancelamento. Nenhuma dessas decisões é inferida pelo módulo; nenhuma migração ou cobrança foi ativada.

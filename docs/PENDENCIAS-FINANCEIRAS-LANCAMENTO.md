@@ -25,3 +25,5 @@ Marco inicial dos seis meses confirmado pelo proprietário: cadastro do profissi
 Atualização posterior: início da troca confirmado como imediato após confirmação da primeira mensalidade. Cancelamento ainda sem resposta confirmada. Nenhuma cobrança ou troca real foi realizada.
 
 Cancelamento confirmado posteriormente: uso até o fim do período já pago e retorno aos 10% depois. Marco inicial (cadastro) e início imediato após confirmação da primeira mensalidade também confirmados. Pendem duração exata, datas confiáveis, ciclos, base, taxas, contratos anteriores e inadimplência; não há cobrança autorizada.
+
+Contagem definida: seis meses de calendário, com último dia do mês quando faltar o dia original. Data candidata: profissionais.criado_em gerada no banco, protegida pela migração versionada e testada isoladamente. Ainda conferir origem histórica, permissões reais, nulos, fuso e instante de liberação antes de usar financeiramente. Nenhuma elegibilidade real ou cobrança foi liberada.

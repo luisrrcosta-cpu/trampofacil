@@ -1,0 +1,18 @@
+// Preparação isolada: datas civis explícitas, sem conta, relógio, rede ou cobrança.
+function anoBissexto(ano){return ano%4===0&&(ano%100!==0||ano%400===0);}
+function diasMes(ano,mes){return [31,anoBissexto(ano)?29:28,31,30,31,30,31,31,30,31,30,31][mes-1];}
+function lerDataCivil(valor){
+ if(typeof valor!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(valor))throw new TypeError('Data civil inválida.');
+ const [ano,mes,dia]=valor.split('-').map(Number);
+ if(ano<1||mes<1||mes>12||dia<1||dia>diasMes(ano,mes))throw new RangeError('Data civil inválida.');
+ return {ano,mes,dia};
+}
+export function simularJanelaPlanoProfissional({dataCadastroProfissional,dataReferencia}={}){
+ const cadastro=lerDataCivil(dataCadastroProfissional);lerDataCivil(dataReferencia);
+ if(dataReferencia<dataCadastroProfissional)throw new RangeError('Referência anterior ao cadastro.');
+ const indice=cadastro.mes-1+6,ano=cadastro.ano+Math.floor(indice/12),mes=indice%12+1;
+ if(ano>9999)throw new RangeError('Data fora do intervalo suportado.');
+ const dia=Math.min(cadastro.dia,diasMes(ano,mes));
+ const inicioEscolha=[String(ano).padStart(4,'0'),String(mes).padStart(2,'0'),String(dia).padStart(2,'0')].join('-');
+ return Object.freeze({inicioEscolha,atingiuSeisMesesNaSimulacao:dataReferencia>=inicioEscolha,cobrancaHabilitada:false});
+}

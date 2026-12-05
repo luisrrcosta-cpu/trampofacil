@@ -1391,3 +1391,13 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - As três decisões do proprietário estão confirmadas e documentadas: seis meses do cadastro profissional; início imediato após confirmação da primeira mensalidade; cancelamento com uso até fim do período pago e posterior retorno aos 10%.
 - Prévia concluída e salva no GitHub, sem publicar no Sites nem persistir escolha, alterar contas ou ativar cobrança. Suíte usa dados fictícios e não valida provedor/adesão real. Nenhuma migração ou mudança em produção.
 - Próxima tarefa para tornar as regras implementáveis: definir seis meses de calendário versus dias e a origem confiável da data de cadastro profissional, antes de calcular elegibilidade. Também continuam pendentes ciclo/renovação, base da comissão, taxas, inadimplência e vínculo das regras aos serviços sem retroatividade. Não implementar essas decisões por suposição.
+
+## 04/12/2026 — contagem dos seis meses e origem do cadastro profissional
+
+- Último commit consultado bd410b2d295f4ecf9313608dbf4dd15c118da5a7. Única tarefa: tornar explícita a duração e investigar origem confiável da data, sem cobrança.
+- Proprietário confirmou seis meses de calendário; se faltar o dia, usar último dia do mês de destino. Documentação comercial, pendências e prévia atualizadas. Fuso e instante exato continuam sem definição.
+- Bootstrap versionado tem profissionais.criado_em timestamptz default now(), anulável. Migração 20261118232831 restringe escrita e não concede INSERT/UPDATE da data a authenticated; cadastro.js omite a coluna no upsert. Teste isolado da migração confirma data gerada no banco, rejeição de data forjada e preservação no upsert/edição.
+- Novo janela-plano-profissional.js puro recebe datas civis explícitas e devolve janela simulada com cobrancaHabilitada=false; sem Date.now, timezone implícito, rede, banco ou vínculo ao usuário. Não importado pela UI, pacote ou provedor e não libera elegibilidade real.
+- Três testes locais aprovados: bordas/calendário/bissextos, datas inválidas/referência anterior/limite de ano e proteção da data de cadastro com PGlite/migração existente. CI completa pendente.
+- Regras documentam limites da evidência: não houve inspeção do banco hospedado, dados históricos ou privilégios atuais. Data nula, importada/alterada ou sem origem comprovada não pode liberar automaticamente o plano. Não inventar data histórica, executar migração ou ativar dinheiro para testar.
+- Nenhuma produção, dado, usuário, plano real ou compartilhamento alterado. Pagamentos reais bloqueados; publicação ainda depende do mesmo Sites privado.

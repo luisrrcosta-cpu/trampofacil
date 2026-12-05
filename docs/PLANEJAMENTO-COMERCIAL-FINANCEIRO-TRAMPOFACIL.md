@@ -133,7 +133,7 @@ A meta de R$ 10.000 de receita própria exigiria 201 assinantes a R$ 49,90 (R$ 1
 ### Regras que ainda precisam ser fechadas antes de implementar cobrança
 
 - Adesão opcional confirmada: profissional escolhe continuar nos 10% ou aderir à assinatura após seis meses. Preço, data e cancelamento devem ser apresentados e aceitos antes de qualquer cobrança. A confirmação comercial não autoriza movimentar pagamentos reais.
-- Marco inicial confirmado pelo proprietário nesta etapa: cadastro do profissional. Ainda definir seis meses de calendário versus dias, data/hora confiável do cadastro profissional, casos históricos e efeito de pausa, cancelamento, retorno e nova conta. Nenhum cálculo de elegibilidade foi implementado.
+- Marco inicial confirmado pelo proprietário nesta etapa: cadastro do profissional. Seis meses de calendário com ajuste para o último dia do mês confirmados; ainda definir data/hora confiável do cadastro profissional, casos históricos e efeito de pausa, cancelamento, retorno e nova conta. Nenhum cálculo de elegibilidade foi implementado.
 - Base dos 10%: mão de obra, materiais, descontos, serviços concluídos/recebidos, etapas e estornos. Regra de arredondamento real por operação versus agregado mensal. O comparador usa arredondamento comercial sobre o agregado informado apenas para simulação.
 - Quem suporta taxas de Pix/cartão, assinatura, chargebacks e reembolsos. R$ 49,90 substitui a comissão na proposta; não significa absorção automática de custos do processamento pela plataforma.
 - Contratos anteriores à troca de plano: preservar a regra aceita em cada contratação, sem recalcular dívidas, estornos ou repasses retroativamente.
@@ -149,3 +149,5 @@ Marco inicial confirmado: os seis meses contam do cadastro do profissional. As d
 Decisão posterior nesta etapa: troca para mensalidade imediatamente após confirmar a primeira mensalidade. Não é ativação financeira; confirmação deverá ser confiável e as regras de cancelamento/renovação ainda precisam ser definidas.
 
 Cancelamento confirmado pelo proprietário nesta etapa: usar a mensalidade até o fim do período já pago e depois voltar aos 10%. Ainda detalhar data de corte da renovação, ciclo e enquadramento de serviços sem retroatividade. Nenhuma operação financeira ativada.
+
+Contagem confirmada nesta etapa: seis meses de calendário a partir do cadastro profissional; dia inexistente é ajustado ao último dia do mês de destino. Fuso, instante de liberação e evidência histórica ainda pendentes. Módulo de datas isolado e sem cobrança em janela-plano-profissional.js; detalhes em docs/REGRAS-PLANO-OPCIONAL-PROFISSIONAL.md.
