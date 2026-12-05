@@ -1418,3 +1418,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Nova exportação isolada simularJanelaInstantesPlanoProfissional converte timestamps estritos com fuso explícito em datas civis America/Sao_Paulo e aplica os seis meses. Sem UTC-3 fixo, relógio do navegador, banco, API ou cobrança. Não ligada à interface/conta; retorna cobrancaHabilitada=false. Prévia textual e regras sincronizadas.
 - Seis testes locais aprovados, três novos: borda de meia-noite, equivalência UTC/offset, data de Brasília diferente de UTC, fim de mês/bissexto, rejeição de datas/horários inválidos e referência anterior. CI completa pendente.
 - Produção, dados, segurança e bloqueio de pagamentos reais preservados. Nenhuma migração ou publicação no Sites.
+
+### Validação final do horário e conferência de cadastro
+
+- Código aa02c4de2187715e3cf9690ffd65f74f4a391965. CI 47454950363 / job 145465921370: 400 testes aprovados, zero falhas. Inclui seis testes locais do cálculo/data e três testes novos de instantes/virada em Brasília.
+- Preparação 47454950392, financeiro 47454950371, contratos 47454950475, PostgreSQL 47454950342 e central 47454950483: success.
+- Script de leitura agregado reexecutado com resultado consistente: um perfil, zero datas nulas/infinitas/futuras, RLS ativa, INSERT/UPDATE da data negados a anon/authenticated. Sem escrita ou migração remota. Não é comprovação histórica da data existente.
+- Tarefa concluída: horário confirmado, simulação isolada testada e evidências da homologação registradas. Nada publicado, nenhuma adesão/conta real alterada e pagamentos reais seguem bloqueados.
+- Próxima definição do plano: ciclo de renovação da mensalidade e corte do cancelamento, incluindo dia inexistente no mês e preservação de serviços anteriores. Depende de decisão comercial, sem presumir mensalidade a cada 30 dias ou no primeiro dia do mês. Históricos, base da comissão, taxas e inadimplência continuam pendentes.
