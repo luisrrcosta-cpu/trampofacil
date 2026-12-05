@@ -80,6 +80,12 @@ publicação nem um ensaio de login, contratação remota ou checkout.
 
 Validação do servidor local: `node --test tests/previa-local.test.js`.
 
+Para ensaiar a triagem da central sem cadastro, abra
+[127.0.0.1:8000/triagem-central.html](http://127.0.0.1:8000/triagem-central.html).
+O WhatsApp fica indisponível no ambiente local. Veja o
+[roteiro do piloto da central](docs/ENSAIO-LOCAL-CENTRAL.md) para reproduzir
+também a fila e o histórico em banco descartável.
+
 ### Ensaio automatizado de um pedido completo
 
 Com as dependências instaladas e o Chromium disponível, rode:
