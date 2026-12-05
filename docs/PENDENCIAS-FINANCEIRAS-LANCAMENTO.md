@@ -29,3 +29,5 @@ Cancelamento confirmado posteriormente: uso até o fim do período já pago e re
 Contagem definida: seis meses de calendário, com último dia do mês quando faltar o dia original. Data candidata: profissionais.criado_em gerada no banco, protegida pela migração versionada e testada isoladamente. Ainda conferir origem histórica, permissões reais, nulos, fuso e instante de liberação antes de usar financeiramente. Nenhuma elegibilidade real ou cobrança foi liberada.
 
 Horário definido: escolha disponível às 00h de Brasília no dia em que completar seis meses de calendário. Proteções atuais de criado_em conferidas em homologação, sem alteração de dados; origem histórica ainda não comprovada. Renovação/ciclo, inadimplência, base, taxas e contratos anteriores continuam pendentes. Não habilitar cobranças reais.
+
+Ciclo/corte confirmados: 30 dias completos desde confirmação inicial; cancelamento até o instante da renovação, sem antecedência mínima, conserva período pago e impede próxima renovação. Ainda definir inadimplência, atraso, reativação, base/taxas, conciliação e tratamento de concorrência com provedor. Nenhuma cobrança autorizada ou implementada.

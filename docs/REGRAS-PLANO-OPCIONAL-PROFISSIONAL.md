@@ -18,7 +18,7 @@ Estado: preparação comercial e técnica, sem contratação ou cobrança. Atual
 | Início da troca | Imediatamente após confirmar a primeira mensalidade. | Confirmado pelo proprietário; não ativado. |
 | Cancelamento | Usar até o fim do período já pago e depois voltar aos 10%. | Confirmado pelo proprietário; não ativado. |
 
-O início imediato foi confirmado pelo proprietário nesta conversa, após as primeiras alterações desta etapa. Confirmação de mensalidade será um evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos. Liberação confirmada às 00h do dia de destino, pelo horário de Brasília; ciclo de renovação ainda precisa ser definido.
+O início imediato foi confirmado pelo proprietário nesta conversa, após as primeiras alterações desta etapa. Confirmação de mensalidade será um evento confiável do servidor/provedor, nunca clique local, retorno de navegador ou declaração do usuário. A prévia não recebe nem valida pagamentos. Liberação confirmada às 00h do dia de destino, pelo horário de Brasília; ciclo de renovação confirmado a cada 30 dias completos desde a primeira mensalidade confirmada.
 
 ## Outras definições obrigatórias antes da implementação financeira
 
@@ -59,8 +59,14 @@ Datas inexistentes, referência anterior, formatos/timestamps ambíguos e estour
 
 ### Pendências após esta etapa
 
-Fuso/horário confirmados: 00h no horário de Brasília. Ainda definir comportamento de nulos/históricos e exclusão/retorno. Depois definir ciclo de renovação e corte do cancelamento. Nenhuma dessas decisões é inferida pelo módulo; nenhuma migração ou cobrança foi ativada.
+Fuso/horário confirmados: 00h no horário de Brasília. Ainda definir comportamento de nulos/históricos e exclusão/retorno. Ciclo e corte do cancelamento foram definidos nesta etapa: 30 dias completos e cancelamento até o instante da renovação, sem antecedência mínima. Ainda definir inadimplência, atraso e reativação. Nenhuma dessas decisões é inferida pelo módulo; nenhuma migração ou cobrança foi ativada.
 
 ## Conferência da homologação e instante de liberação
 
 Conferência atual realizada somente em leitura: RLS ativa, criado_em default now() e sem escrita por anon/authenticated; um perfil com data preenchida, finita e não futura. Não prova origem histórica ou ausência de alterações privilegiadas. Evidências, limites e cálculo isolado por instantes documentados em docs/CONFERENCIA-DATA-CADASTRO-PLANO-PROFISSIONAL.md. A escolha será liberada às 00h de Brasília no dia em que completar seis meses, mas nenhuma conta ganhou elegibilidade real nesta etapa.
+
+## Renovação e corte do cancelamento confirmados
+
+Renovação a cada 30 dias completos (720 horas) desde a primeira mensalidade confirmada. Cancelamento sem antecedência mínima: até o instante da renovação, inclusive, impede a próxima; mantém uso até fim do período já pago e retorna aos 10% depois. Não é o mesmo calendário dos seis meses de elegibilidade.
+
+Especificação, limites, casos de fronteira e pendências em docs/CICLO-RENOVACAO-PLANO-PROFISSIONAL.md. Funções puras adicionais em janela-plano-profissional.js apenas projetam agenda e cancelamento de período informado; não comprovam pagamento nem mudam plano. Cobranças reais seguem bloqueadas.

@@ -44,3 +44,27 @@ export function simularJanelaInstantesPlanoProfissional({cadastroProfissionalEm,
  return Object.freeze({...simularJanelaPlanoProfissional({dataCadastroProfissional,dataReferencia}),
   dataCadastroProfissional,dataReferencia,fuso:'America/Sao_Paulo',horarioLiberacao:'00:00'});
 }
+
+const duracaoCicloMensalidadeMs=30*24*60*60*1000;
+// Projeta datas; não afirma que houve renovação ou que algum período foi pago.
+export function simularAgendaMensalidade30Dias({primeiraMensalidadeConfirmadaEm,referenciaServidorEm}={}){
+ const primeira=lerInstanteComFuso(primeiraMensalidadeConfirmadaEm),referencia=lerInstanteComFuso(referenciaServidorEm);
+ if(referencia<primeira)throw new RangeError('Referência anterior à primeira mensalidade.');
+ const intervalosCompletos=Math.floor((referencia-primeira)/duracaoCicloMensalidadeMs);
+ const marco=primeira+intervalosCompletos*duracaoCicloMensalidadeMs,proximo=marco+duracaoCicloMensalidadeMs;
+ if(proximo>Date.parse('9999-12-31T23:59:59.999Z')||!Number.isFinite(proximo))throw new RangeError('Agenda fora do intervalo suportado.');
+ const marcoAnteriorOuInicialEm=new Date(marco).toISOString(),proximoMarcoEm=new Date(proximo).toISOString();
+ if(proximoMarcoEm.length!==24||marcoAnteriorOuInicialEm.length!==24)throw new RangeError('Agenda fora do intervalo suportado.');
+ return Object.freeze({duracaoDias:30,intervalosCompletos,marcoAnteriorOuInicialEm,proximoMarcoEm,cobrancaHabilitada:false,confirmaRenovacao:false});
+}
+
+// O período pago precisa ser evidenciado pelo servidor/provedor na futura integração.
+// Esta função não deduz pagamento a partir da agenda projetada.
+export function simularCancelamentoMensalidade30Dias({periodoPagoInicioEm,periodoPagoFimEm,cancelamentoRecebidoEm}={}){
+ const inicio=lerInstanteComFuso(periodoPagoInicioEm),fim=lerInstanteComFuso(periodoPagoFimEm),cancelamento=lerInstanteComFuso(cancelamentoRecebidoEm);
+ if(fim-inicio!==duracaoCicloMensalidadeMs)throw new RangeError('Período pago deve ter 30 dias completos.');
+ if(cancelamento<inicio)throw new RangeError('Cancelamento anterior ao período informado.');
+ if(cancelamento>fim)return Object.freeze({situacao:'apos_limite_exige_conferencia',impedirProximaRenovacaoNaSimulacao:null,manterMensalidadeAteEm:null,retornoComissaoEm:null,cobrancaHabilitada:false});
+ return Object.freeze({situacao:'cancelamento_no_prazo',impedirProximaRenovacaoNaSimulacao:true,
+  manterMensalidadeAteEm:new Date(fim).toISOString(),retornoComissaoEm:new Date(fim).toISOString(),cobrancaHabilitada:false});
+}
