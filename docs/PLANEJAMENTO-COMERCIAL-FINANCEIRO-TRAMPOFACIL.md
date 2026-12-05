@@ -22,6 +22,10 @@ A primeira meta comercial é **R$ 10.000 mensais de receita própria da platafor
 10. **Expansão.** São João da Boa Vista é o piloto. Considerar outra cidade somente após validar oferta local, demanda, atendimento, cumprimento de prazos, contribuição positiva e suporte; manter isolamento de dados e parâmetros por cidade/área.
 11. **Validação antes de investimento.** Começar com fluxo manual, ferramentas existentes e teste pequeno de procura. Automatizar ou comprar serviço somente quando dados identificarem gargalo e houver autorização específica do proprietário.
 
+## Prioridade antes do lançamento: Cadastro e Contratação Assistida
+
+Completar o [cadastro e a contratação assistida pelo painel administrativo](CADASTRO-CONTRATACAO-ASSISTIDA.md), com autorização registrada, confirmação pelo titular, revisão de profissionais e continuidade de chamados do WhatsApp. Reaproveitar cadastro, revisão, disponibilidade e central existentes. Esta frente não interrompe o piloto nem autoriza publicação, pagamentos reais ou serviços pagos.
+
 ## Receita, faturamento e repasses
 
 Definições obrigatórias nos relatórios:
