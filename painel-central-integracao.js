@@ -35,6 +35,7 @@ async function carregarFilaCentral(){
    if(acompanhamento){
     acompanhamentoCentral=acompanhamento.conectarAcompanhamentoCentral(document,controleSessao,config,()=>location.origin);
     acompanhamentoCentral.trocarSessao(atual);
+    cadastroManualCentral?.definirAberturaProtocolo(acompanhamentoCentral.abrirProtocolo);
    }
    const consultar=cliente.criarClienteFilaCentral(controleSessao,config,()=>location.origin);
    let versaoAutorizacaoCadastro=0;

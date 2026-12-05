@@ -18,14 +18,14 @@ function preparar(copiar,fetcher=async()=>({ok:true,json:async()=>id})) {
   const novaSessao={};
   const campos={categoria:{value:'encanador'},urgencia:{value:'urgente'},bairro:{value:'Centro'}};
   const form=Object.assign(elemento(),{elements:{namedItem:n=>campos[n]},querySelector:()=>elemento(),reset(){}});
-  const status=elemento(), painel=elemento(), campo=elemento(), botao=elemento(), resposta=elemento();
+  const status=elemento(), painel=elemento(), campo=elemento(), botao=elemento(), resposta=elemento(), abrir=elemento();
   const itens={'form-cadastro-central':form,'status-cadastro-central':status,'painel-copia-protocolo-central':painel,
-    'protocolo-registrado-central':campo,'copiar-protocolo-central':botao,'status-copia-protocolo-central':resposta};
+    'abrir-protocolo-registrado-central':abrir,'protocolo-registrado-central':campo,'copiar-protocolo-central':botao,'status-copia-protocolo-central':resposta};
   const config={centralCadastroIdempotente:true,ambiente:'homologacao',url:'https://asdszqtpydiowgerxwee.supabase.co',autenticacaoPronta:true,chavePublicavel:'sb_publishable_teste'};
   const ctrl=conectarCadastroCentral({getElementById:n=>itens[n]},
     {requisitar:fn=>fn('sessao-ficticia')},config,()=>origem,fetcher,()=>operacao,copiar);
   ctrl.trocarSessao(novaSessao);
-  return {ctrl,novaSessao,form,status,painel,campo,botao,resposta,
+  return {ctrl,novaSessao,form,status,painel,campo,botao,resposta,abrir,
     autorizar(v=true){ctrl.autorizarFila(novaSessao,v);}};
 }
 
@@ -94,4 +94,21 @@ test('o HTML começa com a cópia oculta e o campo não é editável',async()=>{
   assert.match(html,/<div id="painel-copia-protocolo-central" hidden>/);
   assert.match(html,/<input id="protocolo-registrado-central"[^>]* readonly/);
   assert.match(html,/<button type="button" id="copiar-protocolo-central">Copiar protocolo/);
+});
+
+test('abre o acompanhamento apenas com a integração e um chamado confirmado',async()=>{
+  const consultas=[];
+  const p=preparar(async()=>assert.fail('não deve copiar'));
+  p.autorizar();
+  await p.form.disparar('submit');
+  assert.equal(p.abrir.hidden,true);
+  p.ctrl.definirAberturaProtocolo(valor=>consultas.push(valor));
+  assert.equal(p.abrir.hidden,false);
+  assert.deepEqual(consultas,[]);
+  await p.abrir.disparar('click');
+  assert.deepEqual(consultas,[id]);
+  p.autorizar(false);
+  assert.equal(p.abrir.hidden,true);
+  await p.abrir.disparar('click');
+  assert.deepEqual(consultas,[id]);
 });

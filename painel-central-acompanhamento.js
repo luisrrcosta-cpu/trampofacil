@@ -155,9 +155,22 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
   }
   formBusca.addEventListener('input',()=>limparProtocolo());
   limparBusca.addEventListener('click',()=>limparProtocolo(true));
-  formBusca.addEventListener('submit',async evento=>{
+  formBusca.addEventListener('submit',evento=>{
     evento.preventDefault();
-    if (!podeUsar() || formBusca.querySelector('button[type=submit]').disabled) return;
+    return buscarProtocolo();
+  });
+  function abrirProtocolo(protocolo) {
+    if (!podeUsar() || typeof protocolo !== 'string' || !uuid.test(protocolo)) return;
+    const valor=protocolo.toLowerCase();
+    const emBusca=formBusca.querySelector('button[type=submit]').disabled;
+    const igual=campoProtocolo.value.trim().toLowerCase()===valor;
+    campoProtocolo.value=valor;
+    campoProtocolo.focus();
+    if (emBusca && igual) return;
+    return buscarProtocolo(true);
+  }
+  async function buscarProtocolo(substituir=false) {
+    if (!podeUsar() || (!substituir && formBusca.querySelector('button[type=submit]').disabled)) return;
     limparProtocolo();
     const protocolo=campoProtocolo.value.trim().toLowerCase();
     if (!uuid.test(protocolo)) {
@@ -182,7 +195,7 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
     } finally {
       if (chamada===versaoBusca) formBusca.querySelector('button[type=submit]').disabled=false;
     }
-  });
+  }
   seletor.addEventListener('change',()=>{
     if (emCurso) return;
     grupo=seletor.value==='encerrados'?'encerrados':'abertos';
@@ -192,5 +205,5 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
   anterior.addEventListener('click',()=>carregar(pagina-1));
   proxima.addEventListener('click',()=>carregar(pagina+1));
   trocarSessao(undefined);
-  return Object.freeze({trocarSessao,autorizarFila});
+  return Object.freeze({trocarSessao,autorizarFila,abrirProtocolo});
 }

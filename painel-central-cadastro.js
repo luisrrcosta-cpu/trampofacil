@@ -12,9 +12,10 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
   const campoProtocolo = doc.getElementById('protocolo-registrado-central');
   const botaoCopiar = doc.getElementById('copiar-protocolo-central');
   const statusCopia = doc.getElementById('status-copia-protocolo-central');
+  const botaoAbrir = doc.getElementById('abrir-protocolo-registrado-central');
   const campos = ['categoria','urgencia','bairro'].map(nome => form.elements.namedItem(nome));
   let sessao, pendente, emCurso = false, filaAutorizada = false;
-  let protocolo, versaoCopia = 0;
+  let protocolo, abrirAcompanhamento, versaoCopia = 0;
   const permitido = () => config?.centralCadastroIdempotente === true && config.ambiente === 'homologacao'
     && config.url === api && config.autenticacaoPronta === true && obterOrigem() === origem
     && typeof config.chavePublicavel === 'string' && /^sb_publishable_[A-Za-z0-9_-]{1,450}$/.test(config.chavePublicavel);
@@ -40,10 +41,20 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
     }
   });
 
+  botaoAbrir?.addEventListener('click', () => {
+    if (form.hidden || !filaAutorizada || !permitido() || !protocolo) return;
+    return abrirAcompanhamento?.(protocolo);
+  });
+  function definirAberturaProtocolo(abrir) {
+    abrirAcompanhamento = typeof abrir === 'function' ? abrir : undefined;
+    atualizar();
+  }
+
   function atualizar() {
     form.hidden = !(sessao && filaAutorizada && permitido());
     status.hidden = form.hidden;
     if (painelProtocolo) painelProtocolo.hidden = form.hidden || !protocolo;
+    if (botaoAbrir) botaoAbrir.hidden = form.hidden || !protocolo || !abrirAcompanhamento;
     campos.forEach(c => { c.disabled = emCurso || !!pendente; });
     botao.disabled = emCurso;
     botao.textContent = pendente && !emCurso ? 'Conferir ou reenviar o mesmo chamado' : 'Registrar chamado';
@@ -118,5 +129,5 @@ export function conectarCadastroCentral(doc, controleSessao, config, obterOrigem
     }
   });
   atualizar();
-  return Object.freeze({trocarSessao,autorizarFila});
+  return Object.freeze({trocarSessao,autorizarFila,definirAberturaProtocolo});
 }
