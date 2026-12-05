@@ -80,6 +80,22 @@ publicação nem um ensaio de login, contratação remota ou checkout.
 
 Validação do servidor local: `node --test tests/previa-local.test.js`.
 
+### Ensaio automatizado de um pedido completo
+
+Com as dependências instaladas e o Chromium disponível, rode:
+
+```sh
+TRAMPOFACIL_CHROMIUM=/caminho/para/chromium node --test tests/contratacao-ponta-a-ponta.test.js
+```
+
+O navegador passa por busca, abertura do pedido, mensagem, orçamento, aceite,
+início, entrega, conclusão e histórico. Cliente e profissional usam sessões
+separadas e uma terceira conta não vê o pedido. As gravações passam pelos
+triggers de contratação e políticas do banco descartável de teste.
+O login por código e o transporte são simulados; não há e-mail real, conexão
+ao Supabase hospedado, checkout ou cobrança. Este ensaio não substitui o
+teste com contas autorizadas na prévia privada.
+
 ## Ambiente conectado de testes
 
 O `config.js` versionado aponta exclusivamente para o projeto
