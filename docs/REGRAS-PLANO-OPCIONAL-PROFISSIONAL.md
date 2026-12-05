@@ -78,3 +78,11 @@ Decisão expressa do proprietário: somente mão de obra. Materiais não compõe
 ## Desconto na mão de obra: comissão original confirmada
 
 Proprietário respondeu R$ 20 de comissão no exemplo de mão de obra original R$ 200 com desconto de R$ 20. Regra registrada: desconto não reduz a base dos 10%. Materiais continuam excluídos. Devoluções, arredondamento por serviço e momento de vinculação do plano ainda pendem. Preparação isolada em comissao-mao-obra-original.js, com limites e exemplos em docs/COMISSAO-MAO-OBRA-ORIGINAL.md; sem ligação com pedidos reais.
+
+## Cancelamento com devolução integral — decisão confirmada
+
+Após a pergunta explícita sobre devolver os R$ 200 ao cliente e os R$ 20 de comissão ao profissional, o proprietário confirmou a devolução total. Regra: no cancelamento com devolução integral confirmada ao cliente, comissão da plataforma zerada; se a comissão já tiver sido paga, deve ser restituída ao profissional. Não manter comissão sobre esse serviço cancelado e integralmente devolvido.
+
+Essa decisão não define aprovação automática de reclamações, prazos legais, fonte dos recursos, taxas do provedor, devoluções parciais ou mecanismo técnico de estorno. O valor total da devolução do cliente e a restituição da comissão precisam de registros distintos na futura integração, sem duplicar crédito ao cliente. Não deduzir devolução integral do cliente apenas do valor de estorno da mão de obra quando houver materiais ou outros componentes.
+
+O módulo atual ainda recusa qualquer estorno: implementar a exceção de devolução integral em etapa própria, com evidência explícita e testes, mantendo pagamentos reais bloqueados. Devolução parcial e momento de fixação do plano continuam pendentes.

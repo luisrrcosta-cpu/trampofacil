@@ -1463,3 +1463,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Preparação 47458185992, financeiro 47458186065, PostgreSQL 47458186098, contratos 47458185994 e central 47458186042: success.
 - Etapa encerrada com a parte confirmada implementada apenas como cálculo isolado: mão de obra original, sem materiais e sem redução por desconto. Nada conectado à cobrança ou aos pedidos reais; nenhuma migração, publicação ou alteração de dados/produção.
 - Próximas decisões necessárias: devolução parcial/total deve reduzir comissão? Quando fixar modelo por serviço, no aceite ou conclusão? Também falta arredondamento por serviço. O módulo recusa devolução e não fornece valor monetário inteiro quando depender de arredondamento; não escolher respostas por “continua”.
+
+## Cancelamento com devolução integral — decisão registrada
+
+- Proprietário confirmou “Sim” após pergunta sobre cliente receber R$ 200 de volta e profissional receber de volta os R$ 20 de comissão. Registrado: cancelamento com devolução integral confirmada zera comissão e exige restituição ao profissional se já paga.
+- Regras e documento da comissão atualizados; sem autorização de reembolso automático ou pagamento real. Devolução parcial, custos de processamento e momento de fixação do plano não foram definidos.
+- Mudança documental apenas; nenhum código, conta, dado, banco ou produção alterado. Última suíte de código mantém 409/409, sem nova execução por registro textual.
+- Próxima tarefa: preparar/testar no módulo isolado a exceção de devolução integral com confirmação explícita, sem inferir total do cliente apenas da parcela de mão de obra. Não executar estornos reais.
