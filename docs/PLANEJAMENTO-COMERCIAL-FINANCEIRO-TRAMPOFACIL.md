@@ -26,6 +26,10 @@ A primeira meta comercial é **R$ 10.000 mensais de receita própria da platafor
 
 Completar o [cadastro e a contratação assistida pelo painel administrativo](CADASTRO-CONTRATACAO-ASSISTIDA.md), com autorização registrada, confirmação pelo titular, revisão de profissionais e continuidade de chamados do WhatsApp. Reaproveitar cadastro, revisão, disponibilidade e central existentes. Esta frente não interrompe o piloto nem autoriza publicação, pagamentos reais ou serviços pagos.
 
+## Atendimento 24h pelo WhatsApp
+
+O [Assistente 24h](ASSISTENTE-24H-WHATSAPP.md) começa por perguntas fixas e passagem para humano, sem consumir IA. A estrutura simula o teto combinado configurável de R$ 50 por mês. A integração oficial, a conferência das tarifas aplicáveis e a autorização comercial de Luis são pré-requisitos para ativação. O piloto e o cadastro assistido continuam em paralelo.
+
 ## Receita, faturamento e repasses
 
 Definições obrigatórias nos relatórios:
