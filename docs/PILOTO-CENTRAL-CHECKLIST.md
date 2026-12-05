@@ -27,6 +27,8 @@ A execução mais recente dos testes locais não substitui o ensaio de navegador
 
 ## Assim que o editor liberar
 
+Após a publicação, use o [roteiro de aceite do operador no celular](ENSAIO-OPERADOR-PREVIA-PRIVADA.md) para registrar o que passou e o que ficou pendente.
+
 1. Confirme que o editor abriu o projeto **existente**, com o mesmo endereço e público privado. Anote a versão que está no ar e use o código-fonte atual do Site como base. Se o editor ou a privacidade não puderem ser confirmados, não publique.
 2. A partir da fonte atual do Site, integre só os arquivos da central e os trechos de interface incluídos no pacote autorizado. Não substitua todo o Site por uma cópia da branch. Confira diferenças, rode os testes locais e o ensaio de navegador, e preserve alterações independentes já presentes.
 3. No pacote da prévia privada, confirme que a origem e o banco continuam sendo os de homologação, que o login normal permanece habilitado e que nenhum pagamento real foi habilitado. Ative `centralCadastroIdempotente` e `centralAcompanhamento` **somente** na configuração dessa prévia; não ligue as opções na configuração versionada.
