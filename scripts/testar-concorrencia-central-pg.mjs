@@ -165,6 +165,27 @@ try {
  assert.equal((await admin`select count(*)::int n from central_atendimento.historico where operador_id=${operador}`)[0].n,2);
  console.log('PASS RPC authenticated funciona sem conceder acesso direto à central');
 
+ // Duas conexões autenticadas enviam a mesma operação antes do primeiro commit.
+ await admin.unsafe(await readFile(new URL('../supabase/homologacao/central-cadastro-idempotente-candidato.sql',import.meta.url),'utf8'));
+ await entrar(a);await entrar(b);
+ await a.unsafe('set role authenticated');
+ const base=await contar(),chave=randomUUID();
+ const registrar=(c,op,servico='encanador')=>c`select public.central_registrar_chamado(${op},${servico},'urgente','Centro') id`;
+ await a`begin`;
+ const primeira=(await registrar(a,chave))[0].id;
+ pendente=resultado(registrar(b,chave));await esperarLock(pidB,pidA);await a`commit`;
+ assert.equal((await pendente).value?.[0].id,primeira);
+ assert.equal(await contar(),base+1);
+ console.log('PASS dois envios concorrentes autenticados retornam um único chamado');
+
+ const conflito=randomUUID();
+ await a`begin`;await registrar(a,conflito);
+ pendente=resultado(registrar(b,conflito,'chaveiro'));await esperarLock(pidB,pidA);await a`commit`;
+ assert.equal((await pendente).error?.code,'23505');
+ assert.equal(await contar(),base+2);
+ console.log('PASS reenvio concorrente com dados diferentes não duplica nem sobrescreve');
+
+
 } finally {
  await Promise.allSettled([a.unsafe('rollback'),b.unsafe('rollback')]);
  await Promise.all([admin.end(),a.end(),b.end()]);

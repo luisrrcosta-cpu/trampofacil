@@ -875,6 +875,15 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <p>Área restrita aos operadores autorizados.</p>
 <button type="button" id="atualizar-fila-central">Atualizar fila</button>
 <p role="status" id="status-central">Área restrita.</p>
+<form id="form-cadastro-central" hidden>
+<h3>Registrar chamado</h3>
+<p>Informe apenas o bairro, sem endereço completo, telefone ou outros dados pessoais.</p>
+<label>Serviço do chamado<select name="categoria" required><option value="">Selecione</option><option value="eletricista">Eletricista</option><option value="encanador">Encanador</option><option value="chaveiro">Chaveiro</option><option value="manutencao-residencial">Manutenção residencial</option></select></label>
+<label>Urgência do chamado<select name="urgencia" required><option value="programado">Programado</option><option value="urgente">Urgente</option></select></label>
+<label>Bairro do chamado<input name="bairro" required minlength="2" maxlength="80" autocomplete="off"></label>
+<button type="submit">Registrar chamado</button>
+</form>
+<p role="status" id="status-cadastro-central" hidden></p>
 <div id="indicadores-central" hidden><p>Chamados carregados: <span id="total-central">—</span> · Urgentes: <span id="urgentes-central">—</span> · Aguardando profissional: <span id="aguardando-central">—</span> · Maior espera: <span id="espera-central">—</span></p></div>
 <div class="central-tabela"><table id="fila-central" hidden><caption>Chamados aguardando atendimento, urgentes primeiro</caption><thead><tr><th>Prioridade</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th>Recebido em</th></tr></thead><tbody id="chamados-central"></tbody></table></div>
 <nav id="paginacao-central" aria-label="Paginação da fila" hidden><button type="button" id="anterior-fila-central" disabled>Anterior</button><p id="pagina-fila-central" aria-live="polite"></p><button type="button" id="proxima-fila-central" disabled>Próxima</button></nav>

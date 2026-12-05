@@ -1,6 +1,7 @@
 'use strict';
 let controladorFilaCentral;
 let modulosFilaCentral;
+let cadastroManualCentral;
 let versaoFilaCentral=0;
 function origemFilaCentralPermitida(){
  return location.origin==='https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site' && integrado &&
@@ -8,6 +9,7 @@ function origemFilaCentralPermitida(){
 }
 function trocarSessaoFilaCentral(sessao){
  ++versaoFilaCentral;
+ cadastroManualCentral?.trocarSessao(sessao);
  if(controladorFilaCentral)controladorFilaCentral.trocarSessao(sessao);
  else elemento('status-central').textContent=sessao?'Aguardando consulta autorizada.':'Área restrita.';
 }
@@ -17,12 +19,26 @@ async function carregarFilaCentral(){
  if(!atual){trocarSessaoFilaCentral(null);return;}
  try{
   modulosFilaCentral??=Promise.all([import('./painel-central-cliente.js'),import('./painel-central-controlador.js')]);
-  const [cliente,controlador]=await modulosFilaCentral;
+  const [[cliente,controlador],cadastro]=await Promise.all([
+   modulosFilaCentral,
+   config.centralCadastroIdempotente===true ? import('./painel-central-cadastro.js') : undefined,
+  ]);
   if(versao!==versaoFilaCentral||atual!==sessaoServicos)return;
   if(!controladorFilaCentral){
+   if(cadastro){
+    cadastroManualCentral=cadastro.conectarCadastroCentral(document,controleSessao,config,()=>location.origin);
+    cadastroManualCentral.trocarSessao(atual);
+   }
    const consultar=cliente.criarClienteFilaCentral(controleSessao,config,()=>location.origin);
+   let versaoAutorizacaoCadastro=0;
    controladorFilaCentral=controlador.criarControladorCentral(document,async (sessao,pagina)=>{
-    try{return await consultar(pagina);}
+    const versaoConsulta=++versaoAutorizacaoCadastro;
+    cadastroManualCentral?.autorizarFila(sessao,false);
+    try{
+     const resultado=await consultar(pagina);
+     if(versaoConsulta===versaoAutorizacaoCadastro)cadastroManualCentral?.autorizarFila(sessao,true);
+     return resultado;
+    }
     catch(erro){
      // Uma resposta antiga não pode encerrar a sessão de outra conta.
      if(erro.status===401 && sessao===sessaoServicos)exigirNovoLogin('central-atendimento');
