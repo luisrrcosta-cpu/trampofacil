@@ -2,6 +2,7 @@
 let controladorFilaCentral;
 let modulosFilaCentral;
 let cadastroManualCentral;
+let acompanhamentoCentral;
 let versaoFilaCentral=0;
 function origemFilaCentralPermitida(){
  return location.origin==='https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site' && integrado &&
@@ -10,6 +11,7 @@ function origemFilaCentralPermitida(){
 function trocarSessaoFilaCentral(sessao){
  ++versaoFilaCentral;
  cadastroManualCentral?.trocarSessao(sessao);
+ acompanhamentoCentral?.trocarSessao(sessao);
  if(controladorFilaCentral)controladorFilaCentral.trocarSessao(sessao);
  else elemento('status-central').textContent=sessao?'Aguardando consulta autorizada.':'Área restrita.';
 }
@@ -19,9 +21,10 @@ async function carregarFilaCentral(){
  if(!atual){trocarSessaoFilaCentral(null);return;}
  try{
   modulosFilaCentral??=Promise.all([import('./painel-central-cliente.js'),import('./painel-central-controlador.js')]);
-  const [[cliente,controlador],cadastro]=await Promise.all([
+  const [[cliente,controlador],cadastro,acompanhamento]=await Promise.all([
    modulosFilaCentral,
    config.centralCadastroIdempotente===true ? import('./painel-central-cadastro.js') : undefined,
+   config.centralAcompanhamento===true ? import('./painel-central-acompanhamento.js') : undefined,
   ]);
   if(versao!==versaoFilaCentral||atual!==sessaoServicos)return;
   if(!controladorFilaCentral){
@@ -29,14 +32,22 @@ async function carregarFilaCentral(){
     cadastroManualCentral=cadastro.conectarCadastroCentral(document,controleSessao,config,()=>location.origin);
     cadastroManualCentral.trocarSessao(atual);
    }
+   if(acompanhamento){
+    acompanhamentoCentral=acompanhamento.conectarAcompanhamentoCentral(document,controleSessao,config,()=>location.origin);
+    acompanhamentoCentral.trocarSessao(atual);
+   }
    const consultar=cliente.criarClienteFilaCentral(controleSessao,config,()=>location.origin);
    let versaoAutorizacaoCadastro=0;
    controladorFilaCentral=controlador.criarControladorCentral(document,async (sessao,pagina)=>{
     const versaoConsulta=++versaoAutorizacaoCadastro;
     cadastroManualCentral?.autorizarFila(sessao,false);
+    acompanhamentoCentral?.autorizarFila(sessao,false);
     try{
      const resultado=await consultar(pagina);
-     if(versaoConsulta===versaoAutorizacaoCadastro)cadastroManualCentral?.autorizarFila(sessao,true);
+     if(versaoConsulta===versaoAutorizacaoCadastro){
+      cadastroManualCentral?.autorizarFila(sessao,true);
+      acompanhamentoCentral?.autorizarFila(sessao,true);
+     }
      return resultado;
     }
     catch(erro){

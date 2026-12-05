@@ -888,6 +888,15 @@ input[type="checkbox"]{width:auto;min-width:20px;min-height:20px;vertical-align:
 <div class="central-tabela"><table id="fila-central" hidden><caption>Chamados aguardando atendimento, urgentes primeiro</caption><thead><tr><th>Prioridade</th><th>Categoria</th><th>Bairro</th><th>Situação</th><th>Recebido em</th></tr></thead><tbody id="chamados-central"></tbody></table></div>
 <nav id="paginacao-central" aria-label="Paginação da fila" hidden><button type="button" id="anterior-fila-central" disabled>Anterior</button><p id="pagina-fila-central" aria-live="polite"></p><button type="button" id="proxima-fila-central" disabled>Próxima</button></nav>
 <p>Cada página mostra até 20 chamados. Os indicadores consideram somente essa página. A fila pode mudar durante a navegação; Atualizar fila reinicia na primeira página.</p>
+<section id="acompanhamento-central" aria-labelledby="titulo-acompanhamento-central" hidden>
+<h3 id="titulo-acompanhamento-central">Acompanhamento de chamados</h3>
+<p>A mudança registra somente a situação interna. Não avisa clientes, não confirma contratação nem movimenta pagamentos.</p>
+<label>Grupo de chamados<select id="grupo-acompanhamento-central"><option value="abertos">Em aberto</option><option value="encerrados">Encerrados</option></select></label>
+<button type="button" id="atualizar-acompanhamento-central">Consultar acompanhamento</button>
+<p role="status" id="status-acompanhamento-central"></p>
+<div id="itens-acompanhamento-central"></div>
+<nav aria-label="Paginação do acompanhamento"><button type="button" id="anterior-acompanhamento-central" disabled>Anteriores</button><p id="pagina-acompanhamento-central" aria-live="polite"></p><button type="button" id="proxima-acompanhamento-central" disabled>Próximos</button></nav>
+</section>
 <button type="button" data-pagina="inicio">Página inicial</button>
 </section>
 </main>
