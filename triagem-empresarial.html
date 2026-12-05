@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>TrampoFácil | Atendimento empresarial</title>
+  <link rel="stylesheet" href="./triagem-central.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a class="marca" href="./triagem-central.html">Voltar à triagem residencial</a>
+      <p class="local">São João da Boa Vista</p>
+      <h1>Atendimento empresarial</h1>
+      <p>Prepare um resumo para um serviço avulso ou para manutenção recorrente. Nada será enviado.</p>
+    </header>
+    <form id="triagem-empresa">
+      <div class="campo">
+        <label for="tipo-empresa">Tipo de imóvel ou negócio</label>
+        <select id="tipo-empresa" name="tipo" required>
+          <option value="" selected disabled>Selecione</option>
+          <option value="imobiliaria">Imobiliária</option>
+          <option value="condominio">Condomínio</option>
+          <option value="comercio">Comércio</option>
+          <option value="outro">Outro negócio</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="servico-empresa">Serviço</label>
+        <select id="servico-empresa" name="categoria" required>
+          <option value="" selected disabled>Selecione</option>
+          <option value="eletricista">Elétrica</option>
+          <option value="encanador">Hidráulica</option>
+          <option value="chaveiro">Chaveiro</option>
+          <option value="manutencao-residencial">Manutenção geral</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="modalidade-empresa">Tipo de atendimento</label>
+        <select id="modalidade-empresa" name="modalidade" required>
+          <option value="" selected disabled>Selecione</option>
+          <option value="avulso">Serviço avulso</option>
+          <option value="recorrente">Manutenção recorrente</option>
+        </select>
+      </div>
+      <div id="campo-frequencia-empresa" hidden>
+        <div class="campo">
+          <label for="frequencia-empresa">Frequência desejada</label>
+          <select id="frequencia-empresa" name="frequencia" disabled aria-describedby="ajuda-frequencia-empresa">
+            <option value="" selected disabled>Selecione</option>
+            <option value="mensal">Mensal</option>
+            <option value="trimestral">Trimestral</option>
+            <option value="a-combinar">A combinar</option>
+          </select>
+          <p class="ajuda" id="ajuda-frequencia-empresa">É só uma preferência, não um agendamento.</p>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="urgencia-empresa">Urgência</label>
+        <select id="urgencia-empresa" name="urgencia" required aria-describedby="ajuda-urgencia-empresa">
+          <option value="" selected disabled>Selecione</option>
+          <option value="programado">Pode ser agendado</option>
+          <option value="urgente">Preciso o quanto antes</option>
+        </select>
+        <p id="ajuda-urgencia-empresa" class="ajuda">Em caso de risco imediato, procure os serviços públicos de emergência.</p>
+      </div>
+      <div class="campo">
+        <label for="bairro-empresa">Bairro</label>
+        <input id="bairro-empresa" name="bairro" required minlength="2" maxlength="80" autocomplete="off" aria-describedby="ajuda-bairro-empresa">
+        <p class="ajuda" id="ajuda-bairro-empresa">Informe só o bairro. Não coloque nome da empresa, endereço completo nem contato.</p>
+      </div>
+      <button type="submit">Conferir resumo</button>
+    </form>
+    <p id="resultado" role="status" aria-atomic="true"></p>
+  </main>
+  <script type="module" src="./triagem-empresarial.js"></script>
+</body>
+</html>

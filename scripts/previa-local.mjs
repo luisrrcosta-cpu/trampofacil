@@ -7,7 +7,7 @@ const publico = [
   'index.html', 'assets/logo-oficial.webp',
   'comparar-planos.html', 'comparar-planos.css', 'comparar-planos-ui.js',
   'simulacao-planos-profissionais.js',
-  'triagem-central.html', 'triagem-central.css', 'triagem-central-ui.js', 'triagem-central.js',
+  'triagem-empresarial.html','triagem-empresarial.js','triagem-central.html', 'triagem-central.css', 'triagem-central-ui.js', 'triagem-central.js',
   'encaminhamento-central.js', 'config-central.js',
   'ambiente.js', 'cadastro.js', 'valores.js', 'simulacao.js', 'sessao.js',
   'transicoes-contratacao.js', 'servicos.js', 'contratos.js', 'avaliacoes.js',
