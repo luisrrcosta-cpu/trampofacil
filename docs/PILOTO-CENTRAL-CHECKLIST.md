@@ -23,6 +23,8 @@ O ensaio histórico do piloto original, no commit `116895b9`, usou o Chromium e 
 TRAMPOFACIL_CHROMIUM=/caminho/para/chromium node --test tests/painel-central-cadastro.test.js
 ```
 
+Para gerar um pacote local, passe uma pasta nova ou vazia a `node scripts/preparar-interface.mjs <pasta>`. Não reutilize uma saída anterior: o empacotador recusa sobras sem apagá-las. A lista de arquivos é verificada por `node --test tests/pacote-interface.test.js`. O simulador offline de pagamento misto, os testes e as migrações não entram no pacote. O simulador público de estimativas de cartão já existente é parte da interface e foi preservado.
+
 A execução mais recente dos testes locais não substitui o ensaio de navegador no pacote final nem o login real na prévia.
 
 ## Assim que o editor liberar
