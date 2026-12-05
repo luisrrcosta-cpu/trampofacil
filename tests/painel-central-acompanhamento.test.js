@@ -116,6 +116,7 @@ test('painel acompanha até a conclusão, recupera estado desatualizado e não r
   }
   const painel=page.locator('#acompanhamento-central');
   const botao=nome=>painel.getByRole('button',{name:nome,exact:true});
+  const acaoLista=nome=>painel.locator('#itens-acompanhamento-central').getByRole('button',{name:nome,exact:true});
   const situacao=nome=>painel.locator('#itens-acompanhamento-central').getByText('Situação: '+nome+' · Urgente',{exact:true}).waitFor();
   await abrir(outraConta,'sem-acesso');
   await page.getByText('Consulta indisponível ou acesso negado.',{exact:true}).waitFor();
@@ -133,12 +134,12 @@ test('painel acompanha até a conclusão, recupera estado desatualizado e não r
   assert.deepEqual(buscas,[]);
   await buscar(id.toUpperCase(),'Chamado encontrado.');
   assert.match(await resultadoBusca.textContent(),/Situação: Novo/);
-  assert.equal(await resultadoBusca.getByRole('button').count(),0);
+  assert.deepEqual(await resultadoBusca.getByRole('button').allTextContents(),['Iniciar busca de profissional','Cancelar chamado']);
   assert.deepEqual(buscas,[id]);
   await botao('Consultar acompanhamento').click();
   await situacao('Novo');
   await executar(transicao,[id,'novo','aguardando_profissional']);
-  await botao('Iniciar busca de profissional').click(); // O servidor já avançou.
+  await acaoLista('Iniciar busca de profissional').click(); // O servidor já avançou.
   await situacao('Aguardando profissional');
   assert.match(await page.locator('#status-acompanhamento-central').textContent(),/Não foi possível confirmar/);
   assert.equal(escritas.length,1);
@@ -156,6 +157,7 @@ test('painel acompanha até a conclusão, recupera estado desatualizado e não r
   assert.equal(escritas.length,4);
   await buscar(id,'Chamado encontrado.');
   assert.match(await resultadoBusca.textContent(),/Situação: Concluído/);
+  assert.equal(await resultadoBusca.getByRole('button').count(),0);
   await buscar('11111111-1111-4111-8111-111111111111','Nenhum chamado para esse protocolo.');
   assert.equal(await resultadoBusca.locator('article').count(),0);
   erroBusca=true;

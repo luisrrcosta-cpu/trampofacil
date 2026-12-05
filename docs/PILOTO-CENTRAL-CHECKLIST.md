@@ -9,6 +9,8 @@
 
 ## Testes que podem rodar antes de obter acesso ao editor
 
+Veja também o [registro da auditoria de contratação, pagamentos e pacote](AUDITORIA-PILOTO-2026-12-05.md). A publicação continua pendente.
+
 ```sh
 npm run test:central:local
 ```

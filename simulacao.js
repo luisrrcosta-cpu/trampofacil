@@ -1,7 +1,15 @@
 'use strict';
 
 // Referências da maquininha informadas pelo proprietário; não são tarifas online.
-function simularPagamento({ valorCentavos, forma, parcelas = 1 }) {
+function simularPagamento(entrada) {
+  const campos = ['valorCentavos', 'forma', 'parcelas'];
+  if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada) ||
+      !Object.hasOwn(entrada, 'valorCentavos') || !Object.hasOwn(entrada, 'forma') ||
+      Reflect.ownKeys(entrada).some(chave => !campos.includes(chave))) {
+    throw new Error('Informe apenas os campos da simulação de cartão. Pagamento misto não é simulado.');
+  }
+  const { valorCentavos, forma } = entrada;
+  const parcelas = Object.hasOwn(entrada, 'parcelas') && entrada.parcelas !== undefined ? entrada.parcelas : 1;
   if (!Number.isSafeInteger(valorCentavos) || valorCentavos < 100 || valorCentavos > 100000000) {
     throw new Error('Informe um orçamento entre R$ 1,00 e R$ 1.000.000,00.');
   }

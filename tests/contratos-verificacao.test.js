@@ -50,3 +50,47 @@ test('página não carrega terceiros, rede ou conteúdo como HTML',async()=>{
  assert.match(ui,/textContent/);
  assert.doesNotMatch(ui,/fetch\s*\(|XMLHttpRequest|innerHTML/);
 });
+
+async function interfaceVerificador(verificar){
+ const ui=await readFile(new URL('../verificar-contrato.js',import.meta.url),'utf8');
+ const ouvintes={},atributos=new Map();
+ const resultado={textContent:'',setAttribute:(k,v)=>atributos.set(k,v),removeAttribute:k=>atributos.delete(k)};
+ const entrada={files:[],addEventListener:(evento,fn)=>{ouvintes[evento]=fn;}};
+ const formulario={addEventListener:(evento,fn)=>{ouvintes[evento]=fn;}};
+ const elementos={'form-verificar':formulario,arquivo:entrada,resultado};
+ vm.runInNewContext(ui,{document:{getElementById:id=>elementos[id]},verificarArquivoContrato:verificar});
+ return {entrada,resultado,atributos,alterar:()=>ouvintes.change(),enviar:()=>ouvintes.submit({preventDefault(){}})};
+}
+
+test('a interface não reaproveita resultado válido ao escolher arquivo maior ou ausente',async()=>{
+ const p=await interfaceVerificador(async()=>({valido:true,falhas:[]}));
+ p.entrada.files=[{size:2,text:async()=>'{}'}];
+ await p.enviar();
+ assert.equal(p.atributos.get('data-resultado'),'valido');
+ p.entrada.files=[{size:262145}];
+ await p.enviar();
+ assert.match(p.resultado.textContent,/excede/);
+ assert.equal(p.atributos.has('data-resultado'),false);
+ p.entrada.files=[];
+ await p.enviar();
+ assert.match(p.resultado.textContent,/Escolha/);
+ assert.equal(p.atributos.has('data-resultado'),false);
+});
+
+test('a interface ignora resultado atrasado após nova seleção e submissão',async()=>{
+ let finalizar,iniciar;
+ const iniciada=new Promise(resolve=>{iniciar=resolve;});
+ const p=await interfaceVerificador(dados=>dados.antigo
+  ? new Promise(resolve=>{finalizar=resolve;iniciar();})
+  : Promise.resolve({valido:false,falhas:['Dados do arquivo novo.']}));
+ p.entrada.files=[{size:20,text:async()=>' {"antigo":true}'}];
+ const anterior=p.enviar();
+ await iniciada;
+ p.entrada.files=[{size:2,text:async()=>'{}'}];
+ p.alterar();
+ await p.enviar();
+ finalizar({valido:true,falhas:[]});
+ await anterior;
+ assert.match(p.resultado.textContent,/Dados do arquivo novo/);
+ assert.equal(p.atributos.get('data-resultado'),'invalido');
+});

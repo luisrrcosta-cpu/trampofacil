@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 // A prévia só serve estes arquivos, nunca a árvore inteira do repositório.
 const publico = [
-  'index.html', 'assets/logo-oficial.webp',
+  'index.html', 'assets/logo-interface.webp',
   'comparar-planos.html', 'comparar-planos.css', 'comparar-planos-ui.js',
   'simulacao-planos-profissionais.js',
   'triagem-empresarial.html','triagem-empresarial.js','triagem-central.html', 'triagem-central.css', 'triagem-central-ui.js', 'triagem-central.js',

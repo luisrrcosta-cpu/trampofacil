@@ -11,10 +11,10 @@ test('controlador descarta respostas antigas e limpa painel em falhas',async()=>
  await c.carregar();assert.equal(pendentes.length,0);
  c.trocarSessao('A');const a=c.carregar();
  c.trocarSessao('B');const b=c.carregar();
- pendentes[1].resolve([{estado:'novo',bairro:'B'}]);await b;
- pendentes[0].resolve([{estado:'novo',bairro:'A'}]);await a;
- assert.equal(nodes['chamados-central'].children[0].children[2].textContent,'B');
- const p=c.carregar();c.trocarSessao(null);pendentes[2].resolve([{estado:'novo',bairro:'B'}]);await p;
+ pendentes[1].resolve([{estado:'novo',bairro:'Vila 7'}]);await b;
+ pendentes[0].resolve([{estado:'novo',bairro:'Centro'}]);await a;
+ assert.equal(nodes['chamados-central'].children[0].children[2].textContent,'Vila 7');
+ const p=c.carregar();c.trocarSessao(null);pendentes[2].resolve([{estado:'novo',bairro:'Vila 7'}]);await p;
  assert.equal(nodes['chamados-central'].children.length,0);
  assert.equal(nodes['fila-central'].hidden,true);
  c.trocarSessao('C');const f=c.carregar();pendentes[3].reject(new Error('403'));await f;

@@ -16,3 +16,26 @@ export function simularComissaoMaoObraOriginal(entrada){
   arredondamentoPendente:resto!==0n,
  });
 }
+
+// Exceção isolada; flags e valores só representam dados de teste.
+// Na futura integração, confirmação e valores deverão vir de evidências do servidor/provedor.
+export function simularComissaoDevolucaoIntegral(entrada){
+ const valores=['maoObraCentavos','materiaisCentavos','descontoMaoObraCentavos','totalPagoClienteCentavos','totalDevolvidoClienteCentavos'];
+ const confirmacoes=['cancelamentoConfirmado','devolucaoIntegralConfirmada','comissaoJaPaga'];
+ const campos=[...valores,...confirmacoes];
+ if(!entrada||typeof entrada!=='object'||Array.isArray(entrada)||Object.keys(entrada).sort().join(',')!==[...campos].sort().join(','))throw new TypeError('Informe valores e confirmações explícitos da devolução integral.');
+ for(const campo of valores)if(!Number.isSafeInteger(entrada[campo])||entrada[campo]<0)throw new RangeError('Valor inválido: '+campo);
+ for(const campo of confirmacoes)if(typeof entrada[campo]!=='boolean')throw new TypeError('Confirmação inválida: '+campo);
+ if(!entrada.cancelamentoConfirmado||!entrada.devolucaoIntegralConfirmada)throw new RangeError('Cancelamento e devolução integral confirmados são obrigatórios.');
+ if(entrada.descontoMaoObraCentavos>entrada.maoObraCentavos)throw new RangeError('Desconto superior à mão de obra.');
+ // Este cenário fechado não modela parcelas, taxas extras ou desconto em materiais.
+ const totalCenario=BigInt(entrada.maoObraCentavos)-BigInt(entrada.descontoMaoObraCentavos)+BigInt(entrada.materiaisCentavos);
+ if(totalCenario>BigInt(Number.MAX_SAFE_INTEGER)||totalCenario<=0n||totalCenario!==BigInt(entrada.totalPagoClienteCentavos))throw new RangeError('Pagamento não corresponde ao total integral do cenário.');
+ if(entrada.totalDevolvidoClienteCentavos!==entrada.totalPagoClienteCentavos)throw new RangeError('Devolução parcial ou excedente não é devolução integral.');
+ return Object.freeze({
+  simulacao:true,cobrancaHabilitada:false,estornoExecutado:false,
+  comissaoCentavos:0,restituicaoComissaoPagaNecessaria:entrada.comissaoJaPaga,
+  valorRestituicaoComissaoCentavos:null,
+  valorRestituicaoComissaoExigeConferencia:entrada.comissaoJaPaga,
+ });
+}

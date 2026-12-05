@@ -33,6 +33,7 @@ test('prévia local entrega o aplicativo e os arquivos que suas páginas referen
     if (url.pathname.endsWith('.webp')) {
       const img=Buffer.from(await resposta.arrayBuffer());
       assert.equal(img.subarray(8,12).toString(),'WEBP');
+      if (url.pathname==='/assets/logo-interface.webp') assert.ok(img.length<=64*1024,'a logo da interface deve ser leve');
       continue;
     }
     const conteudo=await resposta.text();
@@ -50,7 +51,7 @@ test('prévia local entrega o aplicativo e os arquivos que suas páginas referen
       assert.match(resposta.headers.get('content-type'),/text\/css/);
     }
   }
-  for (const esperado of ['/contratos-core.js','/foto-imagem.js','/contratos-verificacao.js','/triagem-empresarial.js']) {
+  for (const esperado of ['/contratos-core.js','/foto-imagem.js','/contratos-verificacao.js','/triagem-empresarial.js','/assets/logo-interface.webp']) {
     assert.ok(vistos.has(esperado),esperado);
   }
   assert.ok(vistos.size > 30);
@@ -91,7 +92,7 @@ test('pacote estático inclui os módulos de contrato e foto carregados sob dema
   const script=fileURLToPath(new URL('../scripts/preparar-interface.mjs',import.meta.url));
   const {stdout}=await promisify(execFile)(process.execPath,[script,destino]);
   const manifesto=JSON.parse(stdout);
-  for (const arquivo of ['verificar-contrato.html','contratos-verificacao.js','contratos-core.js','foto-imagem.js','triagem-empresarial.js']) {
+  for (const arquivo of ['verificar-contrato.html','contratos-verificacao.js','contratos-core.js','foto-imagem.js','triagem-empresarial.js','assets/logo-interface.webp']) {
     assert.ok(manifesto.files.includes(arquivo),arquivo);
     const original=await readFile(new URL('../'+arquivo,import.meta.url));
     const empacotado=await readFile(join(destino,arquivo));

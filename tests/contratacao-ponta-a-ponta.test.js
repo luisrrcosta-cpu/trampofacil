@@ -193,6 +193,7 @@ test('um mesmo pedido percorre cliente e profissional no navegador, com banco de
   await status(c,'Enviada · Concluída');
   await atualizar(p);
   await status(p,'Recebida · Concluída');
+  for (const tela of [c,p]) assert.ok(await tela.evaluate(()=>document.documentElement.scrollWidth<=390),'a contratação deve caber na tela do celular');
 
   for (const pessoa of [c,p]) {
     await botao(pessoa,'Ver histórico e mensagens').click();

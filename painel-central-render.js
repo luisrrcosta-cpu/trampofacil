@@ -1,3 +1,4 @@
+import {bairroSeguroParaExibicao} from './triagem-central.js';
 import {indicadoresFila} from './painel-central-modelo.js';
 export function limparPainelCentral(doc) {
  doc.getElementById('chamados-central').replaceChildren();
@@ -11,7 +12,7 @@ export function renderizarFilaCentral(doc,chamados,agora=Date.now()) {
  const corpo=doc.getElementById('chamados-central');
  for(const c of fila){
  const tr=doc.createElement('tr');
- for(const valor of [c.urgencia,c.categoria,c.bairro,c.estado,c.criado_em]){
+ for(const valor of [c.urgencia,c.categoria,bairroSeguroParaExibicao(c.bairro),c.estado,c.criado_em]){
  const td=doc.createElement('td');td.textContent=String(valor??'—');tr.append(td);
  }
  corpo.append(tr);

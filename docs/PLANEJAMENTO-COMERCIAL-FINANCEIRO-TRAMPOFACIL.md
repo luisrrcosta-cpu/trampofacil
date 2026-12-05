@@ -157,3 +157,13 @@ Liberação após seis meses: às 00h do dia de destino pelo horário de Brasíl
 Renovação e cancelamento definidos nesta etapa: intervalo de 30 dias completos desde a primeira mensalidade confirmada; cancelamento recebido até o instante da renovação, inclusive e sem antecedência mínima, impede a próxima. Uso até fim do período já pago e posterior retorno aos 10%. Simulação isolada, sem recorrência/cobrança; detalhes e limitações em docs/CICLO-RENOVACAO-PLANO-PROFISSIONAL.md.
 
 Base dos 10% e desconto confirmados: somente mão de obra original, sem materiais; desconto não reduz a base. Comissão de R$ 20 sobre mão de obra original R$ 200, mesmo com R$ 20 de desconto. Devoluções, arredondamento por serviço e vínculo temporal do plano continuam pendentes. Não altera cobrança/contrato real; documentação em docs/COMISSAO-MAO-OBRA-ORIGINAL.md.
+
+## Depois do piloto: triagem assistida por IA
+
+**Ideia registrada, não implementada.** Avaliar uma triagem que leia o texto do pedido e, quando o cliente optar por anexar, use fotos, áudios e vídeos para sugerir categoria, sinais de urgência e o próximo encaminhamento. A central continua podendo atender pedidos sem anexo ou sem IA. Não incluir esta frente no caminho crítico do piloto.
+
+- Começar com pedidos de texto fictícios ou anonimizados, comparar sugestões com a triagem humana e só depois avaliar fotos, áudio e vídeo. Transcrever ou resumir mídia apenas para a finalidade informada ao cliente.
+- Mostrar a hipótese ao operador. Para encaminhar, conferir especialidade, cidade, disponibilidade e autorização do profissional antes de compartilhar qualquer dado. Se a sugestão for incerta, deixar o caso para revisão humana, sem enviar automaticamente.
+- Tratar sinais de risco imediato como alerta para revisão humana, sem prometer atendimento emergencial nem depender do classificador para orientar o cliente. Medir principalmente os casos urgentes que o sistema deixou passar, além de encaminhamentos errados e tempo poupado.
+- Pedir autorização específica para os anexos e oferecer uma alternativa sem mídia. Evitar coletar rostos, placas, endereços completos ou documentos quando não forem necessários. Definir limites de tamanho, acesso, retenção e descarte antes de usar dados reais. Não usar pedidos ou anexos para treinar modelos sem decisão e autorização separadas.
+- Só considerar ativação após o piloto privado estar estável, com revisão humana, critérios de aceitação para urgência e privacidade e orçamento aprovado. Nenhum serviço de IA foi contratado ou conectado.

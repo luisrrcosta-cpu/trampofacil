@@ -75,3 +75,46 @@ test('triagem sem cadastro e chamado urgente percorrem o ensaio da central sem W
   const historico = (await db.query('select estado_anterior,estado_novo,operador_id from central_atendimento.historico where chamado_id=$1 order by criado_em',[urgente])).rows;
   assert.deepEqual(historico,passos.slice(1).map((para,i)=>({estado_anterior:passos[i],estado_novo:para,operador_id:operador})));
 });
+
+test('triagem empresarial cabe em tela estreita e não dispara envio',async t=>{
+  const s=criarPreviaLocal().listen(0,'127.0.0.1');
+  await once(s,'listening');
+  t.after(()=>{s.close();s.closeAllConnections();});
+  const origem='http://127.0.0.1:'+s.address().port;
+  const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});
+  t.after(()=>browser.close());
+  const pagina=await browser.newPage({viewport:{width:320,height:720},isMobile:true,hasTouch:true});
+  const rede=[],erros=[];
+  await pagina.route('**/*',rota=>{
+    const r=rota.request();
+    if(new URL(r.url()).origin!==origem || !['GET','HEAD'].includes(r.method())){
+      rede.push([r.method(),r.url()]);
+      return rota.abort();
+    }
+    return rota.continue();
+  });
+  pagina.on('pageerror',erro=>erros.push(erro.message));
+  await pagina.goto(origem+'/triagem-central.html');
+  await pagina.getByRole('link',{name:'Atendimento para empresas e condomínios'}).click();
+  await pagina.getByRole('heading',{name:'Atendimento empresarial'}).waitFor();
+  assert.ok(await pagina.evaluate(()=>document.documentElement.scrollWidth<=320));
+  await pagina.getByLabel('Tipo de imóvel ou negócio').selectOption('condominio');
+  await pagina.getByLabel('Serviço',{exact:true}).selectOption('encanador');
+  await pagina.getByLabel('Tipo de atendimento').selectOption('recorrente');
+  await pagina.getByLabel('Frequência desejada').selectOption('mensal');
+  await pagina.getByLabel('Urgência').selectOption('programado');
+  await pagina.getByLabel('Bairro').fill('Vila 7');
+  const conferir=pagina.getByRole('button',{name:'Conferir resumo'});
+  assert.ok((await conferir.boundingBox()).height>=44);
+  await conferir.click();
+  const status=pagina.getByRole('status');
+  assert.match(await status.textContent(),/Nada foi enviado.*Condomínio.*Hidráulica.*Mensal/);
+  await pagina.getByLabel('Tipo de atendimento').selectOption('avulso');
+  assert.equal(await pagina.getByLabel('Frequência desejada').isVisible(),false);
+  assert.equal(await status.textContent(),'');
+  await conferir.click();
+  assert.match(await status.textContent(),/Serviço avulso/);
+  assert.doesNotMatch(await status.textContent(),/Mensal/);
+  assert.deepEqual(rede,[]);
+  assert.deepEqual(erros,[]);
+});

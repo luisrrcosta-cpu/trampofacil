@@ -8,7 +8,7 @@ import {chromium} from 'playwright-core';
 test('nota fiscal: filtro automático, paginação, falha segura e exigência no pedido móvel',async t=>{
  const server=createServer(async(req,res)=>{
   const arquivo=req.url==='/'?'index.html':req.url.slice(1);
-  if(!/^(?:[-a-z0-9]+\.(?:js|html|css)|assets\/logo-oficial\.webp)$/.test(arquivo)){res.writeHead(404).end();return;}
+  if(!/^(?:[-a-z0-9]+\.(?:js|html|css)|assets\/logo-interface\.webp)$/.test(arquivo)){res.writeHead(404).end();return;}
   res.setHeader('Content-Type',arquivo.endsWith('.js')?'application/javascript':arquivo.endsWith('.webp')?'image/webp':'text/html; charset=utf-8');
   if(arquivo==='config.js'){res.end("window.TRAMPOFACIL_SUPABASE={ambiente:'homologacao',url:'https://asdszqtpydiowgerxwee.supabase.co',chavePublicavel:'sb_publishable_teste',autenticacaoPronta:true}");return;}
   try{res.end(await readFile(new URL('../'+arquivo,import.meta.url)));}catch{res.writeHead(404).end();}

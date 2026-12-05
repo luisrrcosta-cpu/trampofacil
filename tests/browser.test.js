@@ -1134,7 +1134,7 @@ test('painel de revisão nega acesso comum, não repete aprovação incerta e li
   }).listen(0,'127.0.0.1');
   await once(server,'listening');t.after(()=>server.close());
   const browser=await chromium.launch({executablePath:process.env.TRAMPOFACIL_CHROMIUM||'/usr/bin/chromium'});
-  t.after(()=>browser.close());const page=await browser.newPage();page.setDefaultTimeout(5000);
+  t.after(()=>browser.close());const page=await browser.newPage({viewport:{width:360,height:800},isMobile:true,hasTouch:true});page.setDefaultTimeout(5000);
 
 
   const revisor='44444444-4444-4444-8444-444444444444';
@@ -1172,6 +1172,7 @@ test('painel de revisão nega acesso comum, não repete aprovação incerta e li
   await page.getByRole('button',{name:'Atualizar fila de análise',exact:true}).click();
   await page.getByRole('heading',{name:perfil.nome,exact:true}).waitFor();
   assert.equal(await page.locator('#lista-revisao img').count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360),'a revisão não deve alargar a tela do celular');
   const consultasAntesDaBusca=leituras;
   await page.getByLabel('Buscar nos perfis desta página',{exact:true}).fill('renee sao joao');
   assert.equal(await page.locator('#lista-revisao article:visible').count(),1);
@@ -1577,7 +1578,7 @@ test('central habilitada em simulação apresenta link e invalida edição', asy
 
 
 test('painel central isolado renderiza texto literal e limpa dados em navegador',async t=>{
- const arquivos=['painel-central.html','painel-central.css','painel-central-render.js','painel-central-modelo.js'];
+ const arquivos=['painel-central.html','painel-central.css','painel-central-render.js','painel-central-modelo.js','triagem-central.js'];
  const server=createServer(async(req,res)=>{
  const arquivo=req.url.slice(1);
  if(!arquivos.includes(arquivo)){res.writeHead(404).end();return;}

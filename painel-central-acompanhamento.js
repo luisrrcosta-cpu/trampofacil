@@ -1,3 +1,4 @@
+import {bairroSeguroParaExibicao} from './triagem-central.js';
 const origem = 'https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site';
 const api = 'https://asdszqtpydiowgerxwee.supabase.co';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -83,7 +84,7 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
   }
   function montarCard(c, origemAcoes) {
     const card=doc.createElement('article');
-    card.append(texto('h4',categorias[c.categoria]+' · '+c.bairro),
+    card.append(texto('h4',categorias[c.categoria]+' · '+bairroSeguroParaExibicao(c.bairro)),
       texto('p','Situação: '+estados[c.estado]+' · '+(c.urgencia==='urgente'?'Urgente':'Programado')),
       texto('p','Protocolo: '+c.id));
     if (origemAcoes && Object.hasOwn(avancos,c.estado)) {

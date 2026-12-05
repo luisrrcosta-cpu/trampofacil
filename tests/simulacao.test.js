@@ -34,3 +34,14 @@ test('não presume taxas para Pix, débito ou parcelamento fora das referências
   assert.throws(()=>simular({valorCentavos:10000,forma:'credito_avista',parcelas:2}));
   for(const valorCentavos of [null,NaN,99,100.1,100000001,Number.MAX_SAFE_INTEGER])assert.throws(()=>simular({valorCentavos,forma:'credito_avista'}));
 });
+
+test('não trata pagamento misto ou divisão entre meios como se fosse só cartão',()=>{
+  const cartao={valorCentavos:10000,forma:'credito_avista'};
+  for(const complemento of [
+    {valorDinheiroCentavos:3000},{formaComplementar:'pix'},{meios:['dinheiro','credito_avista']},
+    {split:{profissionalCentavos:9000}},{pagamentoHabilitado:true},
+  ]) assert.throws(()=>simular({...cartao,...complemento}),/Pagamento misto não é simulado/);
+  assert.throws(()=>simular({valorCentavos:10000,forma:'misto'}),/Taxa não confirmada/);
+  assert.throws(()=>simular(Object.create(cartao)),/Pagamento misto não é simulado/);
+  assert.equal(simular(cartao).somenteSimulacao,true);
+});

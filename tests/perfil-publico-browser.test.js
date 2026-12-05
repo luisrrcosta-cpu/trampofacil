@@ -71,6 +71,8 @@ test('perfil público: dados limitados, volta à busca, respostas antigas e pedi
  await descricaoPedido.fill('a'.repeat(3000-prefixo.length));
  assert.equal(await page.locator('#contador-descricao').textContent(),'3000/3000 caracteres (incluindo a exigência de nota fiscal)');await page.getByRole('button',{name:'Enviar solicitação',exact:true}).click();
  await page.locator('#solicitacoes').waitFor({state:'visible'});assert.equal(pedidos.length,1);assert.match(pedidos[0].descricao,/^Necessito de nota fiscal/);assert.equal(pedidos[0].descricao.length,3000);
+ // A lista já pode estar visível enquanto ainda carrega. Espere os controles liberarem.
+ await page.waitForFunction(()=>!ocupado);
  // Um novo pedido sem o filtro recupera todo o espaço e não herda a exigência.
  await page.evaluate(p=>selecionarProfissional(p,false),p);
  assert.equal(await descricaoPedido.getAttribute('maxlength'),'3000');
