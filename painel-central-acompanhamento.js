@@ -81,26 +81,23 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
   function texto(tag,conteudo) {
     const node=doc.createElement(tag);node.textContent=conteudo;return node;
   }
-  function montarCard(c) {
+  function montarCard(c, origemAcoes) {
     const card=doc.createElement('article');
     card.append(texto('h4',categorias[c.categoria]+' · '+c.bairro),
       texto('p','Situação: '+estados[c.estado]+' · '+(c.urgencia==='urgente'?'Urgente':'Programado')),
       texto('p','Protocolo: '+c.id));
+    if (origemAcoes && Object.hasOwn(avancos,c.estado)) {
+      for (const [proximo,rotulo] of [...avancos[c.estado],['cancelado','Cancelar chamado']]) {
+        const botao=texto('button',rotulo);
+        botao.type='button';
+        botao.addEventListener('click',()=>transitar(c,proximo,origemAcoes));
+        card.append(botao);
+      }
+    }
     return card;
   }
   function exibir(dados) {
-    for (const c of dados.slice(0,20)) {
-      const card=montarCard(c);
-      if (grupo==='abertos') {
-        for (const [proximo,rotulo] of [...avancos[c.estado],['cancelado','Cancelar chamado']]) {
-          const botao=texto('button',rotulo);
-          botao.type='button';
-          botao.addEventListener('click',()=>transitar(c,proximo));
-          card.append(botao);
-        }
-      }
-      lista.append(card);
-    }
+    for (const c of dados.slice(0,20)) lista.append(montarCard(c,grupo==='abertos'?'lista':null));
   }
   async function carregar(indice=0,aviso='') {
     if (!podeUsar() || emCurso || !Number.isInteger(indice) || indice<0 || indice>500) return;
@@ -127,14 +124,18 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
       if(chamada===versao){emCurso=false;atualizar();}
     }
   }
-  async function transitar(c,proximo) {
-    if (!podeUsar() || emCurso || grupo!=='abertos') return;
+  async function transitar(c,proximo,origemAcoes) {
+    const pelaBusca=origemAcoes==='protocolo';
+    if (!podeUsar() || emCurso || (!pelaBusca && grupo!=='abertos')) return;
+    if (pelaBusca && campoProtocolo.value.trim().toLowerCase()!==c.id) return;
     if (proximo==='cancelado' && !confirmar('Cancelar este chamado? Isso não envia mensagem nem gera estorno.')) return;
     const chamada=++versao;
     emCurso=true;
     limpar();
     limparProtocolo();
+    const revisaoBusca=versaoBusca;
     status.textContent='Atualizando situação…';
+    if (pelaBusca) buscaStatus.textContent='Atualizando situação…';
     let aviso='Situação atualizada.';
     try {
       const r=await rpc('central_transitar_chamado',{p_id:c.id,p_anterior:c.estado,p_novo:proximo});
@@ -144,7 +145,8 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
     }
     if (chamada!==versao || !podeUsar()) return;
     emCurso=false;
-    await carregar(0,aviso);
+    const reabrir=pelaBusca && revisaoBusca===versaoBusca && campoProtocolo.value.trim().toLowerCase()===c.id;
+    await Promise.all([carregar(0,aviso), reabrir ? buscarProtocolo(true,aviso) : undefined]);
   }
   function limparProtocolo(apagar=false) {
     ++versaoBusca;
@@ -169,7 +171,7 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
     if (emBusca && igual) return;
     return buscarProtocolo(true);
   }
-  async function buscarProtocolo(substituir=false) {
+  async function buscarProtocolo(substituir=false,aviso='') {
     if (!podeUsar() || (!substituir && formBusca.querySelector('button[type=submit]').disabled)) return;
     limparProtocolo();
     const protocolo=campoProtocolo.value.trim().toLowerCase();
@@ -188,10 +190,10 @@ export function conectarAcompanhamentoCentral(doc,controleSessao,config,obterOri
       if (!dadosValidos(dados,'protocolo') || dados.length>1 || (dados.length===1 && dados[0].id!==protocolo)) {
         throw new Error('Resposta inválida');
       }
-      if (dados.length) buscaResultado.append(montarCard(dados[0]));
-      buscaStatus.textContent=dados.length ? 'Chamado encontrado.' : 'Nenhum chamado para esse protocolo.';
+      if (dados.length) buscaResultado.append(montarCard(dados[0],'protocolo'));
+      buscaStatus.textContent=[aviso,dados.length ? 'Chamado encontrado.' : 'Nenhum chamado para esse protocolo.'].filter(Boolean).join(' ');
     } catch {
-      if (chamada===versaoBusca && podeUsar()) buscaStatus.textContent='Não foi possível consultar este protocolo.';
+      if (chamada===versaoBusca && podeUsar()) buscaStatus.textContent=[aviso,'Não foi possível consultar este protocolo.'].filter(Boolean).join(' ');
     } finally {
       if (chamada===versaoBusca) formBusca.querySelector('button[type=submit]').disabled=false;
     }

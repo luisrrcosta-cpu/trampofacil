@@ -5,7 +5,7 @@ import {conectarAcompanhamentoCentral} from '../painel-central-acompanhamento.js
 const id='12345678-1abc-4def-8123-123456789abc';
 const outroId='87654321-1abc-4def-8123-123456789abc';
 const origem='https://trampofacil-homologacao-luis.artfulazure32.chatgpt.site';
-function preparar(fetcher) {
+function preparar(fetcher,confirmar=()=>true) {
   const mapa=new Map(), campo={value:'',focus(){this.focado=true;}}, submit={disabled:false};
   function no() { const escutas=new Map();
     return {value:'',textContent:'',children:[], get childElementCount(){return this.children.length;},
@@ -16,7 +16,7 @@ function preparar(fetcher) {
   const el=k=>{ if(!mapa.has(k))mapa.set(k,no()); return mapa.get(k); };
   const config={centralAcompanhamento:true,ambiente:'homologacao',url:'https://asdszqtpydiowgerxwee.supabase.co',
     autenticacaoPronta:true,chavePublicavel:'sb_publishable_teste'};
-  const ctrl=conectarAcompanhamentoCentral({getElementById:el,createElement:no},{requisitar:fn=>fn('ficticio')},config,()=>origem,fetcher);
+  const ctrl=conectarAcompanhamentoCentral({getElementById:el,createElement:no},{requisitar:fn=>fn('ficticio')},config,()=>origem,fetcher,confirmar);
   const sessao={};
   ctrl.trocarSessao(sessao);
   const autorizar=()=>ctrl.autorizarFila(sessao,true);
@@ -72,4 +72,71 @@ test('busca manual continua funcionando depois de abrir pelo atalho',async()=>{
   p.ctrl.trocarSessao({});
   assert.equal(p.campo.value,'');
   assert.equal(p.el('resultado-protocolo-central').children.length,0);
+});
+
+function acao(p,nome) {
+  const card=p.el('resultado-protocolo-central').children[0];
+  return card?.children.find(n=>n.type==='button' && n.textContent===nome);
+}
+
+test('resultado por protocolo permite concluir um chamado mesmo com a lista em Encerrados',async()=>{
+  let estado='em_atendimento';
+  const operacoes=[];
+  const p=preparar(async (url,opts)=>{
+    const dados=JSON.parse(opts.body);
+    if(url.endsWith('/central_transitar_chamado')) {
+      operacoes.push(dados);
+      assert.equal(dados.p_anterior,estado);
+      estado=dados.p_novo;
+      return {ok:true};
+    }
+    if(url.endsWith('/central_consultar_acompanhamento')) return {ok:true,json:async()=>estado==='concluido'?[chamado(id,estado)]:[]};
+    return retorno(id,estado);
+  });
+  p.autorizar();
+  const grupo=p.el('grupo-acompanhamento-central');
+  grupo.value='encerrados';
+  grupo.acionar('change');
+  await new Promise(resolve=>setImmediate(resolve));
+  await p.ctrl.abrirProtocolo(id);
+  await acao(p,'Concluir chamado').acionar('click');
+  assert.deepEqual(operacoes,[{p_id:id,p_anterior:'em_atendimento',p_novo:'concluido'}]);
+  assert.match(p.el('status-protocolo-central').textContent,/Situação atualizada/);
+  assert.match(p.el('resultado-protocolo-central').children[0].children[1].textContent,/Concluído/);
+  assert.equal(acao(p,'Cancelar chamado'),undefined);
+  assert.equal(acao(p,'Concluir chamado'),undefined);
+});
+
+test('resposta perdida só consulta o estado de novo, sem repetir a mudança',async()=>{
+  const passos=[];
+  let estado='novo';
+  const p=preparar(async (url,opts)=>{
+    if(url.endsWith('/central_transitar_chamado')){
+      passos.push('escrita');
+      estado=JSON.parse(opts.body).p_novo;
+      throw new Error('resposta perdida após gravação');
+    }
+    if(url.endsWith('/central_consultar_acompanhamento'))return {ok:true,json:async()=>[]};
+    passos.push('consulta');
+    return retorno(id,estado);
+  });
+  p.autorizar();
+  await p.ctrl.abrirProtocolo(id);
+  await acao(p,'Iniciar busca de profissional').acionar('click');
+  assert.deepEqual(passos,['consulta','escrita','consulta']);
+  assert.match(p.el('status-protocolo-central').textContent,/Não foi possível confirmar a alteração/);
+  assert.match(p.el('resultado-protocolo-central').children[0].children[1].textContent,/Aguardando profissional/);
+});
+
+test('cancelamento por protocolo continua pedindo confirmação',async()=>{
+  let confirmacoes=0,escritas=0;
+  const p=preparar(async url=>{
+    if(url.endsWith('/central_transitar_chamado'))escritas++;
+    return retorno(id,'novo');
+  },()=>{confirmacoes++;return false;});
+  p.autorizar();
+  await p.ctrl.abrirProtocolo(id);
+  await acao(p,'Cancelar chamado').acionar('click');
+  assert.equal(confirmacoes,1);
+  assert.equal(escritas,0);
 });
