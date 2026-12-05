@@ -1383,3 +1383,11 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Cancelamento conserva o uso até o fim do período já pago e depois retorna aos 10%.
 - As três respostas foram incorporadas ao documento de regras, planejamento e prévia. Os registros de “aguardando” acima descrevem o momento inicial, não o estado final.
 - A primeira versão 8b8ba1becc39b06a453998fcd3bd4b3ebab3573a passou 394/394 (CI 47452228796, job 145456662626); validar agora versão consolidada. Nenhuma resposta comercial autoriza cobranças reais.
+
+### Validação final da prévia de escolha e regras
+
+- Versão consolidada d58681186987676f15b2aaed6c2f8bf94b4f9272. CI 47452704575, job 145458285663: 394 testes aprovados, zero falhas, incluindo comparador/prévia, alternância de modelo, limpeza e ausência de rede/armazenamento.
+- Pacote 47452704627, financeiro 47452705037, PostgreSQL 47452704600, contratos 47452704584 e central 47452704569: success.
+- As três decisões do proprietário estão confirmadas e documentadas: seis meses do cadastro profissional; início imediato após confirmação da primeira mensalidade; cancelamento com uso até fim do período pago e posterior retorno aos 10%.
+- Prévia concluída e salva no GitHub, sem publicar no Sites nem persistir escolha, alterar contas ou ativar cobrança. Suíte usa dados fictícios e não valida provedor/adesão real. Nenhuma migração ou mudança em produção.
+- Próxima tarefa para tornar as regras implementáveis: definir seis meses de calendário versus dias e a origem confiável da data de cadastro profissional, antes de calcular elegibilidade. Também continuam pendentes ciclo/renovação, base da comissão, taxas, inadimplência e vínculo das regras aos serviços sem retroatividade. Não implementar essas decisões por suposição.

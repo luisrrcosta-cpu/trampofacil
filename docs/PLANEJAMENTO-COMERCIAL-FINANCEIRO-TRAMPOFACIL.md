@@ -137,7 +137,7 @@ A meta de R$ 10.000 de receita própria exigiria 201 assinantes a R$ 49,90 (R$ 1
 - Base dos 10%: mão de obra, materiais, descontos, serviços concluídos/recebidos, etapas e estornos. Regra de arredondamento real por operação versus agregado mensal. O comparador usa arredondamento comercial sobre o agregado informado apenas para simulação.
 - Quem suporta taxas de Pix/cartão, assinatura, chargebacks e reembolsos. R$ 49,90 substitui a comissão na proposta; não significa absorção automática de custos do processamento pela plataforma.
 - Contratos anteriores à troca de plano: preservar a regra aceita em cada contratação, sem recalcular dívidas, estornos ou repasses retroativamente.
-- Renovação, cancelamento, inadimplência e eventual retorno à comissão: nenhum retorno automático aprovado. Preservar histórico e acesso necessário a serviços já contratados/reclamações.
+- Cancelamento confirmado: usar até o fim do período já pago e depois voltar aos 10%. Detalhes de renovação, datas de corte e inadimplência ainda pendentes. Preservar histórico e acesso necessário a serviços já contratados/reclamações.
 - Obrigações fiscais próprias sobre assinatura/intermediação e obrigações dos prestadores: validar antes de lançar. A questão do filtro de emissão fiscal antes da contratação continua pendente, sem apresentar autodeclaração como documento verificado.
 
 O módulo simulacao-planos-profissionais.js é puro e isolado, exige preço e taxa como entradas explícitas e devolve cobrancaHabilitada=false. É usado somente pela tela de comparação local, sem chamada à API de pagamento, banco ou provedor, e não implementa a elegibilidade de seis meses. É material técnico para comparar alternativas enquanto decisões e integração externa permanecem pendentes.
