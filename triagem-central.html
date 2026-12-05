@@ -1,7 +1,56 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>TrampoFácil — Triagem inicial</title></head>
-<body><main><h1>Como podemos ajudar?</h1><p>Prévia de triagem em São João da Boa Vista. Não envia solicitações nem confirma atendimento. Em situação de risco imediato, procure os serviços públicos de emergência.</p>
-<form id="triagem"><label>Serviço <select id="categoria" required><option value="">Selecione</option><option value="eletricista">Eletricista</option><option value="encanador">Encanador</option><option value="chaveiro">Chaveiro</option><option value="manutencao-residencial">Manutenção residencial</option></select></label>
-<p><label>Urgência <select id="urgencia" required><option value="programado">Programado</option><option value="urgente">Urgente</option></select></label></p>
-<p><label>Bairro <input id="bairro" required minlength="2" maxlength="80" autocomplete="off"></label></p>
-<p>Informe apenas o bairro, sem endereço completo, telefone ou outros dados pessoais. A informação fica nesta página até fechá-la ou recarregá-la.</p><button type="submit">Conferir triagem</button></form><p id="resultado" role="status"></p><p id="aviso-whatsapp">Encaminhamento pelo WhatsApp ainda indisponível.</p><p>Quando habilitado, ao clicar em continuar, os dados conferidos serão incluídos na abertura do WhatsApp, serviço de terceiros. Revise a mensagem antes de enviá-la. Não informe dados pessoais no campo bairro.</p><a id="link-whatsapp" hidden rel="noopener noreferrer" target="_blank">Continuar pelo WhatsApp</a></main><script type="module" src="./triagem-central-ui.js"></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>TrampoFácil | Triagem inicial</title>
+  <link rel="stylesheet" href="./triagem-central.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a class="marca" href="./index.html">TrampoFácil</a>
+      <p class="local">São João da Boa Vista</p>
+      <h1>Como podemos ajudar?</h1>
+      <p>Confira o que você precisa sem criar conta. Conferir não envia o pedido nem confirma atendimento.</p>
+    </header>
+
+    <form id="triagem">
+      <div class="campo">
+        <label for="categoria">Serviço</label>
+        <select id="categoria" required>
+          <option value="" selected disabled>Selecione o serviço</option>
+          <option value="eletricista">Eletricista</option>
+          <option value="encanador">Encanador</option>
+          <option value="chaveiro">Chaveiro</option>
+          <option value="manutencao-residencial">Manutenção residencial</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="urgencia">Urgência</label>
+        <select id="urgencia" required aria-describedby="ajuda-urgencia">
+          <option value="" selected disabled>Escolha a urgência</option>
+          <option value="programado">Pode ser agendado</option>
+          <option value="urgente">Preciso o quanto antes</option>
+        </select>
+        <p id="ajuda-urgencia" class="ajuda">Escolher urgência não garante disponibilidade. Se houver risco imediato, procure os serviços públicos de emergência.</p>
+      </div>
+      <div class="campo">
+        <label for="bairro">Bairro</label>
+        <input id="bairro" required minlength="2" maxlength="80" autocomplete="off" aria-describedby="ajuda-bairro">
+        <p id="ajuda-bairro" class="ajuda">Digite só o nome do bairro, sem telefone, CEP ou endereço. O formulário não salva esses dados.</p>
+      </div>
+      <button type="submit">Conferir triagem</button>
+    </form>
+
+    <p id="resultado" role="status" aria-atomic="true"></p>
+    <footer>
+      <p id="aviso-whatsapp">Encaminhamento pelo WhatsApp ainda indisponível.</p>
+      <p class="ajuda">Quando disponível, continuar abre o WhatsApp com a mensagem pronta para revisão. O envio só acontece lá.</p>
+      <a id="link-whatsapp" class="acao" hidden rel="noopener noreferrer" target="_blank">Continuar pelo WhatsApp</a>
+    </footer>
+  </main>
+  <script type="module" src="./triagem-central-ui.js"></script>
+</body>
+</html>

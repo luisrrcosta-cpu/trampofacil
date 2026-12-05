@@ -62,7 +62,7 @@ test('formulário corrige o campo sem ecoar telefone e sem abrir link', async ()
     assert.equal(e.bairro.attrs.has('aria-invalid'),false);
     assert.equal(e.resultado.textContent,'');
     enviar();
-    assert.match(e.resultado.textContent,/Vila 7/);
+    assert.match(e.resultado.textContent,/^Nada foi enviado\..*Vila 7/);
     assert.equal(e['link-whatsapp'].hidden,true);
   } finally {
     delete globalThis.document;

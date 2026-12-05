@@ -28,7 +28,8 @@ form.addEventListener('submit', event => {
     });
     const destino = linkCentral(triagem);
     if (destino) { link.href = destino; link.hidden = false; }
-    resultado.textContent = [triagem.categoria, triagem.urgencia, triagem.bairro, triagem.cidade, triagem.aviso].join(' — ');
+    const servico = triagem.categoria === 'manutencao-residencial' ? 'manutenção residencial' : triagem.categoria;
+    resultado.textContent = 'Nada foi enviado. ' + [servico, triagem.urgencia, triagem.bairro, triagem.cidade, triagem.aviso].join(' — ');
   } catch (erro) {
     if (erro?.code === 'APENAS_BAIRRO') {
       resultado.textContent = erro.message;
