@@ -24,7 +24,7 @@ O início imediato foi confirmado pelo proprietário nesta conversa, após as pr
 
 - Duração confirmada: seis meses de calendário; se o dia original não existir no mês de destino, usar o último dia desse mês. Liberação às 00h do dia de destino pelo horário de Brasília (America/Sao_Paulo), confirmada pelo proprietário.
 - Origem confiável da data do primeiro cadastro profissional; conversão cliente/profissional, contas antigas, exclusão/retorno, pausas e duplicidades. Não preencher datas históricas fictícias nem conceder elegibilidade por data informada pelo navegador.
-- Base dos 10%: serviço, materiais, descontos, conclusão/recebimento, etapas, estornos e arredondamento por operação. Taxas e tributos não foram absorvidos automaticamente pela mensalidade.
+- Base dos 10% confirmada pelo proprietário: somente mão de obra; materiais excluídos. Ainda definir descontos, conclusão/recebimento, etapas, estornos e arredondamento por operação. Taxas e tributos não foram absorvidos automaticamente pela mensalidade.
 - Escopo temporal da troca: marco que vincula cada nova contratação e regra de contratos já aceitos. Não recalcular retroativamente serviços ou dívidas nesta prévia.
 - Cancelamento confirmado: manter o modelo mensal até o fim do período já pago e então retornar aos 10%. Detalhar solicitação de cancelamento, corte de renovação, data final e serviços afetados. Renovação, consentimento expresso, lembretes, vencimento, falha de pagamento, inadimplência, reativação e devolução ainda precisam de regras. Não interpretar silêncio como escolha ou consentimento.
 - Efeito sobre pedidos em aberto, mensagens, histórico e reclamações. Não apagar registros ou bloquear direitos/acompanhamento por cancelamento de plano.
@@ -70,3 +70,7 @@ Conferência atual realizada somente em leitura: RLS ativa, criado_em default no
 Renovação a cada 30 dias completos (720 horas) desde a primeira mensalidade confirmada. Cancelamento sem antecedência mínima: até o instante da renovação, inclusive, impede a próxima; mantém uso até fim do período já pago e retorna aos 10% depois. Não é o mesmo calendário dos seis meses de elegibilidade.
 
 Especificação, limites, casos de fronteira e pendências em docs/CICLO-RENOVACAO-PLANO-PROFISSIONAL.md. Funções puras adicionais em janela-plano-profissional.js apenas projetam agenda e cancelamento de período informado; não comprovam pagamento nem mudam plano. Cobranças reais seguem bloqueadas.
+
+## Base de comissão confirmada
+
+Decisão expressa do proprietário: somente mão de obra. Materiais não compõem a base dos 10%. Exemplo sem ajustes: mão de obra R$ 200 + materiais R$ 100 → base de R$ 200 e comissão aritmética de R$ 20, sem cobrança. Descontos/devoluções e momento de vinculação do modelo ao serviço ainda aguardam resposta. Não aplicar a pedidos antigos sem separação confiável nem recalcular pagamentos/contratos existentes.

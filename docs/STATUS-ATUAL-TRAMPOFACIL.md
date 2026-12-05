@@ -1442,3 +1442,10 @@ CI 46025053481: 289/289 e regressões aprovadas; financeiro 46025053516, concorr
 - Preparação 47455940544, financeiro 47455940577, contratos 47455940531, PostgreSQL 47455940444 e central 47455940505: success.
 - Decisões de 30 dias completos e cancelamento até o instante da renovação confirmadas/documentadas; funções permanecem simulações isoladas. Nenhuma assinatura, plano, cobrança ou período pago real foi criado/alterado. Sem migração remota, publicação ou alteração de produção.
 - Próxima definição comercial pendente: base da comissão de 10% e tratamento de materiais/descontos/estornos, além de quando cada serviço recebe a regra do plano sem retroatividade. Não aplicar percentuais presumidos a transações reais. Inadimplência, conciliação/concorrência com provedor e origem histórica continuam pendentes para futura integração financeira.
+
+## Base da comissão — resposta parcial registrada
+
+- Retomada pelo último commit de4503c8c9c77c6c53edc4a680bfc2db5eb38f0f. Proprietário confirmou: somente mão de obra; materiais excluídos da base dos 10%.
+- Regras e pendências sincronizadas. Permanecem aguardando decisão: efeito de descontos/devoluções e momento de fixação do modelo por serviço (aceite versus conclusão). Perguntas reenviadas com a base de mão de obra já confirmada.
+- Alteração somente documental, conferida por leitura das substituições; sem código financeiro, nova simulação, banco, produção, dados ou cobrança. A última suíte de código continua 405/405, sem nova execução por esta mudança textual.
+- Próxima ação depende das duas respostas pendentes para preparar cálculo isolado sem presumir remuneração ou retroatividade.

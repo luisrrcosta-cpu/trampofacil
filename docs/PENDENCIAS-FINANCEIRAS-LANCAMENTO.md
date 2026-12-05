@@ -31,3 +31,5 @@ Contagem definida: seis meses de calendário, com último dia do mês quando fal
 Horário definido: escolha disponível às 00h de Brasília no dia em que completar seis meses de calendário. Proteções atuais de criado_em conferidas em homologação, sem alteração de dados; origem histórica ainda não comprovada. Renovação/ciclo, inadimplência, base, taxas e contratos anteriores continuam pendentes. Não habilitar cobranças reais.
 
 Ciclo/corte confirmados: 30 dias completos desde confirmação inicial; cancelamento até o instante da renovação, sem antecedência mínima, conserva período pago e impede próxima renovação. Ainda definir inadimplência, atraso, reativação, base/taxas, conciliação e tratamento de concorrência com provedor. Nenhuma cobrança autorizada ou implementada.
+
+Base da comissão confirmada pelo proprietário: somente mão de obra, excluindo materiais. Descontos/devoluções e momento de fixação do modelo por serviço continuam pendentes; não ativar ou recalcular cobranças reais.
