@@ -9,6 +9,7 @@ const publico = [
   'simulacao-planos-profissionais.js',
   'triagem-empresarial.html','triagem-empresarial.js','triagem-central.html', 'triagem-central.css', 'triagem-central-ui.js', 'triagem-central.js',
   'encaminhamento-central.js', 'config-central.js',
+  'verificar-contrato.html', 'verificar-contrato.js', 'contratos-verificacao.js', 'contratos-core.js', 'foto-imagem.js',
   'ambiente.js', 'cadastro.js', 'valores.js', 'simulacao.js', 'sessao.js',
   'transicoes-contratacao.js', 'servicos.js', 'contratos.js', 'avaliacoes.js',
   'reclamacoes.js', 'avisos.js', 'conversa.js', 'simulador.js', 'pagamentos.js',
