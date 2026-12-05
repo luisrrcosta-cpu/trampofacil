@@ -10,13 +10,13 @@ Use uma cópia do repositório com as dependências de desenvolvimento e Chromiu
 TRAMPOFACIL_CHROMIUM=/caminho/para/chromium node --test tests/contratacao-ponta-a-ponta.test.js
 ```
 
-Use o resultado do ensaio para marcar os casos C1–C3. A rotina usa sessões fictícias: não marca C4, não testa WhatsApp e não comprova login hospedado. Os casos abaixo são critérios de aceite, não resultados de uma nova execução.
+Use o resultado do ensaio para marcar os casos C1–C3. A rotina usa sessões fictícias e uma cidade de teste (São Paulo); não mede a oferta real em São João da Boa Vista. Não marca C4, não testa WhatsApp e não comprova login hospedado. Os casos abaixo são critérios de aceite, não resultados de uma nova execução.
 
 | Caso | Pedido fictício | Resultado que vale como aprovado | Onde conferir |
 | --- | --- | --- | --- |
 | C1 · Contratar | Cliente busca um profissional da cidade, cria pedido, conversa e aceita o orçamento | Orçamento aceito aparece para os dois participantes; o histórico mantém a ordem das etapas | Ensaio local |
 | C2 · Concluir | Profissional registra início e entrega; cliente confirma a conclusão | Pedido concluído e histórico visível às duas partes; nenhum valor cobrado | Ensaio local |
-| C3 · Separar contas | Terceira conta abre a lista de pedidos em sessão separada | O pedido alheio não aparece; não há acesso a mensagens ou histórico desse pedido | Ensaio local |
+| C3 · Separar contas | Terceira conta abre a lista de pedidos em sessão separada | A lista fica vazia; não oferece caminho para abrir mensagens ou histórico daquele pedido | Ensaio local |
 | C4 · Entrar na prévia | Participantes autorizados entram com suas próprias contas de teste | Cada pessoa entra pelo login normal e vê apenas sua sessão; não guardar códigos ou tokens na evidência | Prévia privada, com autorização |
 | C5 · Operar a central | Operador cadastra um chamado urgente fictício, acompanha, encerra e busca pelo mesmo protocolo | Um só registro, estados coerentes, consulta pelo protocolo após encerrar e controles indisponíveis para conta sem papel de operador | Prévia privada após a atualização, com autorização |
 | C6 · Operar sem oferta | Ensaio de mesa: central recebe um pedido urgente, mas não encontra profissional disponível | Atendimento não promete chegada nem urgência atendida; resultado anotado como “sem oferta” na ficha fictícia | Ensaio de mesa, sem WhatsApp |
